@@ -1,0 +1,147 @@
+import 'package:flutter/material.dart';
+import '../../../core/constants/colors.dart';
+
+class CustomErrorWidget extends StatelessWidget {
+  final String message;
+  final VoidCallback? onRetry;
+  final IconData? icon;
+  
+  const CustomErrorWidget({
+    super.key,
+    required this.message,
+    this.onRetry,
+    this.icon,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              icon ?? Icons.error_outline,
+              size: 64,
+              color: AppColors.error,
+            ),
+            const SizedBox(height: 16),
+            Text(
+              'Oops !',
+              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                color: AppColors.error,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              message,
+              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                color: AppColors.textSecondary,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            if (onRetry != null) ...[
+              const SizedBox(height: 24),
+              ElevatedButton.icon(
+                onPressed: onRetry,
+                icon: const Icon(Icons.refresh),
+                label: const Text('Réessayer'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primaryBlue,
+                  foregroundColor: AppColors.pureWhite,
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class NetworkErrorWidget extends StatelessWidget {
+  final VoidCallback? onRetry;
+  
+  const NetworkErrorWidget({
+    super.key,
+    this.onRetry,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomErrorWidget(
+      message: 'Vérifiez votre connexion internet et réessayez.',
+      icon: Icons.wifi_off,
+      onRetry: onRetry,
+    );
+  }
+}
+
+class ServerErrorWidget extends StatelessWidget {
+  final VoidCallback? onRetry;
+  
+  const ServerErrorWidget({
+    super.key,
+    this.onRetry,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomErrorWidget(
+      message: 'Problème de serveur. Veuillez réessayer plus tard.',
+      icon: Icons.cloud_off,
+      onRetry: onRetry,
+    );
+  }
+}
+
+class EmptyStateWidget extends StatelessWidget {
+  final String message;
+  final String? actionText;
+  final VoidCallback? onAction;
+  final IconData? icon;
+  
+  const EmptyStateWidget({
+    super.key,
+    required this.message,
+    this.actionText,
+    this.onAction,
+    this.icon,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              icon ?? Icons.inbox_outlined,
+              size: 64,
+              color: AppColors.textLight,
+            ),
+            const SizedBox(height: 16),
+            Text(
+              message,
+              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                color: AppColors.textSecondary,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            if (actionText != null && onAction != null) ...[
+              const SizedBox(height: 24),
+              ElevatedButton(
+                onPressed: onAction,
+                child: Text(actionText!),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
