@@ -53,4 +53,3 @@ Map<String, dynamic> _$TagModelToJson(TagModel instance) => <String, dynamic>{
       'usage_count': instance.usageCount,
       'created_at': instance.createdAt,
     };
-

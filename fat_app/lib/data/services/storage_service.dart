@@ -115,7 +115,6 @@ class StorageService {
         themeString = 'dark';
         break;
       case ThemeMode.system:
-      default:
         themeString = 'system';
         break;
     }

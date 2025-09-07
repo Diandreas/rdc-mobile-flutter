@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import '../../../core/constants/colors.dart';
 
-class CustomErrorWidget extends StatelessWidget {
+class ErrorWidget extends StatelessWidget {
   final String message;
   final VoidCallback? onRetry;
   final IconData? icon;
-  
-  const CustomErrorWidget({
+
+  const ErrorWidget({
     super.key,
     required this.message,
     this.onRetry,
@@ -17,33 +17,49 @@ class CustomErrorWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(32),
+        padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              icon ?? Icons.error_outline,
-              size: 64,
-              color: AppColors.error,
-            ),
-            const SizedBox(height: 16),
-            Text(
-              'Oops !',
-              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+            Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: AppColors.error.withValues(alpha: 0.1),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                icon ?? Icons.error_outline,
+                size: 48,
                 color: AppColors.error,
+              ),
+            ),
+            
+            const SizedBox(height: 24),
+            
+            Text(
+              'Oups !',
+              style: const TextStyle(
+                color: AppColors.textPrimary,
+                fontSize: 24,
                 fontWeight: FontWeight.bold,
               ),
             ),
+            
             const SizedBox(height: 8),
+            
             Text(
               message,
-              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+              style: const TextStyle(
                 color: AppColors.textSecondary,
+                fontSize: 16,
+                height: 1.4,
               ),
               textAlign: TextAlign.center,
             ),
+            
             if (onRetry != null) ...[
-              const SizedBox(height: 24),
+              const SizedBox(height: 32),
+              
               ElevatedButton.icon(
                 onPressed: onRetry,
                 icon: const Icon(Icons.refresh),
@@ -51,6 +67,13 @@ class CustomErrorWidget extends StatelessWidget {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primaryBlue,
                   foregroundColor: AppColors.pureWhite,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 12,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
                 ),
               ),
             ],
@@ -71,7 +94,7 @@ class NetworkErrorWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CustomErrorWidget(
+    return ErrorWidget(
       message: 'Vérifiez votre connexion internet et réessayez.',
       icon: Icons.wifi_off,
       onRetry: onRetry,
@@ -89,7 +112,7 @@ class ServerErrorWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CustomErrorWidget(
+    return ErrorWidget(
       message: 'Problème de serveur. Veuillez réessayer plus tard.',
       icon: Icons.cloud_off,
       onRetry: onRetry,

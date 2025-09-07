@@ -56,7 +56,7 @@ class _MainScreenState extends State<MainScreen> {
   Widget build(BuildContext context) {
     return PopScope(
       canPop: false,
-      onPopInvoked: (didPop) async {
+      onPopInvokedWithResult: (didPop, result) async {
         if (didPop) return;
         
         if (_currentIndex != 0) {
@@ -196,6 +196,14 @@ class _MainScreenState extends State<MainScreen> {
                   onTap: () {
                     Navigator.pop(context);
                     Navigator.pushNamed(context, '/contact');
+                  },
+                ),
+                _buildDrawerItem(
+                  icon: Icons.bug_report,
+                  title: 'Test API',
+                  onTap: () {
+                    Navigator.pop(context);
+                    Navigator.pushNamed(context, '/api-test');
                   },
                 ),
                 const Divider(),

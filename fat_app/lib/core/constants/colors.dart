@@ -53,10 +53,10 @@ class AppTheme {
         elevation: 0,
         centerTitle: true,
       ),
-      cardTheme: CardTheme(
+      cardTheme: CardThemeData(
         color: AppColors.cardBackground,
         elevation: 2,
-        shadowColor: AppColors.primaryBlue.withOpacity(0.1),
+        shadowColor: AppColors.primaryBlue.withValues(alpha: 0.1),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
         ),
@@ -105,7 +105,6 @@ class AppTheme {
         primary: AppColors.primaryBlue,
         secondary: AppColors.secondaryYellow,
         tertiary: AppColors.accentRed,
-        background: AppColors.background,
         surface: AppColors.cardBackground,
       ),
     );
@@ -123,7 +122,7 @@ class AppTheme {
         elevation: 0,
         centerTitle: true,
       ),
-      cardTheme: CardTheme(
+      cardTheme: CardThemeData(
         color: const Color(0xFF1F1F1F),
         elevation: 4,
         shadowColor: Colors.black26,

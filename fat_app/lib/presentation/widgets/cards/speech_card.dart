@@ -1,301 +1,259 @@
 import 'package:flutter/material.dart';
-import 'package:cached_network_image/cached_network_image.dart';
-import '../../../data/models/speech_model.dart';
+import 'package:intl/intl.dart';
 import '../../../core/constants/colors.dart';
-import '../../../core/utils/date_utils.dart';
-import '../../../core/utils/string_utils.dart';
+import '../../../data/models/speech_model.dart';
 
 class SpeechCard extends StatelessWidget {
   final SpeechModel speech;
-  final bool isCompact;
   final VoidCallback? onTap;
-  
+  final bool showCategory;
+
   const SpeechCard({
     super.key,
     required this.speech,
-    this.isCompact = false,
     this.onTap,
+    this.showCategory = true,
   });
 
   @override
   Widget build(BuildContext context) {
     return Card(
-      margin: EdgeInsets.zero,
+      elevation: 4,
+      shadowColor: AppColors.primaryBlue.withValues(alpha: 0.1),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+      ),
       child: InkWell(
-        onTap: onTap ?? () => _navigateToDetails(context),
-        borderRadius: BorderRadius.circular(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Header avec image ou icône
-            Container(
-              height: isCompact ? 80 : 120,
-              decoration: BoxDecoration(
-                borderRadius: const BorderRadius.only(
-                  topLeft: Radius.circular(12),
-                  topRight: Radius.circular(12),
-                ),
-                gradient: AppColors.primaryGradient,
-              ),
-              child: Stack(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // En-tête avec catégorie et date
+              Row(
                 children: [
-                  if (speech.thumbnail != null)
-                    ClipRRect(
-                      borderRadius: const BorderRadius.only(
-                        topLeft: Radius.circular(12),
-                        topRight: Radius.circular(12),
+                  if (showCategory && speech.category != null)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
                       ),
-                      child: CachedNetworkImage(
-                        imageUrl: speech.thumbnail!,
-                        height: double.infinity,
-                        width: double.infinity,
-                        fit: BoxFit.cover,
-                        color: AppColors.primaryBlue.withOpacity(0.7),
-                        colorBlendMode: BlendMode.overlay,
-                        placeholder: (context, url) => Container(
+                      decoration: BoxDecoration(
+                        color: AppColors.primaryBlue.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text(
+                        speech.category.name,
+                        style: const TextStyle(
                           color: AppColors.primaryBlue,
-                        ),
-                        errorWidget: (context, url, error) => Container(
-                          color: AppColors.primaryBlue,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
-                  
-                  // Overlay avec icône
-                  Container(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [
-                          Colors.transparent,
-                          AppColors.primaryBlue.withOpacity(0.3),
-                        ],
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                      ),
-                    ),
-                    child: Center(
-                      child: Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: AppColors.pureWhite.withOpacity(0.9),
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(
-                          speech.audioUrl != null || speech.videoUrl != null
-                              ? Icons.play_arrow
-                              : Icons.mic,
-                          color: AppColors.primaryBlue,
-                          size: isCompact ? 24 : 32,
-                        ),
-                      ),
+                  const Spacer(),
+                  Text(
+                    _formatDate(speech.speechDate),
+                    style: const TextStyle(
+                      color: AppColors.textLight,
+                      fontSize: 12,
                     ),
                   ),
-                  
-                  // Badges
-                  Positioned(
-                    top: 8,
-                    left: 8,
-                    child: Row(
-                      children: [
-                        if (speech.isFeatured)
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 2,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppColors.secondaryYellow,
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                            child: const Text(
-                              'À LA UNE',
-                              style: TextStyle(
-                                color: AppColors.textPrimary,
-                                fontSize: 8,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                        if (speech.audioUrl != null) ...[
-                          if (speech.isFeatured) const SizedBox(width: 4),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 2,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppColors.success,
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                            child: const Text(
-                              'AUDIO',
-                              style: TextStyle(
-                                color: AppColors.pureWhite,
-                                fontSize: 8,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                  
-                  // Duration
-                  if (speech.formattedDuration != null)
-                    Positioned(
-                      bottom: 8,
-                      right: 8,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.black54,
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                        child: Text(
-                          speech.formattedDuration!,
-                          style: const TextStyle(
-                            color: AppColors.pureWhite,
-                            fontSize: 10,
-                          ),
-                        ),
-                      ),
-                    ),
                 ],
               ),
-            ),
-            
-            // Content
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Title
-                    Text(
-                      speech.title,
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.textPrimary,
-                      ),
-                      maxLines: isCompact ? 2 : 3,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    
-                    if (speech.excerpt != null) ...[
-                      const SizedBox(height: 8),
-                      Text(
-                        StringUtils.extractTextFromHtml(speech.excerpt!),
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: AppColors.textSecondary,
-                        ),
-                        maxLines: isCompact ? 2 : 3,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
-                    
-                    const Spacer(),
-                    
-                    // Footer
-                    Row(
-                      children: [
-                        const Icon(
-                          Icons.calendar_today,
-                          size: 14,
-                          color: AppColors.textLight,
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          AppDateUtils.formatDate(speech.speechDateTime),
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: AppColors.textLight,
-                          ),
-                        ),
-                        if (speech.location != null) ...[
-                          const SizedBox(width: 8),
+              
+              const SizedBox(height: 12),
+              
+              // Titre
+              Text(
+                speech.title,
+                style: const TextStyle(
+                  color: AppColors.textPrimary,
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  height: 1.3,
+                ),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+              
+              const SizedBox(height: 8),
+              
+              // Extrait
+              if (speech.excerpt.isNotEmpty)
+                Text(
+                  speech.excerpt,
+                  style: const TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 14,
+                    height: 1.4,
+                  ),
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              
+              const SizedBox(height: 12),
+              
+              // Informations supplémentaires
+              Row(
+                children: [
+                  // Lieu
+                  if (speech.location.isNotEmpty)
+                    Expanded(
+                      child: Row(
+                        children: [
                           const Icon(
                             Icons.location_on,
-                            size: 14,
                             color: AppColors.textLight,
+                            size: 16,
                           ),
                           const SizedBox(width: 4),
                           Expanded(
                             child: Text(
-                              speech.location!,
-                              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              speech.location,
+                              style: const TextStyle(
                                 color: AppColors.textLight,
+                                fontSize: 12,
                               ),
+                              maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
                         ],
-                      ],
+                      ),
                     ),
-                    
-                    if (!isCompact) ...[
-                      const SizedBox(height: 8),
-                      Row(
+                  
+                  const SizedBox(width: 16),
+                  
+                  // Type d'événement
+                  if (speech.eventType.isNotEmpty)
+                    Expanded(
+                      child: Row(
                         children: [
-                          if (speech.viewsCount > 0) ...[
-                            const Icon(
-                              Icons.visibility,
-                              size: 14,
-                              color: AppColors.textLight,
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              StringUtils.formatNumber(speech.viewsCount),
-                              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          const Icon(
+                            Icons.event,
+                            color: AppColors.textLight,
+                            size: 16,
+                          ),
+                          const SizedBox(width: 4),
+                          Expanded(
+                            child: Text(
+                              speech.eventType,
+                              style: const TextStyle(
                                 color: AppColors.textLight,
+                                fontSize: 12,
                               ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
-                          ],
-                          if (speech.sharesCount > 0) ...[
-                            if (speech.viewsCount > 0) const SizedBox(width: 12),
-                            const Icon(
-                              Icons.share,
-                              size: 14,
-                              color: AppColors.textLight,
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              StringUtils.formatNumber(speech.sharesCount),
-                              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                color: AppColors.textLight,
-                              ),
-                            ),
-                          ],
-                          const Spacer(),
-                          if (speech.category != null)
-                            Text(
-                              speech.category!.name,
-                              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                color: AppColors.primaryBlue,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
+                          ),
                         ],
                       ),
-                    ],
-                  ],
-                ),
+                    ),
+                ],
               ),
-            ),
-          ],
+              
+              const SizedBox(height: 12),
+              
+              // Actions
+              Row(
+                children: [
+                  // Indicateur mis en avant
+                  if (speech.isFeatured)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.secondaryYellow.withValues(alpha: 0.2),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: const Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.star,
+                            color: AppColors.secondaryYellow,
+                            size: 14,
+                          ),
+                          SizedBox(width: 4),
+                          Text(
+                            'Mis en avant',
+                            style: TextStyle(
+                              color: AppColors.secondaryYellow,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  
+                  const Spacer(),
+                  
+                  // Boutons d'action
+                  Row(
+                    children: [
+                      // Audio
+                      if (speech.audioUrl != null)
+                        IconButton(
+                          onPressed: () {
+                            // TODO: Implémenter la lecture audio
+                          },
+                          icon: const Icon(
+                            Icons.play_circle_outline,
+                            color: AppColors.primaryBlue,
+                            size: 24,
+                          ),
+                          tooltip: 'Écouter',
+                        ),
+                      
+                      // Vidéo
+                      if (speech.videoUrl != null)
+                        IconButton(
+                          onPressed: () {
+                            // TODO: Implémenter la lecture vidéo
+                          },
+                          icon: const Icon(
+                            Icons.video_library,
+                            color: AppColors.primaryBlue,
+                            size: 24,
+                          ),
+                          tooltip: 'Regarder',
+                        ),
+                      
+                      // Partager
+                      IconButton(
+                        onPressed: () {
+                          // TODO: Implémenter le partage
+                        },
+                        icon: const Icon(
+                          Icons.share,
+                          color: AppColors.primaryBlue,
+                          size: 24,
+                        ),
+                        tooltip: 'Partager',
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  void _navigateToDetails(BuildContext context) {
-    Navigator.pushNamed(
-      context,
-      '/speech-detail',
-      arguments: speech,
-    );
+  String _formatDate(String dateString) {
+    try {
+      final date = DateTime.parse(dateString);
+      return DateFormat('dd MMM yyyy', 'fr_FR').format(date);
+    } catch (e) {
+      return dateString;
+    }
   }
 }

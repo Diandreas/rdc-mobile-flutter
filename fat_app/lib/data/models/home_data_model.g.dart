@@ -94,4 +94,3 @@ Map<String, dynamic> _$StatsModelToJson(StatsModel instance) =>
       'total_quotes': instance.totalQuotes,
       'total_views': instance.totalViews,
     };
-

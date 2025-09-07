@@ -28,7 +28,7 @@ class NewsCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Image
-            if (news.thumbnail != null)
+            if (news.imageUrl != null)
               ClipRRect(
                 borderRadius: const BorderRadius.only(
                   topLeft: Radius.circular(12),
@@ -37,7 +37,7 @@ class NewsCard extends StatelessWidget {
                 child: Stack(
                   children: [
                     CachedNetworkImage(
-                      imageUrl: news.thumbnail!,
+                      imageUrl: news.imageUrl!,
                       height: isCompact ? 120 : 180,
                       width: double.infinity,
                       fit: BoxFit.cover,
@@ -61,27 +61,26 @@ class NewsCard extends StatelessWidget {
                       left: 8,
                       child: Row(
                         children: [
-                          if (news.isUrgent)
+                          if (news.isFeatured)
                             Container(
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 8,
                                 vertical: 4,
                               ),
                               decoration: BoxDecoration(
-                                color: AppColors.error,
+                                color: AppColors.secondaryYellow,
                                 borderRadius: BorderRadius.circular(4),
                               ),
                               child: const Text(
-                                'URGENT',
+                                'À LA UNE',
                                 style: TextStyle(
-                                  color: AppColors.pureWhite,
+                                  color: AppColors.textPrimary,
                                   fontSize: 10,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
                             ),
                           if (news.isFeatured) ...[
-                            if (news.isUrgent) const SizedBox(width: 4),
                             Container(
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 8,
@@ -120,7 +119,7 @@ class NewsCard extends StatelessWidget {
                             borderRadius: BorderRadius.circular(4),
                           ),
                           child: Text(
-                            news.category!.name,
+                            news.category.name,
                             style: const TextStyle(
                               color: AppColors.pureWhite,
                               fontSize: 10,
@@ -151,10 +150,10 @@ class NewsCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                     
-                    if (news.excerpt != null) ...[
+                    if (news.excerpt.isNotEmpty) ...[
                       const SizedBox(height: 8),
                       Text(
-                        StringUtils.extractTextFromHtml(news.excerpt!),
+                        StringUtils.extractTextFromHtml(news.excerpt),
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: AppColors.textSecondary,
                         ),
@@ -175,28 +174,11 @@ class NewsCard extends StatelessWidget {
                         ),
                         const SizedBox(width: 4),
                         Text(
-                          news.publishedDateTime != null
-                              ? AppDateUtils.timeAgo(news.publishedDateTime!)
-                              : 'Récemment',
+                          AppDateUtils.timeAgo(AppDateUtils.parseDate(news.publishedAt) ?? DateTime.now()),
                           style: Theme.of(context).textTheme.bodySmall?.copyWith(
                             color: AppColors.textLight,
                           ),
                         ),
-                        const Spacer(),
-                        if (news.viewsCount > 0) ...[
-                          const Icon(
-                            Icons.visibility,
-                            size: 14,
-                            color: AppColors.textLight,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            StringUtils.formatNumber(news.viewsCount),
-                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: AppColors.textLight,
-                            ),
-                          ),
-                        ],
                       ],
                     ),
                   ],

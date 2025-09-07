@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -12,14 +13,41 @@ import 'data/services/api_service.dart';
 import 'data/services/cache_service.dart';
 import 'data/services/storage_service.dart';
 import 'data/repositories/content_repository.dart';
+import 'data/models/speech_model.dart';
 import 'presentation/blocs/home/home_bloc.dart';
+import 'presentation/blocs/speeches/speeches_bloc.dart';
+import 'presentation/blocs/speeches/speech_detail_bloc.dart';
+import 'presentation/blocs/quotes/quotes_bloc.dart';
+import 'presentation/blocs/news/news_bloc.dart';
+import 'presentation/blocs/videos/videos_bloc.dart';
+import 'presentation/blocs/photos/photos_bloc.dart';
+import 'presentation/blocs/rca_info/rca_info_bloc.dart';
 import 'presentation/screens/splash/splash_screen.dart';
 import 'presentation/screens/main/main_screen.dart';
 import 'presentation/screens/biography/biography_screen.dart';
 import 'presentation/screens/contact/contact_screen.dart';
+import 'presentation/screens/speeches/speeches_screen.dart';
+import 'presentation/screens/speeches/speech_detail_screen.dart';
+import 'presentation/screens/quotes/quotes_screen.dart';
+import 'presentation/screens/news/news_screen.dart';
+import 'presentation/screens/videos/videos_screen.dart';
+import 'presentation/screens/photos/photos_screen.dart';
+import 'presentation/screens/rca_info/rca_info_screen.dart';
+import 'presentation/screens/test/api_test_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  
+  // Configuration pour éviter les erreurs de mouse tracker sur Flutter Web
+  if (kIsWeb) {
+    // Désactiver les erreurs de mouse tracker en mode debug
+    FlutterError.onError = (FlutterErrorDetails details) {
+      if (details.exception.toString().contains('mouse_tracker')) {
+        return; // Ignorer les erreurs de mouse tracker
+      }
+      FlutterError.presentError(details);
+    };
+  }
   
   // Configuration de l'orientation
   await SystemChrome.setPreferredOrientations([
@@ -64,16 +92,55 @@ class MyApp extends StatelessWidget {
           update: (_, storageService, __) => CacheService(storageService),
         ),
         ProxyProvider<DioClient, ApiService>(
-          update: (_, dioClient, __) => ApiService(dioClient),
+          update: (_, dioClient, __) => ApiService(dioClient.dio),
         ),
         ProxyProvider3<ApiService, CacheService, NetworkInfo, ContentRepository>(
           update: (_, apiService, cacheService, networkInfo, __) => 
-              ContentRepository(apiService, cacheService, networkInfo),
+              ContentRepository(
+                apiService: apiService,
+                cacheService: cacheService,
+                networkInfo: networkInfo,
+              ),
         ),
 
         // Blocs
         BlocProvider<HomeBloc>(
           create: (context) => HomeBloc(
+            contentRepository: context.read<ContentRepository>(),
+          ),
+        ),
+        BlocProvider<SpeechesBloc>(
+          create: (context) => SpeechesBloc(
+            contentRepository: context.read<ContentRepository>(),
+          ),
+        ),
+        BlocProvider<SpeechDetailBloc>(
+          create: (context) => SpeechDetailBloc(
+            contentRepository: context.read<ContentRepository>(),
+          ),
+        ),
+        BlocProvider<QuotesBloc>(
+          create: (context) => QuotesBloc(
+            context.read<ContentRepository>(),
+          ),
+        ),
+        BlocProvider<NewsBloc>(
+          create: (context) => NewsBloc(
+            context.read<ContentRepository>(),
+          ),
+        ),
+        BlocProvider<VideosBloc>(
+          create: (context) => VideosBloc(
+            context.read<ContentRepository>(),
+          ),
+        ),
+        BlocProvider<PhotosBloc>(
+          create: (context) => PhotosBloc(
+            context.read<ContentRepository>(),
+          ),
+        ),
+        BlocProvider<RcaInfoBloc>(
+          create: (context) => RcaInfoBloc(
             contentRepository: context.read<ContentRepository>(),
           ),
         ),
@@ -89,21 +156,15 @@ class MyApp extends StatelessWidget {
           '/splash': (context) => const SplashScreen(),
           '/main': (context) => const MainScreen(),
           '/biography': (context) => const BiographyScreen(),
-          '/quotes': (context) => const Scaffold(
-            body: Center(child: Text('Citations - À implémenter')),
-          ),
-          '/speeches': (context) => const Scaffold(
-            body: Center(child: Text('Discours - À implémenter')),
-          ),
-          '/videos': (context) => const Scaffold(
-            body: Center(child: Text('Vidéos - À implémenter')),
-          ),
-          '/news': (context) => const Scaffold(
-            body: Center(child: Text('Actualités - À implémenter')),
-          ),
-          '/photos': (context) => const Scaffold(
-            body: Center(child: Text('Photos - À implémenter')),
-          ),
+          '/quotes': (context) => const QuotesScreen(),
+          '/speeches': (context) => const SpeechesScreen(),
+          '/speech-detail': (context) {
+            final speech = ModalRoute.of(context)!.settings.arguments as SpeechModel;
+            return SpeechDetailScreen(speech: speech);
+          },
+          '/videos': (context) => const VideosScreen(),
+          '/news': (context) => const NewsScreen(),
+          '/photos': (context) => const PhotosScreen(),
           '/contact': (context) => const ContactScreen(),
           '/search': (context) => const Scaffold(
             body: Center(child: Text('Recherche - À implémenter')),
@@ -117,9 +178,8 @@ class MyApp extends StatelessWidget {
           '/social': (context) => const Scaffold(
             body: Center(child: Text('Réseaux sociaux - À implémenter')),
           ),
-          '/rca-info': (context) => const Scaffold(
-            body: Center(child: Text('Présentation RCA - À implémenter')),
-          ),
+          '/rca-info': (context) => const RcaInfoScreen(),
+          '/api-test': (context) => const ApiTestScreen(),
         },
       ),
     );

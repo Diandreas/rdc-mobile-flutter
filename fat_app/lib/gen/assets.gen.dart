@@ -9,8 +9,21 @@
 
 import 'package:flutter/widgets.dart';
 
+class $AssetsImagesGen {
+  const $AssetsImagesGen();
+
+  /// File path: assets/images/president.jpeg
+  AssetGenImage get president =>
+      const AssetGenImage('assets/images/president.jpeg');
+
+  /// List of all assets
+  List<AssetGenImage> get values => [president];
+}
+
 class Assets {
   Assets._();
+
+  static const $AssetsImagesGen images = $AssetsImagesGen();
 }
 
 class AssetGenImage {
@@ -86,4 +99,3 @@ class AssetGenImage {
 
   String get keyName => _assetName;
 }
-

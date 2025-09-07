@@ -1,38 +1,32 @@
 abstract class Failure {
   final String message;
-  const Failure({required this.message});
+  const Failure(this.message);
 }
 
 class ServerFailure extends Failure {
   final int? statusCode;
   
-  const ServerFailure({
-    required String message,
-    this.statusCode,
-  }) : super(message: message);
+  const ServerFailure(super.message, {this.statusCode});
 }
 
 class NetworkFailure extends Failure {
-  const NetworkFailure({required String message}) : super(message: message);
+  const NetworkFailure(super.message);
 }
 
 class CacheFailure extends Failure {
-  const CacheFailure({required String message}) : super(message: message);
+  const CacheFailure(super.message);
 }
 
 class ValidationFailure extends Failure {
   final Map<String, List<String>>? errors;
   
-  const ValidationFailure({
-    required String message,
-    this.errors,
-  }) : super(message: message);
+  const ValidationFailure(super.message, {this.errors});
 }
 
 class AuthFailure extends Failure {
-  const AuthFailure({required String message}) : super(message: message);
+  const AuthFailure(super.message);
 }
 
 class PermissionFailure extends Failure {
-  const PermissionFailure({required String message}) : super(message: message);
+  const PermissionFailure(super.message);
 }

@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
-import '../constants/api_constants.dart';
+import '../constants/api_config.dart';
 import '../errors/exceptions.dart';
 
 class DioClient {
@@ -8,11 +8,11 @@ class DioClient {
 
   DioClient() {
     _dio = Dio(BaseOptions(
-      baseUrl: ApiConstants.baseUrl,
-      connectTimeout: const Duration(milliseconds: ApiConstants.connectTimeout),
-      receiveTimeout: const Duration(milliseconds: ApiConstants.receiveTimeout),
-      sendTimeout: const Duration(milliseconds: ApiConstants.sendTimeout),
-      headers: ApiConstants.headers,
+      baseUrl: ApiConfig.getCurrentBaseUrl(),
+      connectTimeout: ApiConfig.connectionTimeout,
+      receiveTimeout: ApiConfig.receiveTimeout,
+      sendTimeout: ApiConfig.connectionTimeout,
+      headers: ApiConfig.defaultHeaders,
     ));
 
     // Intercepteurs
@@ -107,6 +107,8 @@ class DioClient {
     }
   }
 
+  Dio get dio => _dio;
+
   Exception _handleDioError(DioException error) {
     switch (error.type) {
       case DioExceptionType.connectionTimeout:
@@ -126,7 +128,7 @@ class DioClient {
           return const AuthException(message: 'Accès interdit');
         } else if (statusCode == 404) {
           return const ServerException(
-            message: 'Ressource non trouvée',
+            'Ressource non trouvée',
             statusCode: 404,
           );
         } else if (statusCode == 422) {
@@ -136,13 +138,13 @@ class DioClient {
           );
         } else if (statusCode != null && statusCode >= 500) {
           return ServerException(
-            message: 'Erreur du serveur. Veuillez réessayer plus tard.',
+            'Erreur du serveur. Veuillez réessayer plus tard.',
             statusCode: statusCode,
           );
         }
         
         return ServerException(
-          message: message,
+          message,
           statusCode: statusCode,
         );
       case DioExceptionType.cancel:

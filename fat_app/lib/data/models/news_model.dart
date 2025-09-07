@@ -7,77 +7,37 @@ part 'news_model.g.dart';
 class NewsModel {
   final int id;
   final String title;
-  final String slug;
-  final String? excerpt;
+  final String excerpt;
   final String content;
-  final String? type;
-  final String? priority;
-  @JsonKey(name: 'is_urgent')
-  final bool isUrgent;
+  final CategoryModel category;
   @JsonKey(name: 'is_featured')
   final bool isFeatured;
-  @JsonKey(name: 'is_published')
-  final bool isPublished;
-  @JsonKey(name: 'views_count')
-  final int viewsCount;
-  @JsonKey(name: 'shares_count')
-  final int sharesCount;
   @JsonKey(name: 'published_at')
-  final String? publishedAt;
+  final String publishedAt;
   @JsonKey(name: 'created_at')
   final String createdAt;
-  @JsonKey(name: 'updated_at')
-  final String updatedAt;
-  final CategoryModel? category;
-  final List<TagModel>? tags;
-  final String? thumbnail;
-  @JsonKey(name: 'thumbnail_thumb')
-  final String? thumbnailThumb;
-  final List<MediaModel>? media;
+  final String? imageUrl;
   final String? author;
-  final String? source;
-  @JsonKey(name: 'external_url')
-  final String? externalUrl;
+  final List<String>? tags;
 
   NewsModel({
     required this.id,
     required this.title,
-    required this.slug,
-    this.excerpt,
+    required this.excerpt,
     required this.content,
-    this.type,
-    this.priority,
-    required this.isUrgent,
+    required this.category,
     required this.isFeatured,
-    required this.isPublished,
-    required this.viewsCount,
-    required this.sharesCount,
-    this.publishedAt,
+    required this.publishedAt,
     required this.createdAt,
-    required this.updatedAt,
-    this.category,
-    this.tags,
-    this.thumbnail,
-    this.thumbnailThumb,
-    this.media,
+    this.imageUrl,
     this.author,
-    this.source,
-    this.externalUrl,
+    this.tags,
   });
 
   factory NewsModel.fromJson(Map<String, dynamic> json) =>
       _$NewsModelFromJson(json);
-  
+
   Map<String, dynamic> toJson() => _$NewsModelToJson(this);
-
-  DateTime? get publishedDateTime {
-    if (publishedAt == null) return null;
-    return DateTime.tryParse(publishedAt!);
-  }
-
-  String get shareText {
-    return 'Actualité: $title\n\nLisez l\'article complet sur l\'application officielle du Président Faustin Archange Touadéra';
-  }
 }
 
 @JsonSerializable()

@@ -31,7 +31,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     RefreshHomeData event,
     Emitter<HomeState> emit,
   ) async {
-    final result = await _contentRepository.getHomeData(forceRefresh: true);
+    final result = await _contentRepository.getHomeData();
     
     result.fold(
       (failure) => emit(HomeError(message: failure.message)),

@@ -1,8 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:cached_network_image/cached_network_image.dart';
-import '../../../core/constants/colors.dart';
-import '../../../core/constants/app_constants.dart';
-import '../../widgets/common/custom_app_bar.dart';
 
 class BiographyScreen extends StatelessWidget {
   const BiographyScreen({super.key});
@@ -10,195 +6,237 @@ class BiographyScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const CustomAppBar(title: 'Biographie'),
+      backgroundColor: Colors.white,
+      appBar: _buildAppBar(context),
       body: SingleChildScrollView(
         child: Column(
           children: [
-            // Header avec photo
-            _buildHeader(),
-            
-            // Contenu biographique
-            _buildBiographyContent(context),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildHeader() {
-    return Container(
-      height: 300,
-      decoration: const BoxDecoration(
-        gradient: AppColors.headerGradient,
-      ),
-      child: SafeArea(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
             // Photo du président
-            Container(
-              width: 150,
-              height: 150,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: AppColors.pureWhite,
-                  width: 4,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.3),
-                    blurRadius: 20,
-                    offset: const Offset(0, 10),
-                  ),
-                ],
-              ),
-              child: ClipOval(
-                child: CachedNetworkImage(
-                  imageUrl: 'https://via.placeholder.com/300x300/003f7f/ffffff?text=FAT',
-                  fit: BoxFit.cover,
-                  placeholder: (context, url) => Container(
-                    color: AppColors.pureWhite,
-                    child: const Icon(
-                      Icons.person,
-                      size: 80,
-                      color: AppColors.primaryBlue,
-                    ),
-                  ),
-                  errorWidget: (context, url, error) => Container(
-                    color: AppColors.pureWhite,
-                    child: const Icon(
-                      Icons.person,
-                      size: 80,
-                      color: AppColors.primaryBlue,
-                    ),
-                  ),
-                ),
-              ),
-            ),
+            _buildPresidentPhoto(),
+            
+            // Texte biographique
+            _buildBiographyText(),
+            
+            // Tableaux d'informations
+            _buildInfoTables(),
             
             const SizedBox(height: 20),
-            
-            // Nom et titre
-            Text(
-              AppConstants.presidentName,
-              style: const TextStyle(
-                color: AppColors.pureWhite,
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-              ),
-              textAlign: TextAlign.center,
-            ),
-            
-            const SizedBox(height: 8),
-            
-            Text(
-              AppConstants.presidentTitle,
-              style: const TextStyle(
-                color: AppColors.pureWhite,
-                fontSize: 16,
-              ),
-              textAlign: TextAlign.center,
-            ),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildBiographyContent(BuildContext context) {
+  PreferredSizeWidget _buildAppBar(BuildContext context) {
+    return AppBar(
+      backgroundColor: const Color(0xFF003F7F), // Bleu foncé
+      elevation: 0,
+      leading: IconButton(
+        icon: const Icon(Icons.arrow_back, color: Colors.white),
+        onPressed: () => Navigator.pop(context),
+      ),
+      title: const Text(
+        'Biographie',
+        style: TextStyle(
+          color: Colors.white,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+      centerTitle: true,
+    );
+  }
+
+  Widget _buildPresidentPhoto() {
+    return SizedBox(
+      width: double.infinity,
+      height: 300,
+      child: Image.asset(
+        'assets/images/president.jpeg',
+        fit: BoxFit.cover,
+        errorBuilder: (context, error, stackTrace) {
+          return Image.network(
+            'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=300&fit=crop&crop=face',
+            fit: BoxFit.cover,
+            errorBuilder: (context, error, stackTrace) {
+              return Container(
+                color: const Color(0xFF003F7F),
+                child: const Center(
+                  child: Icon(
+                      Icons.person,
+                    size: 100,
+                    color: Colors.white,
+                  ),
+                ),
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildBiographyText() {
     return Padding(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(20),
+      child: const Text(
+        'Faustin-Archange TOUADERA, né à Bangui le 21 avril 1957, est un professeur et homme d\'État centrafricain, Premier ministre de 2008 à 2013 sous le régime de François BOZIZE, puis président de la République à partir de 2016.',
+        style: TextStyle(
+                fontSize: 16,
+          height: 1.5,
+          color: Colors.black87,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildInfoTables() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Section Présentation
-          _buildSection(
-            context,
-            title: 'Présentation',
-            content: 'Faustin Archange Touadéra est le Président de la République Centrafricaine depuis 2016. '
-                    'Mathématicien de formation, il a consacré sa vie au service de son pays et de son peuple.',
+          _buildInfoTable(
+            title: 'Président de la République Centrafricaine',
+            subtitle: 'En fonction depuis le 30 mars 2016',
+            items: [
+              {'Élection': '14 février 2016'},
+              {'Réélection': '27 décembre 2020'},
+              {'Premier ministre': 'Mahamat KAMOUN, Simplice SARANDJI, Firmin NGREBADA, Henri-Marie DONDRA, Felix MOLOUA'},
+              {'Prédécesseur': 'Catherine SAMBA-PANZA (Chef de l\'État de la Transition)'},
+            ],
           ),
           
-          const SizedBox(height: 24),
+          const SizedBox(height: 20),
           
-          // Section Formation
-          _buildSection(
-            context,
-            title: 'Formation',
-            content: 'Docteur en mathématiques, le Président Touadéra a fait ses études supérieures '
-                    'en mathématiques et a enseigné à l\'Université de Bangui avant d\'entrer en politique.',
+          _buildInfoTable(
+            title: 'Premier ministre de Centrafrique',
+            subtitle: '22 janvier 2008 - 3 février 2013 (5 ans et 12 jours)',
+            items: [
+              {'Président': 'François BOZIZE'},
+              {'Prédécesseur': 'Élie DOTE'},
+              {'Successeur': 'Nicolas TIANGAYE'},
+            ],
           ),
           
-          const SizedBox(height: 24),
+          const SizedBox(height: 20),
           
-          // Section Carrière politique
-          _buildSection(
-            context,
-            title: 'Carrière politique',
-            content: 'Ancien Premier ministre de 2008 à 2013, il a été élu Président de la République '
-                    'en 2016 et réélu en 2020. Il œuvre pour la paix, la réconciliation et le développement '
-                    'de la République Centrafricaine.',
+          _buildInfoTable(
+            title: 'Biographie',
+            subtitle: '',
+            items: [
+              {'Nom de naissance': 'Faustin-Archange TOUADERA'},
+              {'Date de naissance': '21 avril 1957'},
+            ],
           ),
-          
-          const SizedBox(height: 24),
-          
-          // Section Réalisations
-          _buildSection(
-            context,
-            title: 'Principales réalisations',
-            content: '• Rétablissement de la paix et de la sécurité\n'
-                    '• Réconciliation nationale\n'
-                    '• Développement des infrastructures\n'
-                    '• Amélioration de l\'éducation\n'
-                    '• Modernisation de l\'administration',
-          ),
-          
-          const SizedBox(height: 40),
         ],
       ),
     );
   }
 
-  Widget _buildSection(BuildContext context, {
+  Widget _buildInfoTable({
     required String title,
-    required String content,
+    required String subtitle,
+    required List<Map<String, String>> items,
   }) {
     return Container(
-      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(8),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 8,
+            color: Colors.grey.withValues(alpha: 0.1),
+            blurRadius: 4,
             offset: const Offset(0, 2),
           ),
         ],
+      ),
+      child: Column(
+        children: [
+          // En-tête du tableau
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(16),
+            decoration: const BoxDecoration(
+              color: Color(0xFFE3F2FD), // Bleu clair
+              borderRadius: BorderRadius.only(
+                topLeft: Radius.circular(8),
+                topRight: Radius.circular(8),
+              ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             title,
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-              color: AppColors.primaryBlue,
+                  style: const TextStyle(
+                    fontSize: 16,
               fontWeight: FontWeight.bold,
+                    color: Color(0xFF003F7F),
+                  ),
+                ),
+                if (subtitle.isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    subtitle,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      color: Color(0xFF003F7F),
+                    ),
+                  ),
+                ],
+              ],
             ),
           ),
-          const SizedBox(height: 12),
-          Text(
-            content,
-            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-              height: 1.6,
-              color: AppColors.textPrimary,
+          
+          // Corps du tableau
+          Container(
+            decoration: const BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.only(
+                bottomLeft: Radius.circular(8),
+                bottomRight: Radius.circular(8),
+              ),
+            ),
+            child: Column(
+              children: items.map((item) {
+                final entry = item.entries.first;
+                return Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  decoration: BoxDecoration(
+                    border: Border(
+                      bottom: BorderSide(
+                        color: Colors.grey.shade200,
+                        width: 1,
+                      ),
+                    ),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SizedBox(
+                        width: 120,
+                        child: Text(
+                          entry.key,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w500,
+                            color: Colors.black87,
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        child: Text(
+                          entry.value,
+                          style: const TextStyle(
+                            color: Colors.black87,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }).toList(),
             ),
           ),
         ],
       ),
     );
   }
-
-
 }
