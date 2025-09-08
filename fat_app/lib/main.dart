@@ -37,13 +37,13 @@ import 'presentation/screens/news/news_screen.dart';
 import 'presentation/screens/photos/photos_screen.dart';
 import 'presentation/screens/rca_info/rca_info_screen.dart';
 import 'presentation/screens/api_test/api_test_screen.dart';
-import 'presentation/screens/speeches/speech_detail_screen.dart';
-import 'presentation/screens/quotes/quotes_screen.dart';
-import 'presentation/screens/news/news_screen.dart';
-import 'presentation/screens/videos/videos_screen.dart';
-import 'presentation/screens/photos/photos_screen.dart';
-import 'presentation/screens/rca_info/rca_info_screen.dart';
-import 'presentation/screens/api_test/api_test_screen.dart';
+import 'presentation/screens/acts/acts_screen.dart';
+import 'presentation/screens/news/news_detail_screen.dart';
+import 'presentation/screens/videos/video_detail_screen.dart';
+import 'presentation/screens/photos/photo_detail_screen.dart';
+import 'data/models/news_model.dart';
+import 'data/models/video_model.dart';
+import 'data/models/photo_model.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -195,11 +195,21 @@ class MyApp extends StatelessWidget {
           ),
           '/rca-info': (context) => const RcaInfoScreen(),
           '/api-test': (context) => const ApiTestScreen(),
-          '/acts': (context) => const Scaffold(
-            body: Center(child: Text('Actes présidentiels - À implémenter')),
-          ),
-          '/publications': (context) => const Scaffold(
-            body: Center(child: Text('Publications - À implémenter')),
+          '/acts': (context) => const ActsScreen(),
+          '/news-detail': (context) {
+            final news = ModalRoute.of(context)!.settings.arguments as NewsModel;
+            return NewsDetailScreen(news: news);
+          },
+          '/video-detail': (context) {
+            final video = ModalRoute.of(context)!.settings.arguments as VideoModel;
+            return VideoDetailScreen(video: video);
+          },
+          '/photo-detail': (context) {
+            final photo = ModalRoute.of(context)!.settings.arguments as PhotoModel;
+            return PhotoDetailScreen(photo: photo);
+          },
+          '/quote-detail': (context) => const Scaffold(
+            body: Center(child: Text('Détail citation - À implémenter')),
           ),
         },
       ),

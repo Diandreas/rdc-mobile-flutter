@@ -8,7 +8,7 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SingleChildScrollView(
         child: Column(
           children: [
@@ -30,12 +30,10 @@ class HomeScreen extends StatelessWidget {
       child: Padding(
               padding: const EdgeInsets.all(16),
         child: Row(
-          children: const [
+          children: [
             Text(
               'ACCUEIL',
-              style: TextStyle(
-                color: AppColors.textPrimary,
-                fontSize: 20,
+              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                 fontWeight: FontWeight.bold,
                 letterSpacing: 1.2,
               ),
@@ -50,7 +48,7 @@ class HomeScreen extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16),
               decoration: BoxDecoration(
-        color: AppColors.cardBackground,
+        color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(20),
                 boxShadow: [
                   BoxShadow(
@@ -195,7 +193,7 @@ class HomeScreen extends StatelessWidget {
         'color': AppColors.warning,
         'route': '/gallery',
       },
-      // Quatrième rangée - Rouge
+      // Quatrième rangée - Rouge  
       {
         'title': 'PRÉSENTATION\nDE LA RCA',
         'icon': Icons.info_outline,
@@ -203,10 +201,10 @@ class HomeScreen extends StatelessWidget {
         'route': '/rca-info',
       },
       {
-        'title': 'PUBLICATIONS',
-        'icon': Icons.share,
+        'title': 'CONTACT',
+        'icon': Icons.contact_mail,
         'color': AppColors.error,
-        'route': '/publications',
+        'route': '/contact',
       },
     ];
 
