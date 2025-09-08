@@ -1,7 +1,7 @@
 // Configuration pour se connecter au backend Laravel
 class ApiConfig {
   // URL de base de votre API Laravel
-  static const String baseUrl = 'http://localhost:8000/api/v1';
+  static const String baseUrl = 'https://fatrca.srv696182.hstgr.cloud/api/v1';
   
   // Endpoints d'authentification
   static const String authLoginEndpoint = '/auth/login';
@@ -40,7 +40,7 @@ class ApiConfig {
   };
   
   // Configuration de test pour développement local
-  static const String localBaseUrl = 'http://localhost:8000/api/v1';
+  static const String localBaseUrl = 'https://fatrca.srv696182.hstgr.cloud/api/v1';
   static const String localTestUrl = 'http://10.0.2.2:8000/api/v1'; // Pour émulateur Android
   
   // Méthode pour obtenir l'URL selon l'environnement

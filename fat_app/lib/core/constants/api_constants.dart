@@ -1,6 +1,6 @@
 class ApiConstants {
   // Base URL - À adapter selon votre domaine Laravel
-  static const String baseUrl = 'https://votre-domaine.com/api/v1';
+  static const String baseUrl = 'https://fatrca.srv696182.hstgr.cloud/api/v1';
   
   // Endpoints publics
   static const String homeEndpoint = '/app/home';
