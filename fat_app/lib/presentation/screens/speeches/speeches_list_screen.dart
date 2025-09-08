@@ -8,14 +8,14 @@ import '../../widgets/common/loading_widget.dart';
 import '../../widgets/common/error_widget.dart' as custom_error;
 import '../../widgets/common/empty_widget.dart';
 
-class SpeechesScreen extends StatefulWidget {
-  const SpeechesScreen({super.key});
+class SpeechesListScreen extends StatefulWidget {
+  const SpeechesListScreen({super.key});
 
   @override
-  State<SpeechesScreen> createState() => _SpeechesScreenState();
+  State<SpeechesListScreen> createState() => _SpeechesListScreenState();
 }
 
-class _SpeechesScreenState extends State<SpeechesScreen> {
+class _SpeechesListScreenState extends State<SpeechesListScreen> {
   final RefreshController _refreshController = RefreshController();
   final ScrollController _scrollController = ScrollController();
   int _currentPage = 1;

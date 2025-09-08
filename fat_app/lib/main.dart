@@ -27,8 +27,10 @@ import 'presentation/screens/splash/splash_screen.dart';
 import 'presentation/screens/main/main_screen.dart';
 import 'presentation/screens/biography/biography_screen.dart';
 import 'presentation/screens/contact/contact_screen.dart';
-import 'presentation/screens/speeches/speeches_screen.dart';
+import 'presentation/screens/speeches/speeches_home_screen.dart';
+import 'presentation/screens/speeches/speeches_list_screen.dart';
 import 'presentation/screens/speeches/speech_detail_screen.dart';
+import 'presentation/screens/gallery/gallery_screen.dart';
 import 'presentation/screens/quotes/quotes_screen.dart';
 import 'presentation/screens/videos/videos_screen.dart';
 import 'presentation/screens/news/news_screen.dart';
@@ -168,7 +170,8 @@ class MyApp extends StatelessWidget {
           '/main': (context) => const MainScreen(),
           '/biography': (context) => const BiographyScreen(),
           '/quotes': (context) => const QuotesScreen(),
-          '/speeches': (context) => const SpeechesScreen(),
+          '/speeches': (context) => const SpeechesHomeScreen(),
+          '/speeches-list': (context) => const SpeechesListScreen(),
           '/speech-detail': (context) {
             final speech = ModalRoute.of(context)!.settings.arguments as SpeechModel;
             return SpeechDetailScreen(speech: speech);
@@ -177,6 +180,7 @@ class MyApp extends StatelessWidget {
           '/news': (context) => const NewsScreen(),
           '/photos': (context) => const PhotosScreen(),
           '/contact': (context) => const ContactScreen(),
+          '/gallery': (context) => const GalleryScreen(),
           '/search': (context) => const Scaffold(
             body: Center(child: Text('Recherche - À implémenter')),
           ),
