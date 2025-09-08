@@ -14,11 +14,11 @@ class SpeechesHomeScreen extends StatelessWidget {
             // Header Image
             Container(
               width: double.infinity,
-              height: MediaQuery.of(context).size.height * 0.45,
+              height: MediaQuery.of(context).size.height * 0.6,
               decoration: const BoxDecoration(
                 image: DecorationImage(
-                  image: AssetImage('assets/images/president1.jpeg'),
-                  fit: BoxFit.cover,
+                  image: AssetImage('assets/images/president.jpeg'),
+                  fit: BoxFit.contain,
                 ),
               ),
             ),
