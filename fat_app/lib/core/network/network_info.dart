@@ -18,6 +18,7 @@ class NetworkInfoImpl implements NetworkInfo {
 
   @override
   Stream<ConnectivityResult> get onConnectivityChanged {
-    return connectivity.onConnectivityChanged;
+    // Pour compatibilité avec connectivity_plus >=6.x
+    return connectivity.onConnectivityChanged.map((list) => list.first);
   }
 }

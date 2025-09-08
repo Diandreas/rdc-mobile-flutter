@@ -9,7 +9,7 @@ class NewsCard extends StatelessWidget {
   final NewsModel news;
   final bool isCompact;
   final VoidCallback? onTap;
-  
+
   const NewsCard({
     super.key,
     required this.news,
@@ -25,9 +25,9 @@ class NewsCard extends StatelessWidget {
         onTap: onTap ?? () => _navigateToDetails(context),
         borderRadius: BorderRadius.circular(12),
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Image
             if (news.imageUrl != null)
               ClipRRect(
                 borderRadius: const BorderRadius.only(
@@ -54,57 +54,29 @@ class NewsCard extends StatelessWidget {
                         child: const Icon(Icons.image_not_supported),
                       ),
                     ),
-                    
-                    // Badges
-                    Positioned(
-                      top: 8,
-                      left: 8,
-                      child: Row(
-                        children: [
-                          if (news.isFeatured)
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppColors.secondaryYellow,
-                                borderRadius: BorderRadius.circular(4),
-                              ),
-                              child: const Text(
-                                'À LA UNE',
-                                style: TextStyle(
-                                  color: AppColors.textPrimary,
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
+                    if (news.isFeatured)
+                      Positioned(
+                        top: 8,
+                        left: 8,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.secondaryYellow,
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          child: const Text(
+                            'À LA UNE',
+                            style: TextStyle(
+                              color: AppColors.textPrimary,
+                              fontSize: 10,
+                              fontWeight: FontWeight.bold,
                             ),
-                          if (news.isFeatured) ...[
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppColors.secondaryYellow,
-                                borderRadius: BorderRadius.circular(4),
-                              ),
-                              child: const Text(
-                                'À LA UNE',
-                                style: TextStyle(
-                                  color: AppColors.textPrimary,
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ],
+                          ),
+                        ),
                       ),
-                    ),
-                    
-                    // Category
                     if (news.category != null)
                       Positioned(
                         top: 8,
@@ -131,58 +103,50 @@ class NewsCard extends StatelessWidget {
                   ],
                 ),
               ),
-            
-            // Content
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Title
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    news.title,
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.textPrimary,
+                    ),
+                    maxLines: isCompact ? 2 : 3,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  if (news.excerpt.isNotEmpty) ...[
+                    const SizedBox(height: 8),
                     Text(
-                      news.title,
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.textPrimary,
+                      StringUtils.extractTextFromHtml(news.excerpt),
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: AppColors.textSecondary,
                       ),
                       maxLines: isCompact ? 2 : 3,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    
-                    if (news.excerpt.isNotEmpty) ...[
-                      const SizedBox(height: 8),
-                      Text(
-                        StringUtils.extractTextFromHtml(news.excerpt),
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: AppColors.textSecondary,
-                        ),
-                        maxLines: isCompact ? 2 : 3,
-                        overflow: TextOverflow.ellipsis,
+                  ],
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.access_time,
+                        size: 14,
+                        color: AppColors.textLight,
                       ),
-                    ],
-                    
-                    const Spacer(),
-                    
-                    // Footer
-                    Row(
-                      children: [
-                        const Icon(
-                          Icons.access_time,
-                          size: 14,
+                      const SizedBox(width: 4),
+                      Text(
+                        AppDateUtils.timeAgo(AppDateUtils.parseDate(news.publishedAt) ?? DateTime.now()),
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: AppColors.textLight,
                         ),
-                        const SizedBox(width: 4),
-                        Text(
-                          AppDateUtils.timeAgo(AppDateUtils.parseDate(news.publishedAt) ?? DateTime.now()),
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: AppColors.textLight,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ),
           ],

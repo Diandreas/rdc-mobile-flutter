@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import '../home/home_screen.dart';
 import '../../../core/constants/colors.dart';
 import '../../../core/constants/app_constants.dart';
+import '../quotes/quotes_screen.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
@@ -15,40 +16,21 @@ class _MainScreenState extends State<MainScreen> {
   int _currentIndex = 0;
   final PageController _pageController = PageController();
 
-  final List<Widget> _screens = const [
-    HomeScreen(),
-    // TODO: Ajouter les autres écrans
-    Center(child: Text('Discours')),
-    Center(child: Text('Vidéos')),
-    Center(child: Text('Actualités')),
-    Center(child: Text('Galerie')),
+  final List<Widget> _screens = [
+    const HomeScreen(),
+    const QuotesScreen(),
   ];
 
-  final List<BottomNavigationBarItem> _navItems = const [
-    BottomNavigationBarItem(
+  final List<BottomNavigationBarItem> _navItems = [
+    const BottomNavigationBarItem(
       icon: Icon(Icons.home_outlined),
       activeIcon: Icon(Icons.home),
       label: 'Accueil',
     ),
-    BottomNavigationBarItem(
-      icon: Icon(Icons.mic_outlined),
-      activeIcon: Icon(Icons.mic),
-      label: 'Discours',
-    ),
-    BottomNavigationBarItem(
-      icon: Icon(Icons.play_circle_outline),
-      activeIcon: Icon(Icons.play_circle),
-      label: 'Vidéos',
-    ),
-    BottomNavigationBarItem(
-      icon: Icon(Icons.article_outlined),
-      activeIcon: Icon(Icons.article),
-      label: 'Actualités',
-    ),
-    BottomNavigationBarItem(
-      icon: Icon(Icons.photo_library_outlined),
-      activeIcon: Icon(Icons.photo_library),
-      label: 'Galerie',
+    const BottomNavigationBarItem(
+      icon: Icon(Icons.format_quote_outlined),
+      activeIcon: Icon(Icons.format_quote),
+      label: 'Citations',
     ),
   ];
 
@@ -180,14 +162,6 @@ class _MainScreenState extends State<MainScreen> {
                   onTap: () {
                     Navigator.pop(context);
                     Navigator.pushNamed(context, '/quotes');
-                  },
-                ),
-                _buildDrawerItem(
-                  icon: Icons.share,
-                  title: 'Réseaux sociaux',
-                  onTap: () {
-                    Navigator.pop(context);
-                    Navigator.pushNamed(context, '/social');
                   },
                 ),
                 _buildDrawerItem(

@@ -1,4 +1,6 @@
 import 'package:json_annotation/json_annotation.dart';
+import 'category_model.dart';
+import 'media_model.dart';
 
 part 'speech_model.g.dart';
 
@@ -6,10 +8,10 @@ part 'speech_model.g.dart';
 class SpeechModel {
   final int id;
   final String title;
-  final String excerpt;
+  final String? excerpt;
   final String content;
-  final String location;
-  final String eventType;
+  final String? location;
+  final String? eventType;
   @JsonKey(name: 'speech_date')
   final String speechDate;
   final CategoryModel category;

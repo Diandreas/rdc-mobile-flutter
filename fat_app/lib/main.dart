@@ -18,6 +18,7 @@ import 'presentation/blocs/home/home_bloc.dart';
 import 'presentation/blocs/speeches/speeches_bloc.dart';
 import 'presentation/blocs/speeches/speech_detail_bloc.dart';
 import 'presentation/blocs/quotes/quotes_bloc.dart';
+import 'presentation/blocs/acts/presidential_acts_bloc.dart';
 import 'presentation/blocs/news/news_bloc.dart';
 import 'presentation/blocs/videos/videos_bloc.dart';
 import 'presentation/blocs/photos/photos_bloc.dart';
@@ -29,11 +30,18 @@ import 'presentation/screens/contact/contact_screen.dart';
 import 'presentation/screens/speeches/speeches_screen.dart';
 import 'presentation/screens/speeches/speech_detail_screen.dart';
 import 'presentation/screens/quotes/quotes_screen.dart';
+import 'presentation/screens/videos/videos_screen.dart';
+import 'presentation/screens/news/news_screen.dart';
+import 'presentation/screens/photos/photos_screen.dart';
+import 'presentation/screens/rca_info/rca_info_screen.dart';
+import 'presentation/screens/api_test/api_test_screen.dart';
+import 'presentation/screens/speeches/speech_detail_screen.dart';
+import 'presentation/screens/quotes/quotes_screen.dart';
 import 'presentation/screens/news/news_screen.dart';
 import 'presentation/screens/videos/videos_screen.dart';
 import 'presentation/screens/photos/photos_screen.dart';
 import 'presentation/screens/rca_info/rca_info_screen.dart';
-import 'presentation/screens/test/api_test_screen.dart';
+import 'presentation/screens/api_test/api_test_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -144,6 +152,9 @@ class MyApp extends StatelessWidget {
             contentRepository: context.read<ContentRepository>(),
           ),
         ),
+        BlocProvider<PresidentialActsBloc>(
+          create: (context) => PresidentialActsBloc(),
+        ),
       ],
       child: MaterialApp(
         title: 'Président FAT',
@@ -180,6 +191,12 @@ class MyApp extends StatelessWidget {
           ),
           '/rca-info': (context) => const RcaInfoScreen(),
           '/api-test': (context) => const ApiTestScreen(),
+          '/acts': (context) => const Scaffold(
+            body: Center(child: Text('Actes présidentiels - À implémenter')),
+          ),
+          '/publications': (context) => const Scaffold(
+            body: Center(child: Text('Publications - À implémenter')),
+          ),
         },
       ),
     );

@@ -153,50 +153,50 @@ class HomeScreen extends StatelessWidget {
 
   Widget _buildMainMenu(BuildContext context) {
     final menuItems = [
-      // Première rangée - Violet
+      // Première rangée - Bleu
       {
         'title': 'DISCOURS ET\nCITATIONS',
-        'icon': Icons.mic,
-        'color': const Color(0xFF8B5CF6), // Violet
-        'route': '/quotes',
+        'icon': Icons.format_quote,
+        'color': const Color(0xFF003F7F), // Bleu RCA
+        'route': '/speeches',
       },
       {
         'title': 'ACTUALITÉS\nRÉCENTES',
         'icon': Icons.newspaper,
-        'color': const Color(0xFF8B5CF6), // Violet
+        'color': const Color(0xFF003F7F), // Bleu RCA
         'route': '/news',
       },
       // Deuxième rangée - Vert
       {
         'title': 'BIOGRAPHIE',
         'icon': Icons.person_outline,
-        'color': const Color(0xFF10B981), // Vert
+        'color': const Color(0xFF2E7D32), // Vert
         'route': '/biography',
       },
       {
-        'title': 'ACTES DU CHEF DE\nL\'ÉTAT',
-        'icon': Icons.settings,
-        'color': const Color(0xFF10B981), // Vert
-        'route': '/speeches',
+        'title': 'ACTES DU CHEF\nDE L\'ÉTAT',
+        'icon': Icons.gavel,
+        'color': const Color(0xFF2E7D32), // Vert
+        'route': '/acts',
       },
-      // Troisième rangée - Jaune-vert
+      // Troisième rangée - Jaune
       {
         'title': 'VIDÉOS',
-        'icon': Icons.play_circle_outline,
-        'color': const Color(0xFF84CC16), // Jaune-vert
+        'icon': Icons.video_library,
+        'color': const Color(0xFFFFD700), // Jaune
         'route': '/videos',
       },
       {
         'title': 'GALERIE',
         'icon': Icons.photo_library,
-        'color': const Color(0xFF84CC16), // Jaune-vert
-        'route': '/photos',
+        'color': const Color(0xFFFFD700), // Jaune
+        'route': '/gallery',
       },
       // Quatrième rangée - Rouge
       {
-        'title': 'PRÉSENTATION DE\nLA RCA',
-        'icon': Icons.present_to_all,
-        'color': const Color(0xFFEF4444), // Rouge
+        'title': 'PRÉSENTATION\nDE LA RCA',
+        'icon': Icons.info_outline,
+        'color': const Color(0xFFD32F2F), // Rouge
         'route': '/rca-info',
       },
       {

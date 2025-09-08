@@ -9,10 +9,10 @@ part of 'speech_model.dart';
 SpeechModel _$SpeechModelFromJson(Map<String, dynamic> json) => SpeechModel(
       id: (json['id'] as num).toInt(),
       title: json['title'] as String,
-      excerpt: json['excerpt'] as String,
+      excerpt: json['excerpt'] as String?,
       content: json['content'] as String,
-      location: json['location'] as String,
-      eventType: json['eventType'] as String,
+      location: json['location'] as String?,
+      eventType: json['eventType'] as String?,
       speechDate: json['speech_date'] as String,
       category:
           CategoryModel.fromJson(json['category'] as Map<String, dynamic>),

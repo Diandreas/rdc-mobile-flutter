@@ -82,9 +82,9 @@ class SpeechCard extends StatelessWidget {
               const SizedBox(height: 8),
               
               // Extrait
-              if (speech.excerpt.isNotEmpty)
+              if (speech.excerpt != null && speech.excerpt!.isNotEmpty)
                 Text(
-                  speech.excerpt,
+                  speech.excerpt!,
                   style: const TextStyle(
                     color: AppColors.textSecondary,
                     fontSize: 14,
@@ -100,7 +100,7 @@ class SpeechCard extends StatelessWidget {
               Row(
                 children: [
                   // Lieu
-                  if (speech.location.isNotEmpty)
+                  if (speech.location != null && speech.location!.isNotEmpty)
                     Expanded(
                       child: Row(
                         children: [
@@ -112,7 +112,7 @@ class SpeechCard extends StatelessWidget {
                           const SizedBox(width: 4),
                           Expanded(
                             child: Text(
-                              speech.location,
+                              speech.location!,
                               style: const TextStyle(
                                 color: AppColors.textLight,
                                 fontSize: 12,
@@ -128,7 +128,7 @@ class SpeechCard extends StatelessWidget {
                   const SizedBox(width: 16),
                   
                   // Type d'événement
-                  if (speech.eventType.isNotEmpty)
+                  if (speech.eventType != null && speech.eventType!.isNotEmpty)
                     Expanded(
                       child: Row(
                         children: [
@@ -140,7 +140,7 @@ class SpeechCard extends StatelessWidget {
                           const SizedBox(width: 4),
                           Expanded(
                             child: Text(
-                              speech.eventType,
+                              speech.eventType ?? '',
                               style: const TextStyle(
                                 color: AppColors.textLight,
                                 fontSize: 12,

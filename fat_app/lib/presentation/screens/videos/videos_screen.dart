@@ -72,10 +72,22 @@ class _VideosScreenState extends State<VideosScreen> {
       body: BlocConsumer<VideosBloc, VideosState>(
         listener: (context, state) {
           if (state is VideosError) {
+            String errorMessage = state.message;
+            if (errorMessage.contains('does not exist')) {
+              errorMessage = 'Cette fonctionnalité est actuellement indisponible. Une mise à jour du serveur est nécessaire.';
+            }
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text(state.message),
+                content: Text(errorMessage),
                 backgroundColor: AppColors.error,
+                duration: const Duration(seconds: 5),
+                action: SnackBarAction(
+                  label: 'OK',
+                  textColor: AppColors.pureWhite,
+                  onPressed: () {
+                    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                  },
+                ),
               ),
             );
           }
