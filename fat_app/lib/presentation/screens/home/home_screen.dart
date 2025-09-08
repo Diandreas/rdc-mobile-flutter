@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../core/constants/app_constants.dart';
+import '../../../core/constants/colors.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -7,7 +8,7 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white, // Fond blanc
+      backgroundColor: AppColors.background,
       body: SingleChildScrollView(
         child: Column(
           children: [
@@ -33,9 +34,10 @@ class HomeScreen extends StatelessWidget {
             Text(
               'ACCUEIL',
               style: TextStyle(
-                color: Colors.black,
-                fontSize: 18,
+                color: AppColors.textPrimary,
+                fontSize: 20,
                 fontWeight: FontWeight.bold,
+                letterSpacing: 1.2,
               ),
             ),
           ],
@@ -48,11 +50,11 @@ class HomeScreen extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16),
               decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.cardBackground,
         borderRadius: BorderRadius.circular(20),
                 boxShadow: [
                   BoxShadow(
-            color: Colors.grey.withValues(alpha: 0.2),
+            color: AppColors.primaryBlue.withValues(alpha: 0.1),
             blurRadius: 15,
             offset: const Offset(0, 8),
                   ),
@@ -85,7 +87,7 @@ class HomeScreen extends StatelessWidget {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: Colors.grey.shade300,
+                color: AppColors.primaryBlue.withValues(alpha: 0.3),
                 width: 2,
               ),
             ),
@@ -101,7 +103,7 @@ class HomeScreen extends StatelessWidget {
             Text(
               AppConstants.presidentName.toUpperCase(),
               style: const TextStyle(
-              color: Colors.black,
+              color: AppColors.textPrimary,
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
               letterSpacing: 1.5,
@@ -114,9 +116,9 @@ class HomeScreen extends StatelessWidget {
           const Text(
               AppConstants.presidentTitle,
             style: TextStyle(
-              color: Colors.black,
+              color: AppColors.textSecondary,
                 fontSize: 14,
-                fontWeight: FontWeight.w400,
+                fontWeight: FontWeight.w500,
               ),
               textAlign: TextAlign.center,
             ),
@@ -132,13 +134,14 @@ class HomeScreen extends StatelessWidget {
       child: ElevatedButton(
         onPressed: () {},
         style: ElevatedButton.styleFrom(
-          backgroundColor: const Color(0xFF003F7F), // Bleu RCA
-          foregroundColor: Colors.white,
+          backgroundColor: AppColors.primaryBlue,
+          foregroundColor: AppColors.pureWhite,
           padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 15),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(25),
           ),
-          elevation: 3,
+          elevation: 4,
+          shadowColor: AppColors.primaryBlue.withValues(alpha: 0.3),
       ),
       child: const Text(
         'Vous souhaite la bienvenue',
@@ -157,52 +160,52 @@ class HomeScreen extends StatelessWidget {
       {
         'title': 'DISCOURS ET\nCITATIONS',
         'icon': Icons.format_quote,
-        'color': const Color(0xFF003F7F), // Bleu RCA
+        'color': AppColors.primaryBlue,
         'route': '/speeches',
       },
       {
         'title': 'ACTUALITÉS\nRÉCENTES',
         'icon': Icons.newspaper,
-        'color': const Color(0xFF003F7F), // Bleu RCA
+        'color': AppColors.lightBlue,
         'route': '/news',
       },
       // Deuxième rangée - Vert
       {
         'title': 'BIOGRAPHIE',
         'icon': Icons.person_outline,
-        'color': const Color(0xFF2E7D32), // Vert
+        'color': AppColors.forestGreen,
         'route': '/biography',
       },
       {
         'title': 'ACTES DU CHEF\nDE L\'ÉTAT',
         'icon': Icons.gavel,
-        'color': const Color(0xFF2E7D32), // Vert
+        'color': AppColors.success,
         'route': '/acts',
       },
       // Troisième rangée - Jaune
       {
         'title': 'VIDÉOS',
         'icon': Icons.video_library,
-        'color': const Color(0xFFFFD700), // Jaune
+        'color': AppColors.secondaryYellow,
         'route': '/videos',
       },
       {
         'title': 'GALERIE',
         'icon': Icons.photo_library,
-        'color': const Color(0xFFFFD700), // Jaune
+        'color': AppColors.warning,
         'route': '/gallery',
       },
       // Quatrième rangée - Rouge
       {
         'title': 'PRÉSENTATION\nDE LA RCA',
         'icon': Icons.info_outline,
-        'color': const Color(0xFFD32F2F), // Rouge
+        'color': AppColors.accentRed,
         'route': '/rca-info',
       },
       {
         'title': 'PUBLICATIONS',
         'icon': Icons.share,
-        'color': const Color(0xFFEF4444), // Rouge
+        'color': AppColors.error,
         'route': '/publications',
       },
     ];
@@ -214,9 +217,9 @@ class HomeScreen extends StatelessWidget {
         physics: const NeverScrollableScrollPhysics(),
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 2,
-          childAspectRatio: 1.0,
-          crossAxisSpacing: 12,
-          mainAxisSpacing: 12,
+          childAspectRatio: 1.1,
+          crossAxisSpacing: 16,
+          mainAxisSpacing: 16,
         ),
         itemCount: menuItems.length,
         itemBuilder: (context, index) {
@@ -245,13 +248,20 @@ class HomeScreen extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         child: Container(
           decoration: BoxDecoration(
-            color: color,
-            borderRadius: BorderRadius.circular(12),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                color,
+                color.withValues(alpha: 0.8),
+              ],
+            ),
+            borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
-              color: color.withValues(alpha: 0.3),
-              blurRadius: 8,
-              offset: const Offset(0, 4),
+              color: color.withValues(alpha: 0.4),
+              blurRadius: 12,
+              offset: const Offset(0, 6),
             ),
           ],
           ),
@@ -259,14 +269,21 @@ class HomeScreen extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Container(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.2),
+                color: Colors.white.withValues(alpha: 0.3),
                   shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.1),
+                      blurRadius: 4,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
                 ),
                 child: Icon(
                   icon,
-                size: 28,
+                size: 32,
                 color: Colors.white,
               ),
             ),
@@ -279,8 +296,9 @@ class HomeScreen extends StatelessWidget {
                   title,
                   style: const TextStyle(
                   color: Colors.white,
-                  fontSize: 11,
+                  fontSize: 12,
                     fontWeight: FontWeight.bold,
+                    height: 1.2,
                   ),
                   textAlign: TextAlign.center,
                   maxLines: 2,
@@ -334,7 +352,7 @@ class HomeScreen extends StatelessWidget {
   Widget _buildPlaceholderWithMessage(String message) {
     return Container(
       decoration: const BoxDecoration(
-        color: Color(0xFF003F7F),
+        color: AppColors.primaryBlue,
         shape: BoxShape.circle,
       ),
       child: Center(
@@ -372,7 +390,7 @@ class HomeScreen extends StatelessWidget {
   Widget _buildPlaceholder() {
     return Container(
       decoration: const BoxDecoration(
-        color: Color(0xFF003F7F),
+        color: AppColors.primaryBlue,
         shape: BoxShape.circle,
       ),
       child: const Center(

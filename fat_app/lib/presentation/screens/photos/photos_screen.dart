@@ -54,18 +54,43 @@ class _PhotosScreenState extends State<PhotosScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Photos'),
+        title: const Text(
+          'Photos',
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 20,
+          ),
+        ),
         backgroundColor: AppColors.primaryBlue,
         foregroundColor: AppColors.pureWhite,
         elevation: 0,
+        centerTitle: true,
         actions: [
-          IconButton(
-            icon: const Icon(Icons.search),
-            onPressed: () => _showSearchDialog(),
+          Container(
+            margin: const EdgeInsets.only(right: 8),
+            child: IconButton(
+              icon: const Icon(Icons.search),
+              onPressed: () => _showSearchDialog(),
+              style: IconButton.styleFrom(
+                backgroundColor: Colors.white.withValues(alpha: 0.1),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+            ),
           ),
-          IconButton(
-            icon: const Icon(Icons.filter_list),
-            onPressed: () => _showFilterDialog(),
+          Container(
+            margin: const EdgeInsets.only(right: 12),
+            child: IconButton(
+              icon: const Icon(Icons.filter_list),
+              onPressed: () => _showFilterDialog(),
+              style: IconButton.styleFrom(
+                backgroundColor: Colors.white.withValues(alpha: 0.1),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+            ),
           ),
         ],
       ),
@@ -105,23 +130,38 @@ class _PhotosScreenState extends State<PhotosScreen> {
               onLoading: () {
                 context.read<PhotosBloc>().add(LoadMorePhotosEvent());
               },
-              child: GridView.builder(
-                controller: _scrollController,
-                padding: const EdgeInsets.all(16),
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  childAspectRatio: 1.0,
-                  crossAxisSpacing: 16,
-                  mainAxisSpacing: 16,
+              child: Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      AppColors.background,
+                      AppColors.background.withValues(alpha: 0.8),
+                    ],
+                  ),
                 ),
-                itemCount: state.photos.length,
-                itemBuilder: (context, index) {
-                  final photo = state.photos[index];
-                  return PhotoCard(
-                    photo: photo,
-                    onTap: () => _navigateToPhotoDetail(photo),
-                  );
-                },
+                child: GridView.builder(
+                  controller: _scrollController,
+                  padding: const EdgeInsets.all(16),
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    childAspectRatio: 0.85,
+                    crossAxisSpacing: 12,
+                    mainAxisSpacing: 12,
+                  ),
+                  itemCount: state.photos.length,
+                  itemBuilder: (context, index) {
+                    final photo = state.photos[index];
+                    return AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      child: PhotoCard(
+                        photo: photo,
+                        onTap: () => _navigateToPhotoDetail(photo),
+                      ),
+                    );
+                  },
+                ),
               ),
             );
           }
