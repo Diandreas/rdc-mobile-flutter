@@ -1,0 +1,453 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:flutter_html/flutter_html.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+import '../../../data/models/news_model.dart';
+import '../../../core/constants/colors.dart';
+import '../../../core/utils/date_utils.dart';
+import '../../widgets/common/loading_widget.dart';
+import '../../blocs/news/news_bloc.dart';
+
+class NewsDetailScreen extends StatefulWidget {
+  final NewsModel news;
+
+  const NewsDetailScreen({
+    super.key,
+    required this.news,
+  });
+
+  @override
+  State<NewsDetailScreen> createState() => _NewsDetailScreenState();
+}
+
+class _NewsDetailScreenState extends State<NewsDetailScreen> {
+  bool _isFavorite = false;
+  final ScrollController _scrollController = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    // Charger les détails complets de l'actualité
+    context.read<NewsBloc>().add(LoadNewsDetailEvent(id: widget.news.id));
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: BlocBuilder<NewsBloc, NewsState>(
+        builder: (context, state) {
+          if (state is NewsDetailLoading) {
+            return const LoadingWidget();
+          }
+          
+          NewsModel newsDetail = widget.news;
+          if (state is NewsDetailLoaded) {
+            newsDetail = state.news;
+          }
+
+          return CustomScrollView(
+            controller: _scrollController,
+            slivers: [
+              _buildSliverAppBar(context, newsDetail),
+              SliverToBoxAdapter(
+                child: _buildContent(context, newsDetail),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildSliverAppBar(BuildContext context, NewsModel news) {
+    return SliverAppBar(
+      expandedHeight: 300,
+      pinned: true,
+      backgroundColor: AppColors.primaryBlue,
+      foregroundColor: AppColors.pureWhite,
+      flexibleSpace: FlexibleSpaceBar(
+        background: Stack(
+          fit: StackFit.expand,
+          children: [
+            // Image de fond
+            if (news.imageUrl != null && news.imageUrl!.isNotEmpty)
+              CachedNetworkImage(
+                imageUrl: news.imageUrl!,
+                fit: BoxFit.cover,
+                placeholder: (context, url) => Container(
+                  color: AppColors.border,
+                  child: const Center(
+                    child: CircularProgressIndicator(
+                      color: AppColors.primaryBlue,
+                    ),
+                  ),
+                ),
+                errorWidget: (context, url, error) => Container(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        AppColors.primaryBlue,
+                        AppColors.lightBlue,
+                      ],
+                    ),
+                  ),
+                  child: const Center(
+                    child: Icon(
+                      Icons.newspaper,
+                      size: 80,
+                      color: AppColors.pureWhite,
+                    ),
+                  ),
+                ),
+              )
+            else
+              Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      AppColors.primaryBlue,
+                      AppColors.lightBlue,
+                    ],
+                  ),
+                ),
+                child: const Center(
+                  child: Icon(
+                    Icons.newspaper,
+                    size: 80,
+                    color: AppColors.pureWhite,
+                  ),
+                ),
+              ),
+            
+            // Overlay gradient
+            Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Colors.transparent,
+                    Colors.black.withValues(alpha: 0.7),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        IconButton(
+          icon: Icon(_isFavorite ? Icons.favorite : Icons.favorite_border),
+          onPressed: _toggleFavorite,
+          style: IconButton.styleFrom(
+            backgroundColor: Colors.black.withValues(alpha: 0.3),
+            foregroundColor: AppColors.pureWhite,
+          ),
+        ),
+        IconButton(
+          icon: const Icon(Icons.share),
+          onPressed: () => _shareNews(news),
+          style: IconButton.styleFrom(
+            backgroundColor: Colors.black.withValues(alpha: 0.3),
+            foregroundColor: AppColors.pureWhite,
+          ),
+        ),
+        const SizedBox(width: 8),
+      ],
+    );
+  }
+
+  Widget _buildContent(BuildContext context, NewsModel news) {
+    return Container(
+      color: AppColors.background,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // En-tête de l'article
+          _buildHeader(context, news),
+          
+          // Contenu principal
+          _buildMainContent(context, news),
+          
+          // Articles similaires
+          _buildRelatedNews(context),
+          
+          const SizedBox(height: 100),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildHeader(BuildContext context, NewsModel news) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: AppColors.cardBackground,
+        borderRadius: const BorderRadius.only(
+          topLeft: Radius.circular(20),
+          topRight: Radius.circular(20),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.1),
+            blurRadius: 10,
+            offset: const Offset(0, -2),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Catégorie et date
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                decoration: BoxDecoration(
+                  color: AppColors.primaryBlue,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  news.category?.name ?? 'Actualité',
+                  style: const TextStyle(
+                    color: AppColors.pureWhite,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              const Spacer(),
+              Text(
+                AppDateUtils.formatDate(news.publishedAt ?? news.createdAt),
+                style: TextStyle(
+                  color: AppColors.textLight,
+                  fontSize: 12,
+                ),
+              ),
+            ],
+          ),
+          
+          const SizedBox(height: 16),
+          
+          // Titre
+          Text(
+            news.title,
+            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+              color: AppColors.textPrimary,
+              fontWeight: FontWeight.bold,
+              height: 1.3,
+            ),
+          ),
+          
+          const SizedBox(height: 12),
+          
+          // Résumé/Excerpt
+          if (news.excerpt.isNotEmpty) ...[
+            Text(
+              news.excerpt,
+              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                color: AppColors.textSecondary,
+                height: 1.5,
+                fontStyle: FontStyle.italic,
+              ),
+            ),
+            const SizedBox(height: 20),
+          ],
+          
+          // Métadonnées
+          Row(
+            children: [
+              const Icon(
+                Icons.visibility,
+                size: 16,
+                color: AppColors.textLight,
+              ),
+              const SizedBox(width: 4),
+              Text(
+                '${news.viewsCount ?? 0} vues',
+                style: TextStyle(
+                  color: AppColors.textLight,
+                  fontSize: 12,
+                ),
+              ),
+              const SizedBox(width: 16),
+              const Icon(
+                Icons.access_time,
+                size: 16,
+                color: AppColors.textLight,
+              ),
+              const SizedBox(width: 4),
+              Text(
+                AppDateUtils.timeAgo(news.publishedAt ?? news.createdAt),
+                style: TextStyle(
+                  color: AppColors.textLight,
+                  fontSize: 12,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMainContent(BuildContext context, NewsModel news) {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: AppColors.cardBackground,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.primaryBlue.withValues(alpha: 0.1),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Contenu principal
+          Html(
+            data: news.content,
+            style: {
+              "body": Style(
+                margin: Margins.zero,
+                padding: HtmlPaddings.zero,
+                fontSize: FontSize(16),
+                lineHeight: LineHeight(1.6),
+                color: AppColors.textPrimary,
+              ),
+              "p": Style(
+                margin: Margins.only(bottom: 16),
+              ),
+              "h1, h2, h3, h4, h5, h6": Style(
+                color: AppColors.primaryBlue,
+                fontWeight: FontWeight.bold,
+                margin: Margins.only(top: 20, bottom: 12),
+              ),
+              "a": Style(
+                color: AppColors.primaryBlue,
+                textDecoration: TextDecoration.underline,
+              ),
+              "blockquote": Style(
+                border: Border(left: BorderSide(color: AppColors.primaryBlue, width: 4)),
+                padding: HtmlPaddings.only(left: 16),
+                margin: Margins.symmetric(vertical: 16),
+                backgroundColor: AppColors.background,
+              ),
+            },
+          ),
+          
+          const SizedBox(height: 24),
+          
+          // Tags (si disponibles)
+          if (news.tags != null && news.tags!.isNotEmpty) ...[
+            const Text(
+              'Tags:',
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                color: AppColors.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: news.tags!.map((tag) => Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                decoration: BoxDecoration(
+                  color: AppColors.background,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: AppColors.border),
+                ),
+                child: Text(
+                  tag.name,
+                  style: const TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 12,
+                  ),
+                ),
+              )).toList(),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRelatedNews(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Actualités similaires',
+            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+              color: AppColors.textPrimary,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 16),
+          // Placeholder pour les actualités similaires
+          Container(
+            height: 200,
+            decoration: BoxDecoration(
+              color: AppColors.cardBackground,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AppColors.border),
+            ),
+            child: const Center(
+              child: Text(
+                'Actualités similaires\n(À implémenter)',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: AppColors.textLight,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _toggleFavorite() {
+    setState(() {
+      _isFavorite = !_isFavorite;
+    });
+    
+    // Afficher un message
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(_isFavorite 
+          ? 'Ajouté aux favoris' 
+          : 'Retiré des favoris'
+        ),
+        backgroundColor: _isFavorite ? AppColors.success : AppColors.warning,
+        duration: const Duration(seconds: 2),
+      ),
+    );
+  }
+
+  void _shareNews(NewsModel news) {
+    Share.share(
+      '${news.title}\n\n${news.excerpt}\n\nLire plus sur l\'application officielle du Président RCA',
+      subject: news.title,
+    );
+  }
+}
