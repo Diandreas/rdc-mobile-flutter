@@ -7,6 +7,7 @@ import '../models/photo_model.dart';
 import '../models/quote_model.dart';
 import '../models/biography_model.dart';
 import '../models/contact_model.dart';
+import '../models/publication_model.dart';
 import '../models/social_link_model.dart';
 import '../models/api_response_model.dart';
 import '../models/home_data_model.dart';
@@ -291,6 +292,32 @@ class ApiService {
     } catch (e) {
       throw ServerException('Erreur lors de la récupération de la biographie: $e');
     }
+  }
+
+  // Publications
+  Future<List<PublicationModel>> getPublications() async {
+    try {
+      final response = await _dio.get(ApiConfig.publicationsEndpoint);
+      final List<dynamic> data = response.data is List 
+          ? response.data 
+          : response.data['data'] ?? [];
+      return data.map((json) => PublicationModel.fromJson(json)).toList();
+    } catch (e) {
+      throw ServerException('Erreur lors de la récupération des publications: $e');
+    }
+  }
+
+  Future<PublicationModel> getPublicationDetail(int id) async {
+    try {
+      final response = await _dio.get('${ApiConfig.publicationsEndpoint}/$id');
+      return PublicationModel.fromJson(response.data['data']);
+    } catch (e) {
+      throw ServerException('Erreur lors de la récupération de la publication: $e');
+    }
+  }
+
+  Future<String> getPublicationDownloadUrl(int id) async {
+    return '${ApiConfig.getCurrentBaseUrl()}${ApiConfig.publicationsEndpoint}/$id/download';
   }
 
   // Contact

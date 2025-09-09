@@ -34,7 +34,7 @@ import 'presentation/blocs/theme/theme_state.dart';
 import 'presentation/screens/splash/splash_screen.dart';
 import 'presentation/screens/main/main_screen.dart';
 import 'presentation/screens/biography/biography_screen.dart';
-import 'presentation/screens/contact/contact_screen.dart';
+import 'presentation/screens/contact/publications_screen.dart';
 import 'presentation/screens/speeches/speeches_home_screen.dart';
 import 'presentation/screens/speeches/speeches_list_screen.dart';
 import 'presentation/screens/speeches/speech_detail_screen.dart';
@@ -201,7 +201,7 @@ class MyApp extends StatelessWidget {
           '/videos': (context) => const VideosScreen(),
           '/news': (context) => const NewsScreen(),
           '/photos': (context) => const PhotosScreen(),
-          '/contact': (context) => const ContactScreen(),
+          '/publications': (context) => const PublicationsScreen(),
           '/gallery': (context) => const GalleryScreen(),
           '/search': (context) => const Scaffold(
             body: Center(child: Text('Recherche - À implémenter')),

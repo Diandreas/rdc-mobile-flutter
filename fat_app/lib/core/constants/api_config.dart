@@ -23,6 +23,7 @@ class ApiConfig {
   static const String quotesFeaturedEndpoint = '/quotes/featured';
   static const String categoriesEndpoint = '/categories';
   static const String biographiesEndpoint = '/biographies';
+  static const String publicationsEndpoint = '/publications';
   
   // Endpoints de communication
   static const String contactEndpoint = '/contact';

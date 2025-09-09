@@ -166,11 +166,11 @@ class _MainScreenState extends State<MainScreen> {
                   },
                 ),
                 _buildDrawerItem(
-                  icon: Icons.mail_outline,
-                  title: 'Contact',
+                  icon: Icons.library_books,
+                  title: 'Publications',
                   onTap: () {
                     Navigator.pop(context);
-                    Navigator.pushNamed(context, '/contact');
+                    Navigator.pushNamed(context, '/publications');
                   },
                 ),
                 _buildDrawerItem(
