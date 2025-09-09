@@ -38,6 +38,7 @@ class HomeScreen extends StatelessWidget {
                 letterSpacing: 1.2,
               ),
             ),
+            Icon(Icons.check, color: Colors.green, size: 30),
           ],
         ),
       ),
