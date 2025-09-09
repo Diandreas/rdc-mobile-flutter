@@ -308,7 +308,7 @@ class _VideoDetailScreenState extends State<VideoDetailScreen> {
               ),
               const Spacer(),
               Text(
-                AppDateUtils.formatDate(AppDateUtils.parseDate(video.publishedAt ?? video.createdAt)!),
+                _formatDate(video.publishedAt ?? video.createdAt),
                 style: TextStyle(
                   color: AppColors.textLight(context),
                   fontSize: 12,
@@ -355,7 +355,7 @@ class _VideoDetailScreenState extends State<VideoDetailScreen> {
               ),
               const SizedBox(width: 4),
               Text(
-                AppDateUtils.timeAgo(AppDateUtils.parseDate(video.publishedAt ?? video.createdAt)!),
+                _formatTimeAgo(video.publishedAt ?? video.createdAt),
                 style: TextStyle(
                   color: AppColors.textLight(context),
                   fontSize: 12,

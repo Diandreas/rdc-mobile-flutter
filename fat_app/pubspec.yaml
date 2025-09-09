@@ -92,6 +92,7 @@ flutter:
     - assets/images/
     - assets/icons/
     - assets/animations/
+    - assets/video/
 
 
 # Configuration des icônes

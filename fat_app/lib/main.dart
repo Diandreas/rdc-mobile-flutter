@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
 import 'core/constants/colors.dart';
 import 'core/network/dio_client.dart';
@@ -51,6 +52,9 @@ import 'data/models/photo_model.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  
+  // Initialize locale data for date formatting
+  initializeDateFormatting('fr_FR', null);
   
   // Configuration pour éviter les erreurs de mouse tracker sur Flutter Web
   if (kIsWeb) {
@@ -209,14 +213,14 @@ class MyApp extends StatelessWidget {
           },
           '/video-detail': (context) {
             final video = ModalRoute.of(context)!.settings.arguments as VideoModel;
-            return BlocProvider<VideoDetailBloc>(
+            return BlocProvider(
               create: (context) => VideoDetailBloc(context.read<ContentRepository>()),
               child: VideoDetailScreen(video: video),
             );
           },
           '/photo-detail': (context) {
             final photo = ModalRoute.of(context)!.settings.arguments as PhotoModel;
-            return BlocProvider<PhotoDetailBloc>(
+            return BlocProvider(
               create: (context) => PhotoDetailBloc(context.read<ContentRepository>()),
               child: PhotoDetailScreen(photo: photo),
             );

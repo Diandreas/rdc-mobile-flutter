@@ -5,6 +5,8 @@ import '../../../core/constants/app_constants.dart';
 import '../../../presentation/blocs/rca_info/rca_info_bloc.dart';
 import '../../../presentation/blocs/rca_info/rca_info_event.dart';
 import '../../../presentation/blocs/rca_info/rca_info_state.dart';
+import 'package:video_player/video_player.dart';
+import 'package:chewie/chewie.dart';
 
 class RcaInfoScreen extends StatefulWidget {
   const RcaInfoScreen({super.key});
@@ -14,10 +16,37 @@ class RcaInfoScreen extends StatefulWidget {
 }
 
 class _RcaInfoScreenState extends State<RcaInfoScreen> {
-  @override
+  late VideoPlayerController _videoPlayerController1;
+  late ChewieController _chewieController1;
+  late VideoPlayerController _videoPlayerController2;
+  late ChewieController _chewieController2;
+
+    @override
   void initState() {
     super.initState();
     context.read<RcaInfoBloc>().add(LoadRcaInfo());
+    _videoPlayerController1 = VideoPlayerController.asset('assets/video/1.mp4');
+    _chewieController1 = ChewieController(
+      videoPlayerController: _videoPlayerController1,
+      autoPlay: false,
+      looping: false,
+    );
+
+    _videoPlayerController2 = VideoPlayerController.asset('assets/video/2.mp4');
+    _chewieController2 = ChewieController(
+      videoPlayerController: _videoPlayerController2,
+      autoPlay: false,
+      looping: false,
+    );
+  }
+
+  @override
+  void dispose() {
+    _videoPlayerController1.dispose();
+    _chewieController1.dispose();
+    _videoPlayerController2.dispose();
+    _chewieController2.dispose();
+    super.dispose();
   }
 
   @override
@@ -75,6 +104,16 @@ class _RcaInfoScreenState extends State<RcaInfoScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                SizedBox(
+                  height: 200, // Adjust height as needed
+                  child: PageView(
+                    children: [
+                      Chewie(controller: _chewieController1),
+                      Chewie(controller: _chewieController2),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 16),
                 _buildPresidentCard(),
                 const SizedBox(height: 16),
                 _buildCountryCard(),
