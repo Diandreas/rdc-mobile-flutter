@@ -4,6 +4,7 @@ import '../home/home_screen.dart';
 import '../../../core/constants/colors.dart';
 import '../../../core/constants/app_constants.dart';
 import '../quotes/quotes_screen.dart';
+import '../../widgets/common/theme_toggle_button.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
@@ -180,6 +181,8 @@ class _MainScreenState extends State<MainScreen> {
                     Navigator.pushNamed(context, '/api-test');
                   },
                 ),
+                const Divider(),
+                const ThemeToggleButton(isInDrawer: true),
                 const Divider(),
                 _buildDrawerItem(
                   icon: Icons.search,

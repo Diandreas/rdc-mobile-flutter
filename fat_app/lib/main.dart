@@ -13,6 +13,7 @@ import 'core/network/network_info.dart';
 import 'data/services/api_service.dart';
 import 'data/services/cache_service.dart';
 import 'data/services/storage_service.dart';
+import 'data/services/theme_service.dart';
 import 'data/repositories/content_repository.dart';
 import 'data/models/speech_model.dart';
 import 'presentation/blocs/home/home_bloc.dart';
@@ -27,6 +28,9 @@ import 'presentation/blocs/videos/video_detail_bloc.dart';
 import 'presentation/blocs/photos/photos_bloc.dart';
 import 'presentation/blocs/photo_detail/photo_detail_bloc.dart';
 import 'presentation/blocs/rca_info/rca_info_bloc.dart';
+import 'presentation/blocs/theme/theme_bloc.dart';
+import 'presentation/blocs/theme/theme_event.dart';
+import 'presentation/blocs/theme/theme_state.dart';
 import 'presentation/screens/splash/splash_screen.dart';
 import 'presentation/screens/main/main_screen.dart';
 import 'presentation/screens/biography/biography_screen.dart';
@@ -103,6 +107,9 @@ class MyApp extends StatelessWidget {
         Provider<StorageService>(
           create: (_) => StorageService(sharedPreferences),
         ),
+        Provider<ThemeService>(
+          create: (_) => ThemeService(sharedPreferences),
+        ),
         Provider<NetworkInfo>(
           create: (_) => NetworkInfoImpl(Connectivity()),
         ),
@@ -165,15 +172,22 @@ class MyApp extends StatelessWidget {
         BlocProvider<PresidentialActsBloc>(
           create: (context) => PresidentialActsBloc(),
         ),
+        BlocProvider<ThemeBloc>(
+          create: (context) => ThemeBloc(
+            themeService: context.read<ThemeService>(),
+          )..add(LoadThemeEvent()),
+        ),
       ],
-      child: MaterialApp(
-        title: 'Président FAT',
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.lightTheme,
-        darkTheme: AppTheme.darkTheme,
-        themeMode: ThemeMode.system,
-        initialRoute: '/splash',
-        routes: {
+      child: BlocBuilder<ThemeBloc, ThemeState>(
+        builder: (context, state) {
+          return MaterialApp(
+            title: 'Président FAT',
+            debugShowCheckedModeBanner: false,
+            theme: AppTheme.lightTheme,
+            darkTheme: AppTheme.darkTheme,
+            themeMode: state.themeMode,
+            initialRoute: '/splash',
+            routes: {
           '/splash': (context) => const SplashScreen(),
           '/main': (context) => const MainScreen(),
           '/biography': (context) => const BiographyScreen(),
@@ -232,6 +246,8 @@ class MyApp extends StatelessWidget {
               title: args['title']!,
             );
           },
+            },
+          );
         },
       ),
     );

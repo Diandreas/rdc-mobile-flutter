@@ -20,6 +20,8 @@ class _RcaInfoScreenState extends State<RcaInfoScreen> {
   ChewieController? _chewieController1;
   late VideoPlayerController _videoPlayerController2;
   ChewieController? _chewieController2;
+  final PageController _pageController = PageController();
+  int _currentVideoIndex = 0;
 
   @override
   void initState() {
@@ -49,10 +51,11 @@ class _RcaInfoScreenState extends State<RcaInfoScreen> {
 
   @override
   void dispose() {
-    _videoPlayerController1.dispose();
-    _chewieController1.dispose();
-    _videoPlayerController2.dispose();
-    _chewieController2.dispose();
+    _pageController.dispose();
+    _videoPlayerController1?.dispose();
+    _chewieController1?.dispose();
+    _videoPlayerController2?.dispose();
+    _chewieController2?.dispose();
     super.dispose();
   }
 
@@ -111,19 +114,7 @@ class _RcaInfoScreenState extends State<RcaInfoScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SizedBox(
-                  height: 200, // Adjust height as needed
-                  child: _chewieController1 != null && _chewieController2 != null
-                      ? PageView(
-                          children: [
-                            Chewie(controller: _chewieController1!),
-                            Chewie(controller: _chewieController2!),
-                          ],
-                        )
-                      : const Center(
-                          child: CircularProgressIndicator(),
-                        ),
-                ),
+                _buildVideoCarousel(),
                 const SizedBox(height: 16),
                 _buildPresidentCard(),
                 const SizedBox(height: 16),
@@ -138,6 +129,163 @@ class _RcaInfoScreenState extends State<RcaInfoScreen> {
         },
       ),
     );
+  }
+
+  Widget _buildVideoCarousel() {
+    if (_chewieController1 == null || _chewieController2 == null) {
+      return Container(
+        height: 220,
+        decoration: BoxDecoration(
+          color: AppColors.primaryBlue.withValues(alpha: 0.1),
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: const Center(
+          child: CircularProgressIndicator(
+            color: AppColors.primaryBlue,
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      height: 220,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.primaryBlue.withValues(alpha: 0.2),
+            blurRadius: 15,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: Stack(
+          children: [
+            PageView(
+              controller: _pageController,
+              onPageChanged: (index) {
+                setState(() {
+                  _currentVideoIndex = index;
+                });
+              },
+              children: [
+                _buildVideoPlayer(_chewieController1!, 'Vidéo de présentation RCA'),
+                _buildVideoPlayer(_chewieController2!, 'Discours présidentiel'),
+              ],
+            ),
+            
+            // Indicateurs de page
+            Positioned(
+              bottom: 16,
+              left: 0,
+              right: 0,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  for (int i = 0; i < 2; i++)
+                    Container(
+                      margin: const EdgeInsets.symmetric(horizontal: 4),
+                      width: 8,
+                      height: 8,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: _currentVideoIndex == i
+                            ? AppColors.pureWhite
+                            : AppColors.pureWhite.withValues(alpha: 0.5),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            
+            // Boutons de navigation
+            Positioned(
+              left: 8,
+              top: 0,
+              bottom: 0,
+              child: Center(
+                child: IconButton(
+                  onPressed: _currentVideoIndex > 0 ? _previousVideo : null,
+                  icon: const Icon(Icons.chevron_left),
+                  style: IconButton.styleFrom(
+                    backgroundColor: Colors.black.withValues(alpha: 0.3),
+                    foregroundColor: AppColors.pureWhite,
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              right: 8,
+              top: 0,
+              bottom: 0,
+              child: Center(
+                child: IconButton(
+                  onPressed: _currentVideoIndex < 1 ? _nextVideo : null,
+                  icon: const Icon(Icons.chevron_right),
+                  style: IconButton.styleFrom(
+                    backgroundColor: Colors.black.withValues(alpha: 0.3),
+                    foregroundColor: AppColors.pureWhite,
+                  ),
+                ),
+              ),
+            ),
+            
+            // Titre de la vidéo
+            Positioned(
+              top: 16,
+              left: 16,
+              right: 16,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                decoration: BoxDecoration(
+                  color: Colors.black.withValues(alpha: 0.7),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  _currentVideoIndex == 0 
+                      ? 'Présentation de la RCA' 
+                      : 'Discours présidentiel',
+                  style: const TextStyle(
+                    color: AppColors.pureWhite,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildVideoPlayer(ChewieController controller, String title) {
+    return Container(
+      width: double.infinity,
+      height: double.infinity,
+      child: Chewie(controller: controller),
+    );
+  }
+
+  void _previousVideo() {
+    if (_currentVideoIndex > 0) {
+      _pageController.previousPage(
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeInOut,
+      );
+    }
+  }
+
+  void _nextVideo() {
+    if (_currentVideoIndex < 1) {
+      _pageController.nextPage(
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeInOut,
+      );
+    }
   }
 
   Widget _buildPresidentCard() {
