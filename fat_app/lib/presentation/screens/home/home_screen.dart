@@ -1,11 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/constants/colors.dart';
-import '../../blocs/videos/videos_bloc.dart';
-import '../../widgets/cards/video_card.dart';
 import '../../widgets/common/theme_toggle_button.dart';
-import '../../../data/models/video_model.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});

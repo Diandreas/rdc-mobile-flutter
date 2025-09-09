@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../../data/models/quote_model.dart';
 import '../../../core/constants/colors.dart';
-import '../../../core/utils/date_utils.dart';
 
 class QuoteCard extends StatelessWidget {
   final QuoteModel quote;
@@ -71,7 +70,7 @@ class QuoteCard extends StatelessWidget {
               
               // Quote content
               Text(
-                '"${quote.quote ?? "Citation non disponible"}"',
+                '"${quote.content}"',
                 style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                   fontStyle: FontStyle.italic,
                   height: 1.5,
@@ -83,22 +82,14 @@ class QuoteCard extends StatelessWidget {
               
               const SizedBox(height: 16),
               
-              // Attribution
+              // Attribution (sans auteur car c'est toujours le président)
               Row(
                 children: [
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          '— ${quote.author ?? "Auteur inconnu"}',
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.primaryBlue,
-                          ),
-                        ),
-                        if (quote.source != null || quote.date != null) ...[
-                          const SizedBox(height: 4),
+                        if (quote.source != null || quote.formattedDate.isNotEmpty || quote.location != null) ...[
                           Text(
                             _buildAttributionText(),
                             style: Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -143,17 +134,19 @@ class QuoteCard extends StatelessWidget {
       parts.add(quote.source!);
     }
     
-    if (quote.date != null) {
-      final date = AppDateUtils.parseDate(quote.date);
-      if (date != null) {
-        parts.add(AppDateUtils.formatDate(date));
-      }
+    if (quote.formattedDate.isNotEmpty) {
+      parts.add(quote.formattedDate);
+    }
+    
+    if (quote.location != null) {
+      parts.add(quote.location!);
     }
     
     return parts.join(' • ');
   }
 
   void _shareQuote() {
-    Share.share('"${quote.quote ?? "Citation non disponible"}" — ${quote.author ?? "Auteur inconnu"}');
+    final text = '"${quote.content}" — Faustin Archange Touadéra';
+    Share.share(text);
   }
 }
