@@ -1,5 +1,7 @@
 import 'package:json_annotation/json_annotation.dart';
 
+import 'presidential_act.dart';
+
 part 'presidential_act_model.g.dart';
 
 @JsonSerializable()
@@ -40,6 +42,17 @@ class PresidentialActModel {
       _$PresidentialActModelFromJson(json);
 
   Map<String, dynamic> toJson() => _$PresidentialActModelToJson(this);
+
+  PresidentialAct toEntity() {
+    return PresidentialAct(
+      id: id.toString(),
+      title: title,
+      date: datePublished.toIso8601String(),
+      content: content,
+      category: category,
+      status: status,
+    );
+  }
 
   @override
   bool operator ==(Object other) =>

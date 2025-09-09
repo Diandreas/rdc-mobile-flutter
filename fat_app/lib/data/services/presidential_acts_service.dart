@@ -13,7 +13,7 @@ class PresidentialActsService {
   PresidentialActsService(this._dioClient);
 
   // Récupérer tous les actes présidentiels avec pagination
-  Future<Either<Failure, ApiResponseModel<List<PresidentialActModel>>>> getAllActs({
+  Future<Either<Failure, ApiResponse<List<PresidentialActModel>>>> getAllActs({
     int page = 1,
     int limit = 20,
     String? type,
@@ -36,7 +36,7 @@ class PresidentialActsService {
         queryParameters: queryParams,
       );
 
-      final apiResponse = ApiResponseModel<List<PresidentialActModel>>.fromJson(
+      final apiResponse = ApiResponse<List<PresidentialActModel>>.fromJson(
         response.data,
         (data) => (data as List<dynamic>)
             .map((item) => PresidentialActModel.fromJson(item as Map<String, dynamic>))
@@ -52,7 +52,7 @@ class PresidentialActsService {
   }
 
   // Récupérer les décrets présidentiels
-  Future<Either<Failure, ApiResponseModel<List<PresidentialActModel>>>> getDecrees({
+  Future<Either<Failure, ApiResponse<List<PresidentialActModel>>>> getDecrees({
     int page = 1,
     int limit = 20,
     String? category,
@@ -68,7 +68,7 @@ class PresidentialActsService {
   }
 
   // Récupérer les ordonnances
-  Future<Either<Failure, ApiResponseModel<List<PresidentialActModel>>>> getOrders({
+  Future<Either<Failure, ApiResponse<List<PresidentialActModel>>>> getOrders({
     int page = 1,
     int limit = 20,
     String? category,
@@ -84,7 +84,7 @@ class PresidentialActsService {
   }
 
   // Récupérer les lois promulguées
-  Future<Either<Failure, ApiResponseModel<List<PresidentialActModel>>>> getLaws({
+  Future<Either<Failure, ApiResponse<List<PresidentialActModel>>>> getLaws({
     int page = 1,
     int limit = 20,
     String? category,
@@ -100,7 +100,7 @@ class PresidentialActsService {
   }
 
   // Récupérer les communiqués officiels
-  Future<Either<Failure, ApiResponseModel<List<PresidentialActModel>>>> getCommunications({
+  Future<Either<Failure, ApiResponse<List<PresidentialActModel>>>> getCommunications({
     int page = 1,
     int limit = 20,
     String? category,
@@ -116,7 +116,7 @@ class PresidentialActsService {
   }
 
   // Récupérer les accords internationaux
-  Future<Either<Failure, ApiResponseModel<List<PresidentialActModel>>>> getAgreements({
+  Future<Either<Failure, ApiResponse<List<PresidentialActModel>>>> getAgreements({
     int page = 1,
     int limit = 20,
     String? search,
@@ -130,7 +130,7 @@ class PresidentialActsService {
   }
 
   // Récupérer les nominations
-  Future<Either<Failure, ApiResponseModel<List<NominationModel>>>> getNominations({
+  Future<Either<Failure, ApiResponse<List<NominationModel>>>> getNominations({
     int page = 1,
     int limit = 20,
     String? institution,
@@ -151,7 +151,7 @@ class PresidentialActsService {
         queryParameters: queryParams,
       );
 
-      final apiResponse = ApiResponseModel<List<NominationModel>>.fromJson(
+      final apiResponse = ApiResponse<List<NominationModel>>.fromJson(
         response.data,
         (data) => (data as List<dynamic>)
             .map((item) => NominationModel.fromJson(item as Map<String, dynamic>))
@@ -167,11 +167,11 @@ class PresidentialActsService {
   }
 
   // Récupérer un acte spécifique par ID
-  Future<Either<Failure, ApiResponseModel<PresidentialActModel>>> getActById(int id) async {
+  Future<Either<Failure, ApiResponse<PresidentialActModel>>> getActById(int id) async {
     try {
       final response = await _dioClient.get('${ApiConstants.presidentialActsEndpoint}/$id');
 
-      final apiResponse = ApiResponseModel<PresidentialActModel>.fromJson(
+      final apiResponse = ApiResponse<PresidentialActModel>.fromJson(
         response.data,
         (data) => PresidentialActModel.fromJson(data as Map<String, dynamic>),
       );
@@ -185,11 +185,11 @@ class PresidentialActsService {
   }
 
   // Récupérer une nomination spécifique par ID
-  Future<Either<Failure, ApiResponseModel<NominationModel>>> getNominationById(int id) async {
+  Future<Either<Failure, ApiResponse<NominationModel>>> getNominationById(int id) async {
     try {
       final response = await _dioClient.get('${ApiConstants.nominationsEndpoint}/$id');
 
-      final apiResponse = ApiResponseModel<NominationModel>.fromJson(
+      final apiResponse = ApiResponse<NominationModel>.fromJson(
         response.data,
         (data) => NominationModel.fromJson(data as Map<String, dynamic>),
       );
@@ -203,7 +203,7 @@ class PresidentialActsService {
   }
 
   // Rechercher dans tous les actes
-  Future<Either<Failure, ApiResponseModel<List<PresidentialActModel>>>> searchActs({
+  Future<Either<Failure, ApiResponse<List<PresidentialActModel>>>> searchActs({
     required String query,
     int page = 1,
     int limit = 20,
@@ -232,7 +232,7 @@ class PresidentialActsService {
   }
 
   // Récupérer les actes récents
-  Future<Either<Failure, ApiResponseModel<List<PresidentialActModel>>>> getRecentActs({
+  Future<Either<Failure, ApiResponse<List<PresidentialActModel>>>> getRecentActs({
     int limit = 10,
   }) async {
     return getAllActs(
@@ -242,7 +242,7 @@ class PresidentialActsService {
   }
 
   // Récupérer les actes par année
-  Future<Either<Failure, ApiResponseModel<List<PresidentialActModel>>>> getActsByYear({
+  Future<Either<Failure, ApiResponse<List<PresidentialActModel>>>> getActsByYear({
     required int year,
     int page = 1,
     int limit = 20,
@@ -261,7 +261,7 @@ class PresidentialActsService {
         queryParameters: queryParams,
       );
 
-      final apiResponse = ApiResponseModel<List<PresidentialActModel>>.fromJson(
+      final apiResponse = ApiResponse<List<PresidentialActModel>>.fromJson(
         response.data,
         (data) => (data as List<dynamic>)
             .map((item) => PresidentialActModel.fromJson(item as Map<String, dynamic>))
