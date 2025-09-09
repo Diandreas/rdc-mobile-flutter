@@ -13,9 +13,11 @@ VideoModel _$VideoModelFromJson(Map<String, dynamic> json) => VideoModel(
   url: json['url'] as String,
   youtubeId: json['youtube_id'] as String?,
   duration: (json['duration'] as num?)?.toInt(),
-  category: CategoryModel.fromJson(json['category'] as Map<String, dynamic>),
+  category: json['category'] == null
+      ? null
+      : CategoryModel.fromJson(json['category'] as Map<String, dynamic>),
   isFeatured: json['is_featured'] as bool,
-  publishedAt: json['published_at'] as String,
+  publishedAt: json['published_at'] as String?,
   createdAt: json['created_at'] as String,
   thumbnailUrl: json['thumbnailUrl'] as String?,
   author: json['author'] as String?,

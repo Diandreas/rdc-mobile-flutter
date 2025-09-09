@@ -12,11 +12,11 @@ class VideoModel {
   @JsonKey(name: 'youtube_id')
   final String? youtubeId;
   final int? duration;
-  final CategoryModel category;
+  final CategoryModel? category;
   @JsonKey(name: 'is_featured')
   final bool isFeatured;
   @JsonKey(name: 'published_at')
-  final String publishedAt;
+  final String? publishedAt;
   @JsonKey(name: 'created_at')
   final String createdAt;
   final String? thumbnailUrl;
@@ -30,9 +30,9 @@ class VideoModel {
     required this.url,
     this.youtubeId,
     this.duration,
-    required this.category,
+    this.category,
     required this.isFeatured,
-    required this.publishedAt,
+    this.publishedAt,
     required this.createdAt,
     this.thumbnailUrl,
     this.author,

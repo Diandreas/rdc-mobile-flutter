@@ -10,11 +10,11 @@ class PhotoModel {
   final String description;
   @JsonKey(name: 'image_url')
   final String imageUrl;
-  final CategoryModel category;
+  final CategoryModel? category;
   @JsonKey(name: 'is_featured')
   final bool isFeatured;
   @JsonKey(name: 'published_at')
-  final String publishedAt;
+  final String? publishedAt;
   @JsonKey(name: 'created_at')
   final String createdAt;
   final String? thumbnailUrl;
@@ -27,9 +27,9 @@ class PhotoModel {
     required this.title,
     required this.description,
     required this.imageUrl,
-    required this.category,
+    this.category,
     required this.isFeatured,
-    required this.publishedAt,
+    this.publishedAt,
     required this.createdAt,
     this.thumbnailUrl,
     this.author,

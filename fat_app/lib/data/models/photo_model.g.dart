@@ -11,9 +11,11 @@ PhotoModel _$PhotoModelFromJson(Map<String, dynamic> json) => PhotoModel(
   title: json['title'] as String,
   description: json['description'] as String,
   imageUrl: json['image_url'] as String,
-  category: CategoryModel.fromJson(json['category'] as Map<String, dynamic>),
+  category: json['category'] == null
+      ? null
+      : CategoryModel.fromJson(json['category'] as Map<String, dynamic>),
   isFeatured: json['is_featured'] as bool,
-  publishedAt: json['published_at'] as String,
+  publishedAt: json['published_at'] as String?,
   createdAt: json['created_at'] as String,
   thumbnailUrl: json['thumbnailUrl'] as String?,
   author: json['author'] as String?,
