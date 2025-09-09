@@ -26,10 +26,24 @@ class $AssetsImagesGen {
   List<AssetGenImage> get values => [president, president1];
 }
 
+class $AssetsVideoGen {
+  const $AssetsVideoGen();
+
+  /// File path: assets/video/1.mp4
+  String get a1 => 'assets/video/1.mp4';
+
+  /// File path: assets/video/2.mp4
+  String get a2 => 'assets/video/2.mp4';
+
+  /// List of all assets
+  List<String> get values => [a1, a2];
+}
+
 class Assets {
   const Assets._();
 
   static const $AssetsImagesGen images = $AssetsImagesGen();
+  static const $AssetsVideoGen video = $AssetsVideoGen();
 }
 
 class AssetGenImage {

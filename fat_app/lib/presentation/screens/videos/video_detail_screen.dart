@@ -550,4 +550,30 @@ class _VideoDetailScreenState extends State<VideoDetailScreen> {
       },
     );
   }
+
+  String _formatDate(String? dateString) {
+    if (dateString == null || dateString.isEmpty) return 'Date inconnue';
+    try {
+      final DateTime? date = AppDateUtils.parseDate(dateString);
+      if (date != null) {
+        return AppDateUtils.formatDate(date);
+      }
+      return 'Date invalide';
+    } catch (e) {
+      return 'Date invalide';
+    }
+  }
+
+  String _formatTimeAgo(String? dateString) {
+    if (dateString == null || dateString.isEmpty) return 'Temps inconnu';
+    try {
+      final DateTime? date = AppDateUtils.parseDate(dateString);
+      if (date != null) {
+        return AppDateUtils.timeAgo(date);
+      }
+      return 'Temps invalide';
+    } catch (e) {
+      return 'Temps invalide';
+    }
+  }
 }

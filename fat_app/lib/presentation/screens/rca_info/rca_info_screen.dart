@@ -17,27 +17,34 @@ class RcaInfoScreen extends StatefulWidget {
 
 class _RcaInfoScreenState extends State<RcaInfoScreen> {
   late VideoPlayerController _videoPlayerController1;
-  late ChewieController _chewieController1;
+  ChewieController? _chewieController1;
   late VideoPlayerController _videoPlayerController2;
-  late ChewieController _chewieController2;
+  ChewieController? _chewieController2;
 
-    @override
+  @override
   void initState() {
     super.initState();
     context.read<RcaInfoBloc>().add(LoadRcaInfo());
     _videoPlayerController1 = VideoPlayerController.asset('assets/video/1.mp4');
-    _chewieController1 = ChewieController(
-      videoPlayerController: _videoPlayerController1,
-      autoPlay: false,
-      looping: false,
-    );
-
     _videoPlayerController2 = VideoPlayerController.asset('assets/video/2.mp4');
-    _chewieController2 = ChewieController(
-      videoPlayerController: _videoPlayerController2,
-      autoPlay: false,
-      looping: false,
-    );
+
+        _videoPlayerController1.initialize().then((_) {
+      _videoPlayerController2.initialize().then((_) {
+        setState(() {
+          _chewieController1 = ChewieController(
+            videoPlayerController: _videoPlayerController1,
+            autoPlay: false,
+            looping: false,
+          );
+          _chewieController2 = ChewieController(
+            videoPlayerController: _videoPlayerController2,
+            autoPlay: false,
+            looping: false,
+          );
+          print('Video controllers initialized successfully!'); // Added print statement
+        });
+      });
+    });
   }
 
   @override
@@ -106,12 +113,16 @@ class _RcaInfoScreenState extends State<RcaInfoScreen> {
               children: [
                 SizedBox(
                   height: 200, // Adjust height as needed
-                  child: PageView(
-                    children: [
-                      Chewie(controller: _chewieController1),
-                      Chewie(controller: _chewieController2),
-                    ],
-                  ),
+                  child: _chewieController1 != null && _chewieController2 != null
+                      ? PageView(
+                          children: [
+                            Chewie(controller: _chewieController1!),
+                            Chewie(controller: _chewieController2!),
+                          ],
+                        )
+                      : const Center(
+                          child: CircularProgressIndicator(),
+                        ),
                 ),
                 const SizedBox(height: 16),
                 _buildPresidentCard(),
