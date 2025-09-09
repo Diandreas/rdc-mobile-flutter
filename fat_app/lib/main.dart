@@ -44,6 +44,7 @@ import 'presentation/screens/acts/acts_screen.dart';
 import 'presentation/screens/news/news_detail_screen.dart';
 import 'presentation/screens/videos/video_detail_screen.dart';
 import 'presentation/screens/photos/photo_detail_screen.dart';
+import 'presentation/screens/webview/webview_screen.dart';
 import 'data/models/news_model.dart';
 import 'data/models/video_model.dart';
 import 'data/models/photo_model.dart';
@@ -218,6 +219,13 @@ class MyApp extends StatelessWidget {
             return BlocProvider<PhotoDetailBloc>(
               create: (context) => PhotoDetailBloc(context.read<ContentRepository>()),
               child: PhotoDetailScreen(photo: photo),
+            );
+          },
+          '/webview': (context) {
+            final args = ModalRoute.of(context)!.settings.arguments as Map<String, String>;
+            return WebViewScreen(
+              url: args['url']!,
+              title: args['title']!,
             );
           },
         },

@@ -140,8 +140,8 @@ class _PhotosTabContent extends StatelessWidget {
                 return PhotoCard(
                   photo: photo,
                   onTap: () {
-                    // Navigate to photo detail if needed
-                    // Navigator.pushNamed(context, '/photo-detail', arguments: photo);
+                    // Navigate to photo detail
+                    Navigator.pushNamed(context, '/photo-detail', arguments: photo);
                   },
                 );
               },
@@ -203,8 +203,8 @@ class _VideosTabContent extends StatelessWidget {
                 return VideoCard(
                   video: video,
                   onTap: () {
-                    // Navigate to video detail if needed
-                    // Navigator.pushNamed(context, '/video-detail', arguments: video);
+                    // Navigate to video detail
+                    Navigator.pushNamed(context, '/video-detail', arguments: video);
                   },
                 );
               },

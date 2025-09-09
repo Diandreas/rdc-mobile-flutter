@@ -540,23 +540,14 @@ class _VideoDetailScreenState extends State<VideoDetailScreen> {
       return;
     }
 
-    try {
-      final Uri url = Uri.parse(video.url);
-      if (await canLaunchUrl(url)) {
-        await launchUrl(
-          url,
-          mode: LaunchMode.externalApplication,
-        );
-      } else {
-        throw Exception('Impossible de lancer l\'URL');
-      }
-    } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Impossible de lire la vidéo'),
-          backgroundColor: AppColors.error,
-        ),
-      );
-    }
+    // Navigate to webview screen to play the video
+    Navigator.pushNamed(
+      context,
+      '/webview',
+      arguments: {
+        'url': video.url,
+        'title': video.title,
+      },
+    );
   }
 }

@@ -38,20 +38,7 @@ class VideoCard extends StatelessWidget {
                   ),
                   child: AspectRatio(
                     aspectRatio: 16 / 9,
-                    child: CachedNetworkImage(
-                      imageUrl: video.thumbnailUrl ?? '',
-                      fit: BoxFit.cover,
-                      placeholder: (context, url) => Container(
-                        color: AppColors.border(context),
-                        child: const Center(
-                          child: CircularProgressIndicator(),
-                        ),
-                      ),
-                      errorWidget: (context, url, error) => Container(
-                        color: AppColors.border(context),
-                        child: const Icon(Icons.video_library),
-                      ),
-                    ),
+                    child: _buildThumbnailImage(context),
                   ),
                 ),
                 
@@ -190,6 +177,48 @@ class VideoCard extends StatelessWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildThumbnailImage(BuildContext context) {
+    // Check if thumbnail URL exists and is not empty
+    if (video.thumbnailUrl != null && video.thumbnailUrl!.isNotEmpty) {
+      return CachedNetworkImage(
+        imageUrl: video.thumbnailUrl!,
+        fit: BoxFit.cover,
+        placeholder: (context, url) => Container(
+          color: AppColors.border(context),
+          child: const Center(
+            child: CircularProgressIndicator(),
+          ),
+        ),
+        errorWidget: (context, url, error) => _buildDefaultThumbnail(),
+      );
+    } else {
+      // Show default thumbnail when no URL is provided
+      return _buildDefaultThumbnail();
+    }
+  }
+
+  Widget _buildDefaultThumbnail() {
+    return Container(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            AppColors.primaryBlue,
+            AppColors.lightBlue,
+          ],
+        ),
+      ),
+      child: const Center(
+        child: Icon(
+          Icons.video_library,
+          size: 48,
+          color: Colors.white,
         ),
       ),
     );
