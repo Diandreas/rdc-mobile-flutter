@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'package:dio/dio.dart';
 import '../../../core/constants/colors.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../widgets/common/loading_widget.dart';
+import '../../../data/services/social_links_service.dart';
+import '../../../data/models/social_link_model.dart';
+import '../../../core/constants/api_config.dart';
 
 class ActsScreen extends StatefulWidget {
   const ActsScreen({Key? key}) : super(key: key);
@@ -11,56 +16,54 @@ class ActsScreen extends StatefulWidget {
 }
 
 class _ActsScreenState extends State<ActsScreen> {
-  final List<Map<String, dynamic>> _acts = [
-    {
-      'title': 'Décrets présidentiels',
-      'description': 'Tous les décrets signés par le Président de la République',
-      'icon': Icons.description,
-      'color': AppColors.primaryBlue,
-      'count': 45,
-      'route': '/presidential-decrees',
-    },
-    {
-      'title': 'Ordonnances',
-      'description': 'Ordonnances présidentielles en vigueur',
-      'icon': Icons.gavel,
-      'color': AppColors.forestGreen,
-      'count': 23,
-      'route': '/presidential-orders',
-    },
-    {
-      'title': 'Nominations',
-      'description': 'Nominations officielles aux postes gouvernementaux',
-      'icon': Icons.person_add,
-      'color': AppColors.secondaryYellow,
-      'count': 67,
-      'route': '/nominations',
-    },
-    {
-      'title': 'Lois promulguées',
-      'description': 'Lois adoptées et promulguées par le Chef de l\'État',
-      'icon': Icons.balance,
-      'color': AppColors.accentRed,
-      'count': 34,
-      'route': '/laws',
-    },
-    {
-      'title': 'Communiqués officiels',
-      'description': 'Communications officielles de la Présidence',
-      'icon': Icons.campaign,
-      'color': AppColors.lightBlue,
-      'count': 89,
-      'route': '/official-communications',
-    },
-    {
-      'title': 'Accords internationaux',
-      'description': 'Traités et accords signés avec d\'autres pays',
-      'icon': Icons.public,
-      'color': AppColors.success,
-      'count': 12,
-      'route': '/international-agreements',
-    },
-  ];
+  late SocialLinksService _socialLinksService;
+  List<SocialLinkModel> _acts = [];
+  Map<String, int> _actsCounts = {};
+  bool _isLoading = true;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    final dio = Dio();
+    dio.options.baseUrl = ApiConfig.getCurrentBaseUrl();
+    dio.options.connectTimeout = ApiConfig.connectionTimeout;
+    dio.options.receiveTimeout = ApiConfig.receiveTimeout;
+    dio.options.headers.addAll(ApiConfig.defaultHeaders);
+    _socialLinksService = SocialLinksService(dio);
+    _loadActs();
+  }
+
+  Future<void> _loadActs() async {
+    setState(() {
+      _isLoading = true;
+      _error = null;
+    });
+
+    final actsResult = await _socialLinksService.getSocialLinks();
+    final countsResult = await _socialLinksService.getActsCountByType();
+    
+    actsResult.fold(
+      (error) => setState(() {
+        _error = error;
+        _isLoading = false;
+      }),
+      (acts) {
+        countsResult.fold(
+          (error) => setState(() {
+            _acts = acts;
+            _actsCounts = {};
+            _isLoading = false;
+          }),
+          (counts) => setState(() {
+            _acts = acts;
+            _actsCounts = counts;
+            _isLoading = false;
+          }),
+        );
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -92,7 +95,59 @@ class _ActsScreenState extends State<ActsScreen> {
           const SizedBox(width: 12),
         ],
       ),
-      body: SingleChildScrollView(
+      body: _buildContent(),
+    );
+  }
+
+  Widget _buildContent() {
+    if (_isLoading) {
+      return const Center(child: LoadingWidget());
+    }
+
+    if (_error != null) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              Icons.error_outline,
+              size: 64,
+              color: AppColors.textLight(context),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              'Erreur de chargement',
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                color: AppColors.textSecondary(context),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              _error!,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: AppColors.textLight(context),
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 24),
+            ElevatedButton.icon(
+              onPressed: _loadActs,
+              icon: const Icon(Icons.refresh),
+              label: const Text('Réessayer'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primaryBlue,
+                foregroundColor: AppColors.pureWhite,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return RefreshIndicator(
+      onRefresh: _loadActs,
+      color: AppColors.primaryBlue,
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -104,7 +159,7 @@ class _ActsScreenState extends State<ActsScreen> {
             
             // Titre de section
             Text(
-              'Catégories d\'actes',
+              'Types d\'actes',
               style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                 color: AppColors.textPrimary(context),
                 fontWeight: FontWeight.bold,
@@ -113,22 +168,36 @@ class _ActsScreenState extends State<ActsScreen> {
             
             const SizedBox(height: 16),
             
-            // Grille des actes
-            GridView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                childAspectRatio: 0.9,
-                crossAxisSpacing: 16,
-                mainAxisSpacing: 16,
+            if (_acts.isEmpty) 
+              _buildEmptyState()
+            else ...[
+              // Grille des types d'actes
+              _buildActTypesGrid(),
+              
+              const SizedBox(height: 24),
+              
+              // Titre des actes récents
+              Text(
+                'Actes récents',
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                  color: AppColors.textPrimary(context),
+                  fontWeight: FontWeight.bold,
+                ),
               ),
-              itemCount: _acts.length,
-              itemBuilder: (context, index) {
-                final act = _acts[index];
-                return _buildActCard(context, act);
-              },
-            ),
+              
+              const SizedBox(height: 16),
+              
+              // Liste des actes récents (5 premiers)
+              ListView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: (_acts.length > 5 ? 5 : _acts.length),
+                itemBuilder: (context, index) {
+                  final act = _acts[index];
+                  return _buildActCard(act);
+                },
+              ),
+            ],
             
             const SizedBox(height: 24),
             
@@ -138,6 +207,256 @@ class _ActsScreenState extends State<ActsScreen> {
             const SizedBox(height: 100),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildEmptyState() {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            Icons.description_outlined,
+            size: 64,
+            color: AppColors.textLight(context),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            'Aucun acte disponible',
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+              color: AppColors.textSecondary(context),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Les actes du Chef de l\'État apparaîtront ici une fois publiés',
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: AppColors.textLight(context),
+            ),
+            textAlign: TextAlign.center,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildActTypesGrid() {
+    final actTypes = [
+      {'type': 'decret', 'title': 'Décrets', 'icon': Icons.description, 'color': AppColors.primaryBlue},
+      {'type': 'arrete', 'title': 'Arrêtés', 'icon': Icons.assignment, 'color': AppColors.forestGreen},
+      {'type': 'ordonnance', 'title': 'Ordonnances', 'icon': Icons.gavel, 'color': AppColors.secondaryYellow},
+      {'type': 'decision', 'title': 'Décisions', 'icon': Icons.check_circle, 'color': AppColors.accentRed},
+      {'type': 'circulaire', 'title': 'Circulaires', 'icon': Icons.loop, 'color': AppColors.lightBlue},
+      {'type': 'autre', 'title': 'Autres', 'icon': Icons.more_horiz, 'color': AppColors.orangeAccent},
+    ];
+
+    return GridView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        childAspectRatio: 1.2,
+        crossAxisSpacing: 16,
+        mainAxisSpacing: 16,
+      ),
+      itemCount: actTypes.length,
+      itemBuilder: (context, index) {
+        final actType = actTypes[index];
+        final count = _actsCounts[actType['type']] ?? 0;
+        
+        return Card(
+          elevation: 2,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: InkWell(
+            onTap: () => _navigateToActsByType(actType['type'] as String, actType['title'] as String),
+            borderRadius: BorderRadius.circular(12),
+            child: Container(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: (actType['color'] as Color).withOpacity(0.1),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      actType['icon'] as IconData,
+                      size: 24,
+                      color: actType['color'] as Color,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    actType['title'] as String,
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.textPrimary(context),
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    '$count acte${count > 1 ? 's' : ''}',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: AppColors.textSecondary(context),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildActCard(SocialLinkModel act) {
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      elevation: 2,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: InkWell(
+        onTap: () => _navigateToActDetail(act),
+        borderRadius: BorderRadius.circular(12),
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // En-tête avec type et numéro
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: _getActTypeColor(act.actType).withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Text(
+                      act.actTypeDisplayName,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: _getActTypeColor(act.actType),
+                      ),
+                    ),
+                  ),
+                  const Spacer(),
+                  Text(
+                    act.displayNumber,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textLight(context),
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
+              ),
+              
+              const SizedBox(height: 12),
+              
+              // Titre de l'acte
+              Text(
+                act.title,
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.textPrimary(context),
+                ),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+              
+              const SizedBox(height: 8),
+              
+              // Description
+              Text(
+                act.description,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: AppColors.textSecondary(context),
+                  height: 1.4,
+                ),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+              
+              const SizedBox(height: 12),
+              
+              // Footer avec date et lieu
+              Row(
+                children: [
+                  Icon(
+                    Icons.calendar_today,
+                    size: 14,
+                    color: AppColors.textLight(context),
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    'Signé le ${act.signatureDate}',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textLight(context),
+                    ),
+                  ),
+                  const Spacer(),
+                  Text(
+                    act.signatureLocation,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textLight(context),
+                      fontStyle: FontStyle.italic,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Color _getActTypeColor(String actType) {
+    switch (actType) {
+      case 'decret':
+        return AppColors.primaryBlue;
+      case 'arrete':
+        return AppColors.forestGreen;
+      case 'ordonnance':
+        return AppColors.secondaryYellow;
+      case 'decision':
+        return AppColors.accentRed;
+      case 'circulaire':
+        return AppColors.lightBlue;
+      case 'autre':
+        return AppColors.orangeAccent;
+      default:
+        return AppColors.textSecondary(context);
+    }
+  }
+
+  void _navigateToActsByType(String actType, String title) {
+    // TODO: Créer un écran pour lister les actes par type
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Navigation vers $title en cours de développement'),
+        backgroundColor: AppColors.infoColor(context),
+      ),
+    );
+  }
+
+  void _navigateToActDetail(SocialLinkModel act) {
+    // TODO: Créer un écran de détail pour un acte
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Détail de "${act.title}" en cours de développement'),
+        backgroundColor: AppColors.infoColor(context),
       ),
     );
   }
@@ -247,106 +566,7 @@ class _ActsScreenState extends State<ActsScreen> {
     );
   }
 
-  Widget _buildActCard(BuildContext context, Map<String, dynamic> act) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: () => _navigateToActCategory(act),
-        borderRadius: BorderRadius.circular(16),
-        child: Container(
-          decoration: BoxDecoration(
-            color: AppColors.cardBackground(context),
-            borderRadius: BorderRadius.circular(16),
-            boxShadow: [
-              BoxShadow(
-                color: act['color'].withOpacity(0.2),
-                blurRadius: 12,
-                offset: const Offset(0, 6),
-              ),
-            ],
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              // Icône avec badge de count
-              Stack(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: act['color'].withOpacity(0.1),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      act['icon'],
-                      size: 32,
-                      color: act['color'],
-                    ),
-                  ),
-                  Positioned(
-                    top: 0,
-                    right: 0,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                      decoration: BoxDecoration(
-                        color: act['color'],
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Text(
-                        '${act['count']}',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 10,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              
-              const SizedBox(height: 16),
-              
-              // Titre
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Text(
-                  act['title'],
-                  style: TextStyle(
-                    color: AppColors.textPrimary(context),
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                    height: 1.2,
-                  ),
-                  textAlign: TextAlign.center,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              
-              const SizedBox(height: 8),
-              
-              // Description
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Text(
-                  act['description'],
-                  style: TextStyle(
-                    color: AppColors.textLight(context),
-                    fontSize: 11,
-                    height: 1.3,
-                  ),
-                  textAlign: TextAlign.center,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+
 
   Widget _buildInfoSection() {
     return Container(
@@ -393,7 +613,7 @@ class _ActsScreenState extends State<ActsScreen> {
           const SizedBox(height: 16),
           
           Text(
-            'Les actes du Chef de l\'État sont des documents officiels qui ont force de loi. ',
+            'Les actes du Chef de l\'État sont des documents juridiques officiels signés par le Président de la République.',
             style: TextStyle(
               color: AppColors.textSecondary(context),
               fontSize: 14,
@@ -406,7 +626,7 @@ class _ActsScreenState extends State<ActsScreen> {
           ElevatedButton.icon(
             onPressed: _showLegalInfo,
             icon: const Icon(Icons.library_books, size: 18),
-            label: const Text('Cadre légal'),
+            label: const Text('Cadre Légal'),
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primaryBlue,
               foregroundColor: AppColors.pureWhite,
@@ -421,20 +641,6 @@ class _ActsScreenState extends State<ActsScreen> {
     );
   }
 
-  void _navigateToActCategory(Map<String, dynamic> act) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('${act['title']} - Fonctionnalité en cours de développement'),
-        backgroundColor: AppColors.warningColor(context),
-        action: SnackBarAction(
-          label: 'OK',
-          textColor: Colors.white,
-          onPressed: () {},
-        ),
-      ),
-    );
-  }
-
   void _showSearchDialog() {
     showDialog(
       context: context,
@@ -442,7 +648,7 @@ class _ActsScreenState extends State<ActsScreen> {
         title: const Text('Rechercher un acte'),
         content: const TextField(
           decoration: InputDecoration(
-            hintText: 'Entrez votre recherche...', 
+            hintText: 'Numéro, titre ou type d\'acte...', 
             border: OutlineInputBorder(),
             prefixIcon: Icon(Icons.search),
           ),
@@ -473,14 +679,19 @@ class _ActsScreenState extends State<ActsScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Cadre légal'),
+        title: const Text('Cadre Légal'),
         content: const SingleChildScrollView(
           child: Text(
             'Les actes présidentiels sont régis par :\n\n' 
             '• La Constitution de la République Centrafricaine\n' 
             '• Les lois organiques relatives aux pouvoirs présidentiels\n' 
             '• Les règlements intérieurs de la Présidence\n\n' 
-            'Tous les actes sont publiés au Journal Officiel pour être opposables aux tiers.',
+            'Types d\'actes :\n'
+            '• Décrets : Actes réglementaires du Président\n'
+            '• Arrêtés : Décisions administratives\n'
+            '• Ordonnances : Textes pris en Conseil des Ministres\n'
+            '• Décisions : Actes individuels du Président\n'
+            '• Circulaires : Instructions administratives',
             style: TextStyle(fontSize: 14, height: 1.5),
           ),
         ),

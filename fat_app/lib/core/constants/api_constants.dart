@@ -18,6 +18,8 @@ class ApiConstants {
   static const String searchEndpoint = '/search';
   static const String contactEndpoint = '/contact';
   static const String appConfigEndpoint = '/app/config';
+  static const String presidentialActsEndpoint = '/presidential-acts';
+  static const String nominationsEndpoint = '/nominations';
   
   // Headers
   static const Map<String, String> headers = {

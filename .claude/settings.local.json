@@ -1,7 +1,17 @@
 {
   "permissions": {
     "allow": [
-      "Bash(flutter analyze:*)"
+      "Bash(flutter analyze:*)",
+      "Bash(flutter build:*)",
+      "Bash(flutter run:*)",
+      "Bash(..flutterbinflutter.bat run -d web)",
+      "Bash(D:projectrdcrdc-mobile-flutterflutterbinflutter.bat run -d web)",
+      "Bash(../flutter/bin/flutter run -d web)",
+      "Bash(where git)",
+      "Bash(cmd /c:*)",
+      "Bash(powershell:*)",
+      "Bash(flutter:*)",
+      "Bash(R)"
     ],
     "deny": [],
     "ask": []
