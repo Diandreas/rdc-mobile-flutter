@@ -20,8 +20,11 @@ import 'presentation/blocs/speeches/speech_detail_bloc.dart';
 import 'presentation/blocs/quotes/quotes_bloc.dart';
 import 'presentation/blocs/acts/presidential_acts_bloc.dart';
 import 'presentation/blocs/news/news_bloc.dart';
+import 'presentation/blocs/news/news_detail_bloc.dart';
 import 'presentation/blocs/videos/videos_bloc.dart';
+import 'presentation/blocs/videos/video_detail_bloc.dart';
 import 'presentation/blocs/photos/photos_bloc.dart';
+import 'presentation/blocs/photo_detail/photo_detail_bloc.dart';
 import 'presentation/blocs/rca_info/rca_info_bloc.dart';
 import 'presentation/screens/splash/splash_screen.dart';
 import 'presentation/screens/main/main_screen.dart';
@@ -198,19 +201,25 @@ class MyApp extends StatelessWidget {
           '/acts': (context) => const ActsScreen(),
           '/news-detail': (context) {
             final news = ModalRoute.of(context)!.settings.arguments as NewsModel;
-            return NewsDetailScreen(news: news);
+            return BlocProvider<NewsDetailBloc>(
+              create: (context) => NewsDetailBloc(context.read<ContentRepository>()),
+              child: NewsDetailScreen(news: news),
+            );
           },
           '/video-detail': (context) {
             final video = ModalRoute.of(context)!.settings.arguments as VideoModel;
-            return VideoDetailScreen(video: video);
+            return BlocProvider<VideoDetailBloc>(
+              create: (context) => VideoDetailBloc(context.read<ContentRepository>()),
+              child: VideoDetailScreen(video: video),
+            );
           },
           '/photo-detail': (context) {
             final photo = ModalRoute.of(context)!.settings.arguments as PhotoModel;
-            return PhotoDetailScreen(photo: photo);
+            return BlocProvider<PhotoDetailBloc>(
+              create: (context) => PhotoDetailBloc(context.read<ContentRepository>()),
+              child: PhotoDetailScreen(photo: photo),
+            );
           },
-          '/quote-detail': (context) => const Scaffold(
-            body: Center(child: Text('Détail citation - À implémenter')),
-          ),
         },
       ),
     );

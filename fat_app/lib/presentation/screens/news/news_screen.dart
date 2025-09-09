@@ -73,14 +73,17 @@ class _NewsScreenState extends State<NewsScreen> {
         listener: (context, state) {
           if (state is NewsError) {
             String errorMessage = state.message;
-            if (errorMessage.contains('does not exist')) {
+            if (errorMessage.contains('Unknown column \'views\'')) {
+              errorMessage = 'Les actualités ne peuvent pas être chargées pour le moment. Le serveur nécessite une mise à jour.';
+            } else if (errorMessage.contains('does not exist')) {
               errorMessage = 'Cette fonctionnalité est actuellement indisponible. Une mise à jour du serveur est nécessaire.';
             }
+            print('NewsScreen Error: $errorMessage'); // Debug print
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text(errorMessage),
-                backgroundColor: AppColors.error,
-                duration: const Duration(seconds: 5),
+                backgroundColor: AppColors.errorColor(context),
+                duration: const Duration(seconds: 10), // Increased duration
                 action: SnackBarAction(
                   label: 'OK',
                   textColor: AppColors.pureWhite,
