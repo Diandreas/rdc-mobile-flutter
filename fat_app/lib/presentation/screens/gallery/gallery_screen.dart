@@ -1,7 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:pull_to_refresh/pull_to_refresh.dart';
 import '../../../core/constants/colors.dart';
-import '../photos/photos_screen.dart';
-import '../videos/videos_screen.dart';
+import '../../../data/models/photo_model.dart';
+import '../../../data/models/video_model.dart';
+import '../../blocs/photos/photos_bloc.dart';
+import '../../blocs/videos/videos_bloc.dart';
+import '../../widgets/cards/photo_card.dart';
+import '../../widgets/cards/video_card.dart';
+import '../../widgets/common/loading_widget.dart';
+import '../../widgets/common/error_widget.dart' as custom_error;
+import '../../widgets/common/empty_widget.dart';
 
 class GalleryScreen extends StatefulWidget {
   const GalleryScreen({super.key});
@@ -67,145 +76,15 @@ class _GalleryScreenState extends State<GalleryScreen> with SingleTickerProvider
       body: TabBarView(
         controller: _tabController,
         children: [
-          // Intégrer la page Photos existante
-          _PhotosTabWrapper(),
-          // Intégrer la page Vidéos existante
-          _VideosTabWrapper(),
-        ],
-      ),
-    );
-  }
-}
-
-class _PhotosTabWrapper extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    // Utiliser le contenu de la page Photos sans l'AppBar
-    return const PhotosScreenContent();
-  }
-}
-
-class _VideosTabWrapper extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    // Utiliser le contenu de la page Vidéos sans l'AppBar
-    return const VideosScreenContent();
-  }
-}
-
-// Widget du contenu de la page Photos (sans AppBar)
-class PhotosScreenContent extends StatelessWidget {
-  const PhotosScreenContent({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        children: [
-          // Message d'info
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: AppColors.cardBackground(context),
-              borderRadius: BorderRadius.circular(12),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.primaryBlue.withOpacity(0.1),
-                  blurRadius: 8,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-            ),
-            child: Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: AppColors.primaryBlue.withOpacity(0.1),
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(
-                    Icons.photo_library,
-                    color: AppColors.primaryBlue,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Galerie Photos',
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.textPrimary(context),
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Accédez à toutes les photos officielles',
-                        style: TextStyle(
-                          color: AppColors.textSecondary(context),
-                          fontSize: 12,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                ElevatedButton(
-                  onPressed: () => Navigator.pushNamed(context, '/photos'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primaryBlue,
-                    foregroundColor: AppColors.pureWhite,
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  ),
-                  child: const Text('Voir tout'),
-                ),
-              ],
-            ),
+          // Tab for Photos
+          BlocProvider.value(
+            value: context.read<PhotosBloc>()..add(const LoadPhotosEvent()),
+            child: const _PhotosTabContent(),
           ),
-          
-          const SizedBox(height: 16),
-          
-          // Preview des photos
-          Expanded(
-            child: Container(
-              decoration: BoxDecoration(
-                color: AppColors.cardBackground(context),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.border(context)),
-              ),
-              child: Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      Icons.photo_library,
-                      size: 60,
-                      color: AppColors.textLight(context),
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      'Aperçu des photos',
-                      style: TextStyle(
-                        color: AppColors.textLight(context),
-                        fontSize: 16,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Appuyez sur "Voir tout" pour accéder\nà la galerie complète',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: AppColors.textLight(context),
-                        fontSize: 12,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+          // Tab for Videos
+          BlocProvider.value(
+            value: context.read<VideosBloc>()..add(const LoadVideosEvent()),
+            child: const _VideosTabContent(),
           ),
         ],
       ),
@@ -213,122 +92,128 @@ class PhotosScreenContent extends StatelessWidget {
   }
 }
 
-// Widget du contenu de la page Vidéos (sans AppBar)
-class VideosScreenContent extends StatelessWidget {
-  const VideosScreenContent({super.key});
+class _PhotosTabContent extends StatelessWidget {
+  const _PhotosTabContent();
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        children: [
-          // Message d'info
-          Container(
-            padding: const EdgeInsets.all(16),
+    return BlocBuilder<PhotosBloc, PhotosState>(
+      builder: (context, state) {
+        if (state is PhotosInitial || state is PhotosLoading) {
+          return const LoadingWidget();
+        } else if (state is PhotosError) {
+          return custom_error.ErrorWidget(
+            message: state.message,
+            onRetry: () => context.read<PhotosBloc>().add(const LoadPhotosEvent()),
+          );
+        } else if (state is PhotosLoaded) {
+          if (state.photos.isEmpty) {
+            return EmptyWidget(
+              message: 'Aucune photo disponible',
+              icon: Icons.photo_library,
+              onRetry: () => context.read<PhotosBloc>().add(const LoadPhotosEvent()),
+            );
+          }
+
+          return Container(
             decoration: BoxDecoration(
-              color: AppColors.cardBackground(context),
-              borderRadius: BorderRadius.circular(12),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.primaryBlue.withOpacity(0.1),
-                  blurRadius: 8,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-            ),
-            child: Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: AppColors.primaryBlue.withOpacity(0.1),
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(
-                    Icons.video_library,
-                    color: AppColors.primaryBlue,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Galerie Vidéos',
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.textPrimary(context),
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Accédez à toutes les vidéos officielles',
-                        style: TextStyle(
-                          color: AppColors.textSecondary(context),
-                          fontSize: 12,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                ElevatedButton(
-                  onPressed: () => Navigator.pushNamed(context, '/videos'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primaryBlue,
-                    foregroundColor: AppColors.pureWhite,
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  ),
-                  child: const Text('Voir tout'),
-                ),
-              ],
-            ),
-          ),
-          
-          const SizedBox(height: 16),
-          
-          // Preview des vidéos
-          Expanded(
-            child: Container(
-              decoration: BoxDecoration(
-                color: AppColors.cardBackground(context),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.border(context)),
-              ),
-              child: Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      Icons.video_library,
-                      size: 60,
-                      color: AppColors.textLight(context),
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      'Aperçu des vidéos',
-                      style: TextStyle(
-                        color: AppColors.textLight(context),
-                        fontSize: 16,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Appuyez sur "Voir tout" pour accéder\nà la galerie complète',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: AppColors.textLight(context),
-                        fontSize: 12,
-                      ),
-                    ),
-                  ],
-                ),
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  AppColors.background(context),
+                  AppColors.background(context).withOpacity(0.8),
+                ],
               ),
             ),
-          ),
-        ],
-      ),
+            child: GridView.builder(
+              padding: const EdgeInsets.all(16),
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                childAspectRatio: 0.85,
+                crossAxisSpacing: 12,
+                mainAxisSpacing: 12,
+              ),
+              itemCount: state.photos.length,
+              itemBuilder: (context, index) {
+                final photo = state.photos[index];
+                return PhotoCard(
+                  photo: photo,
+                  onTap: () {
+                    // Navigate to photo detail if needed
+                    // Navigator.pushNamed(context, '/photo-detail', arguments: photo);
+                  },
+                );
+              },
+            ),
+          );
+        }
+
+        return const LoadingWidget();
+      },
+    );
+  }
+}
+
+class _VideosTabContent extends StatelessWidget {
+  const _VideosTabContent();
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<VideosBloc, VideosState>(
+      builder: (context, state) {
+        if (state is VideosInitial || state is VideosLoading) {
+          return const LoadingWidget();
+        } else if (state is VideosError) {
+          return custom_error.ErrorWidget(
+            message: state.message,
+            onRetry: () => context.read<VideosBloc>().add(const LoadVideosEvent()),
+          );
+        } else if (state is VideosLoaded) {
+          if (state.videos.isEmpty) {
+            return EmptyWidget(
+              message: 'Aucune vidéo disponible',
+              icon: Icons.video_library,
+              onRetry: () => context.read<VideosBloc>().add(const LoadVideosEvent()),
+            );
+          }
+
+          return Container(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  AppColors.background(context),
+                  AppColors.background(context).withOpacity(0.8),
+                ],
+              ),
+            ),
+            child: GridView.builder(
+              padding: const EdgeInsets.all(16),
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                childAspectRatio: 0.75,
+                crossAxisSpacing: 12,
+                mainAxisSpacing: 12,
+              ),
+              itemCount: state.videos.length,
+              itemBuilder: (context, index) {
+                final video = state.videos[index];
+                return VideoCard(
+                  video: video,
+                  onTap: () {
+                    // Navigate to video detail if needed
+                    // Navigator.pushNamed(context, '/video-detail', arguments: video);
+                  },
+                );
+              },
+            ),
+          );
+        }
+
+        return const LoadingWidget();
+      },
     );
   }
 }
