@@ -28,7 +28,7 @@ class _GalleryScreenState extends State<GalleryScreen> with SingleTickerProvider
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.background(context),
       appBar: AppBar(
         title: const Text(
           'Galerie',
@@ -107,11 +107,11 @@ class PhotosScreenContent extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: AppColors.cardBackground,
+              color: AppColors.cardBackground(context),
               borderRadius: BorderRadius.circular(12),
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.primaryBlue.withValues(alpha: 0.1),
+                  color: AppColors.primaryBlue.withOpacity(0.1),
                   blurRadius: 8,
                   offset: const Offset(0, 4),
                 ),
@@ -122,7 +122,7 @@ class PhotosScreenContent extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: AppColors.primaryBlue.withValues(alpha: 0.1),
+                    color: AppColors.primaryBlue.withOpacity(0.1),
                     shape: BoxShape.circle,
                   ),
                   child: const Icon(
@@ -135,18 +135,18 @@ class PhotosScreenContent extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         'Galerie Photos',
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
-                          color: AppColors.textPrimary,
+                          color: AppColors.textPrimary(context),
                         ),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         'Accédez à toutes les photos officielles',
                         style: TextStyle(
-                          color: AppColors.textSecondary,
+                          color: AppColors.textSecondary(context),
                           fontSize: 12,
                         ),
                       ),
@@ -172,33 +172,33 @@ class PhotosScreenContent extends StatelessWidget {
           Expanded(
             child: Container(
               decoration: BoxDecoration(
-                color: AppColors.cardBackground,
+                color: AppColors.cardBackground(context),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.border),
+                border: Border.all(color: AppColors.border(context)),
               ),
-              child: const Center(
+              child: Center(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Icon(
                       Icons.photo_library,
                       size: 60,
-                      color: AppColors.textLight,
+                      color: AppColors.textLight(context),
                     ),
-                    SizedBox(height: 16),
+                    const SizedBox(height: 16),
                     Text(
                       'Aperçu des photos',
                       style: TextStyle(
-                        color: AppColors.textLight,
+                        color: AppColors.textLight(context),
                         fontSize: 16,
                       ),
                     ),
-                    SizedBox(height: 8),
+                    const SizedBox(height: 8),
                     Text(
                       'Appuyez sur "Voir tout" pour accéder\nà la galerie complète',
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        color: AppColors.textLight,
+                        color: AppColors.textLight(context),
                         fontSize: 12,
                       ),
                     ),
@@ -227,11 +227,11 @@ class VideosScreenContent extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: AppColors.cardBackground,
+              color: AppColors.cardBackground(context),
               borderRadius: BorderRadius.circular(12),
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.primaryBlue.withValues(alpha: 0.1),
+                  color: AppColors.primaryBlue.withOpacity(0.1),
                   blurRadius: 8,
                   offset: const Offset(0, 4),
                 ),
@@ -242,7 +242,7 @@ class VideosScreenContent extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: AppColors.primaryBlue.withValues(alpha: 0.1),
+                    color: AppColors.primaryBlue.withOpacity(0.1),
                     shape: BoxShape.circle,
                   ),
                   child: const Icon(
@@ -255,18 +255,18 @@ class VideosScreenContent extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         'Galerie Vidéos',
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
-                          color: AppColors.textPrimary,
+                          color: AppColors.textPrimary(context),
                         ),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         'Accédez à toutes les vidéos officielles',
                         style: TextStyle(
-                          color: AppColors.textSecondary,
+                          color: AppColors.textSecondary(context),
                           fontSize: 12,
                         ),
                       ),
@@ -292,33 +292,33 @@ class VideosScreenContent extends StatelessWidget {
           Expanded(
             child: Container(
               decoration: BoxDecoration(
-                color: AppColors.cardBackground,
+                color: AppColors.cardBackground(context),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.border),
+                border: Border.all(color: AppColors.border(context)),
               ),
-              child: const Center(
+              child: Center(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Icon(
                       Icons.video_library,
                       size: 60,
-                      color: AppColors.textLight,
+                      color: AppColors.textLight(context),
                     ),
-                    SizedBox(height: 16),
+                    const SizedBox(height: 16),
                     Text(
                       'Aperçu des vidéos',
                       style: TextStyle(
-                        color: AppColors.textLight,
+                        color: AppColors.textLight(context),
                         fontSize: 16,
                       ),
                     ),
-                    SizedBox(height: 8),
+                    const SizedBox(height: 8),
                     Text(
                       'Appuyez sur "Voir tout" pour accéder\nà la galerie complète',
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        color: AppColors.textLight,
+                        color: AppColors.textLight(context),
                         fontSize: 12,
                       ),
                     ),

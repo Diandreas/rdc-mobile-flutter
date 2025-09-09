@@ -18,7 +18,7 @@ class VideoCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       elevation: 4,
-      shadowColor: AppColors.primaryBlue.withValues(alpha: 0.2),
+      shadowColor: AppColors.primaryBlue.withOpacity(0.2),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
       ),
@@ -42,13 +42,13 @@ class VideoCard extends StatelessWidget {
                       imageUrl: video.thumbnailUrl ?? '',
                       fit: BoxFit.cover,
                       placeholder: (context, url) => Container(
-                        color: AppColors.border,
+                        color: AppColors.border(context),
                         child: const Center(
                           child: CircularProgressIndicator(),
                         ),
                       ),
                       errorWidget: (context, url, error) => Container(
-                        color: AppColors.border,
+                        color: AppColors.border(context),
                         child: const Icon(Icons.video_library),
                       ),
                     ),
@@ -59,7 +59,7 @@ class VideoCard extends StatelessWidget {
                 Positioned.fill(
                   child: Container(
                     decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.3),
+                      color: Colors.black.withOpacity(0.3),
                       borderRadius: const BorderRadius.only(
                         topLeft: Radius.circular(16),
                         topRight: Radius.circular(16),
@@ -73,7 +73,7 @@ class VideoCard extends StatelessWidget {
                           shape: BoxShape.circle,
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.3),
+                              color: Colors.black.withOpacity(0.3),
                               blurRadius: 8,
                               offset: const Offset(0, 2),
                             ),
@@ -100,7 +100,7 @@ class VideoCard extends StatelessWidget {
                         vertical: 2,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.7),
+                        color: Colors.black.withOpacity(0.7),
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text(
@@ -128,7 +128,7 @@ class VideoCard extends StatelessWidget {
                       video.title,
                       style: Theme.of(context).textTheme.titleSmall?.copyWith(
                         fontWeight: FontWeight.bold,
-                        color: AppColors.textPrimary,
+                        color: AppColors.textPrimary(context),
                       ),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
@@ -141,7 +141,7 @@ class VideoCard extends StatelessWidget {
                       Text(
                         video.description,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: AppColors.textSecondary,
+                          color: AppColors.textSecondary(context),
                         ),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
@@ -154,30 +154,30 @@ class VideoCard extends StatelessWidget {
                     // Footer
                     Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.access_time,
                           size: 12,
-                          color: AppColors.textLight,
+                          color: AppColors.textLight(context),
                         ),
                         const SizedBox(width: 4),
                         Text(
                           AppDateUtils.timeAgo(AppDateUtils.parseDate(video.publishedAt) ?? DateTime.now()),
                           style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: AppColors.textLight,
+                            color: AppColors.textLight(context),
                           ),
                         ),
                         const Spacer(),
                         if (video.author != null) ...[
-                          const Icon(
+                          Icon(
                             Icons.person,
                             size: 12,
-                            color: AppColors.textLight,
+                            color: AppColors.textLight(context),
                           ),
                           const SizedBox(width: 4),
                           Text(
                             video.author!,
                             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: AppColors.textLight,
+                              color: AppColors.textLight(context),
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,

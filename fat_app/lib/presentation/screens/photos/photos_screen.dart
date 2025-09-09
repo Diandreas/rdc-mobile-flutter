@@ -72,7 +72,7 @@ class _PhotosScreenState extends State<PhotosScreen> {
               icon: const Icon(Icons.search),
               onPressed: () => _showSearchDialog(),
               style: IconButton.styleFrom(
-                backgroundColor: Colors.white.withValues(alpha: 0.1),
+                backgroundColor: Colors.white.withOpacity(0.1),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8),
                 ),
@@ -85,7 +85,7 @@ class _PhotosScreenState extends State<PhotosScreen> {
               icon: const Icon(Icons.filter_list),
               onPressed: () => _showFilterDialog(),
               style: IconButton.styleFrom(
-                backgroundColor: Colors.white.withValues(alpha: 0.1),
+                backgroundColor: Colors.white.withOpacity(0.1),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8),
                 ),
@@ -100,7 +100,7 @@ class _PhotosScreenState extends State<PhotosScreen> {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text(state.message),
-                backgroundColor: AppColors.error,
+                backgroundColor: AppColors.errorColor(context),
               ),
             );
           }
@@ -136,8 +136,8 @@ class _PhotosScreenState extends State<PhotosScreen> {
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                     colors: [
-                      AppColors.background,
-                      AppColors.background.withValues(alpha: 0.8),
+                      AppColors.background(context),
+                      AppColors.background(context).withOpacity(0.8),
                     ],
                   ),
                 ),

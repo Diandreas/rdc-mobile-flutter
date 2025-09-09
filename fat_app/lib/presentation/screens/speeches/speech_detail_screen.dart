@@ -44,7 +44,7 @@ Lu le ${_formatDate(speech.speechDate)}${speech.location != null ? ' à ${speech
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.background(context),
       body: CustomScrollView(
         slivers: [
           SliverAppBar(
@@ -70,7 +70,7 @@ Lu le ${_formatDate(speech.speechDate)}${speech.location != null ? ' à ${speech
                               vertical: 6,
                             ),
                             decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.2),
+                              color: Colors.white.withOpacity(0.2),
                               borderRadius: BorderRadius.circular(20),
                             ),
                             child: Text(
@@ -136,7 +136,7 @@ Lu le ${_formatDate(speech.speechDate)}${speech.location != null ? ' à ${speech
               icon: const Icon(Icons.arrow_back, color: AppColors.pureWhite),
               onPressed: () => Navigator.pop(context),
               style: IconButton.styleFrom(
-                backgroundColor: Colors.white.withValues(alpha: 0.1),
+                backgroundColor: Colors.white.withOpacity(0.1),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
@@ -155,7 +155,7 @@ Lu le ${_formatDate(speech.speechDate)}${speech.location != null ? ' à ${speech
                   );
                 },
                 style: IconButton.styleFrom(
-                  backgroundColor: Colors.white.withValues(alpha: 0.1),
+                  backgroundColor: Colors.white.withOpacity(0.1),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
@@ -165,7 +165,7 @@ Lu le ${_formatDate(speech.speechDate)}${speech.location != null ? ' à ${speech
                 icon: const Icon(Icons.share, color: AppColors.pureWhite),
                 onPressed: () => _shareSpeech(widget.speech),
                 style: IconButton.styleFrom(
-                  backgroundColor: Colors.white.withValues(alpha: 0.1),
+                  backgroundColor: Colors.white.withOpacity(0.1),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
@@ -184,11 +184,11 @@ Lu le ${_formatDate(speech.speechDate)}${speech.location != null ? ' à ${speech
                     Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: AppColors.cardBackground,
+                        color: AppColors.cardBackground(context),
                         borderRadius: BorderRadius.circular(16),
                         boxShadow: [
                           BoxShadow(
-                            color: AppColors.primaryBlue.withValues(alpha: 0.1),
+                            color: AppColors.primaryBlue.withOpacity(0.1),
                             blurRadius: 10,
                             offset: const Offset(0, 4),
                           ),
@@ -202,11 +202,11 @@ Lu le ${_formatDate(speech.speechDate)}${speech.location != null ? ' à ${speech
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text(
+                                Text(
                                   'Type d\'événement',
                                   style: TextStyle(
                                     fontSize: 12,
-                                    color: AppColors.textLight,
+                                    color: AppColors.textLight(context),
                                   ),
                                 ),
                                 const SizedBox(height: 4),
@@ -236,9 +236,9 @@ Lu le ${_formatDate(speech.speechDate)}${speech.location != null ? ' à ${speech
                     const SizedBox(height: 8),
                     Text(
                       widget.speech.excerpt!,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 16,
-                        color: AppColors.textSecondary,
+                        color: AppColors.textSecondary(context),
                       ),
                     ),
                     const SizedBox(height: 24),
@@ -246,11 +246,11 @@ Lu le ${_formatDate(speech.speechDate)}${speech.location != null ? ' à ${speech
                   Container(
                     padding: const EdgeInsets.all(20),
                     decoration: BoxDecoration(
-                      color: AppColors.cardBackground,
+                      color: AppColors.cardBackground(context),
                       borderRadius: BorderRadius.circular(16),
                       boxShadow: [
                         BoxShadow(
-                          color: AppColors.primaryBlue.withValues(alpha: 0.1),
+                          color: AppColors.primaryBlue.withOpacity(0.1),
                           blurRadius: 10,
                           offset: const Offset(0, 4),
                         ),
@@ -259,21 +259,21 @@ Lu le ${_formatDate(speech.speechDate)}${speech.location != null ? ' à ${speech
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
+                        Text(
                           'Contenu du discours',
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
-                            color: AppColors.textPrimary,
+                            color: AppColors.textPrimary(context),
                           ),
                         ),
                         const SizedBox(height: 16),
                         Text(
                           widget.speech.content,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 16,
                             height: 1.6,
-                            color: AppColors.textSecondary,
+                            color: AppColors.textSecondary(context),
                           ),
                         ),
                       ],
@@ -282,7 +282,7 @@ Lu le ${_formatDate(speech.speechDate)}${speech.location != null ? ' à ${speech
                   
                   const SizedBox(height: 20),
                   
-                  // Boutons d'action
+                  // Boutons d\'action
                   Row(
                     children: [
                       Expanded(
@@ -312,7 +312,7 @@ Lu le ${_formatDate(speech.speechDate)}${speech.location != null ? ' à ${speech
                             );
                           },
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.background,
+                            backgroundColor: AppColors.background(context),
                             foregroundColor: AppColors.primaryBlue,
                             padding: const EdgeInsets.all(12),
                             shape: RoundedRectangleBorder(

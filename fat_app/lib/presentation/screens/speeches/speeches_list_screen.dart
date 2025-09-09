@@ -59,7 +59,7 @@ class _SpeechesListScreenState extends State<SpeechesListScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.background(context),
       appBar: AppBar(
         title: const Text(
           'Discours',

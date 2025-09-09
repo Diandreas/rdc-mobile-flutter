@@ -52,7 +52,7 @@ class _ApiTestScreenState extends State<ApiTestScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.background(context),
       appBar: AppBar(
         title: const Text(
           'Test de l\'API',
@@ -96,8 +96,8 @@ class _ApiTestScreenState extends State<ApiTestScreen> {
                 _testResult,
                 style: TextStyle(
                   color: _testResult.contains('Erreur')
-                      ? AppColors.error
-                      : AppColors.success,
+                      ? AppColors.errorColor(context)
+                      : AppColors.successColor(context),
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
                 ),

@@ -107,15 +107,6 @@ class AppColors {
         : info;
   }
   
-  // Couleurs statiques (rétrocompatibilité)
-  static const Color background = backgroundLight;
-  static const Color cardBackground = cardBackgroundLight;
-  static const Color textPrimary = textPrimaryLight;
-  static const Color textSecondary = textSecondaryLight;
-  static const Color textLight = textLightLight;
-  static const Color border = borderLight;
-  static const Color divider = dividerLight;
-  
   // Gradients
   static const LinearGradient primaryGradient = LinearGradient(
     colors: [primaryBlue, lightBlue],
@@ -135,7 +126,7 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       primaryColor: AppColors.primaryBlue,
-      scaffoldBackgroundColor: AppColors.background,
+      scaffoldBackgroundColor: AppColors.backgroundLight,
       appBarTheme: const AppBarTheme(
         backgroundColor: AppColors.primaryBlue,
         foregroundColor: AppColors.pureWhite,
@@ -143,9 +134,9 @@ class AppTheme {
         centerTitle: true,
       ),
       cardTheme: CardThemeData(
-        color: AppColors.cardBackground,
+        color: AppColors.cardBackgroundLight,
         elevation: 2,
-        shadowColor: AppColors.primaryBlue.withValues(alpha: 0.1),
+        shadowColor: AppColors.primaryBlue.withOpacity(0.1),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
         ),
@@ -162,30 +153,30 @@ class AppTheme {
       ),
       textTheme: const TextTheme(
         headlineLarge: TextStyle(
-          color: AppColors.textPrimary,
+          color: AppColors.textPrimaryLight,
           fontSize: 24,
           fontWeight: FontWeight.bold,
         ),
         headlineMedium: TextStyle(
-          color: AppColors.textPrimary,
+          color: AppColors.textPrimaryLight,
           fontSize: 20,
           fontWeight: FontWeight.w600,
         ),
         titleLarge: TextStyle(
-          color: AppColors.textPrimary,
+          color: AppColors.textPrimaryLight,
           fontSize: 18,
           fontWeight: FontWeight.w500,
         ),
         bodyLarge: TextStyle(
-          color: AppColors.textPrimary,
+          color: AppColors.textPrimaryLight,
           fontSize: 16,
         ),
         bodyMedium: TextStyle(
-          color: AppColors.textSecondary,
+          color: AppColors.textSecondaryLight,
           fontSize: 14,
         ),
         bodySmall: TextStyle(
-          color: AppColors.textLight,
+          color: AppColors.textLightLight,
           fontSize: 12,
         ),
       ),
@@ -194,7 +185,7 @@ class AppTheme {
         primary: AppColors.primaryBlue,
         secondary: AppColors.secondaryYellow,
         tertiary: AppColors.accentRed,
-        surface: AppColors.cardBackground,
+        surface: AppColors.cardBackgroundLight,
       ),
     );
   }
@@ -283,7 +274,7 @@ class AppTheme {
         ),
       ),
       dividerColor: AppColors.dividerDark,
-      dialogTheme: DialogTheme(
+      dialogTheme: DialogThemeData(
         backgroundColor: AppColors.cardBackgroundDark,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),

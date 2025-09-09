@@ -19,7 +19,7 @@ class SpeechCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       elevation: 4,
-      shadowColor: AppColors.primaryBlue.withValues(alpha: 0.1),
+      shadowColor: AppColors.primaryBlue.withOpacity(0.1),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
       ),
@@ -41,7 +41,7 @@ class SpeechCard extends StatelessWidget {
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.primaryBlue.withValues(alpha: 0.1),
+                        color: AppColors.primaryBlue.withOpacity(0.1),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
@@ -56,8 +56,8 @@ class SpeechCard extends StatelessWidget {
                   const Spacer(),
                   Text(
                     _formatDate(speech.speechDate),
-                    style: const TextStyle(
-                      color: AppColors.textLight,
+                    style: TextStyle(
+                      color: AppColors.textLight(context),
                       fontSize: 12,
                     ),
                   ),
@@ -69,8 +69,8 @@ class SpeechCard extends StatelessWidget {
               // Titre
               Text(
                 speech.title,
-                style: const TextStyle(
-                  color: AppColors.textPrimary,
+                style: TextStyle(
+                  color: AppColors.textPrimary(context),
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
                   height: 1.3,
@@ -85,8 +85,8 @@ class SpeechCard extends StatelessWidget {
               if (speech.excerpt != null && speech.excerpt!.isNotEmpty)
                 Text(
                   speech.excerpt!,
-                  style: const TextStyle(
-                    color: AppColors.textSecondary,
+                  style: TextStyle(
+                    color: AppColors.textSecondary(context),
                     fontSize: 14,
                     height: 1.4,
                   ),
@@ -104,17 +104,17 @@ class SpeechCard extends StatelessWidget {
                     Expanded(
                       child: Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.location_on,
-                            color: AppColors.textLight,
+                            color: AppColors.textLight(context),
                             size: 16,
                           ),
                           const SizedBox(width: 4),
                           Expanded(
                             child: Text(
                               speech.location!,
-                              style: const TextStyle(
-                                color: AppColors.textLight,
+                              style: TextStyle(
+                                color: AppColors.textLight(context),
                                 fontSize: 12,
                               ),
                               maxLines: 1,
@@ -132,17 +132,17 @@ class SpeechCard extends StatelessWidget {
                     Expanded(
                       child: Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.event,
-                            color: AppColors.textLight,
+                            color: AppColors.textLight(context),
                             size: 16,
                           ),
                           const SizedBox(width: 4),
                           Expanded(
                             child: Text(
                               speech.eventType ?? '',
-                              style: const TextStyle(
-                                color: AppColors.textLight,
+                              style: TextStyle(
+                                color: AppColors.textLight(context),
                                 fontSize: 12,
                               ),
                               maxLines: 1,
@@ -168,7 +168,7 @@ class SpeechCard extends StatelessWidget {
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.secondaryYellow.withValues(alpha: 0.2),
+                        color: AppColors.secondaryYellow.withOpacity(0.2),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: const Row(

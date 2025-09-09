@@ -100,8 +100,8 @@ class HomeScreen extends StatelessWidget {
           // Nom et titre (plus grands et mieux stylisés)
             Text(
               AppConstants.presidentName.toUpperCase(),
-              style: const TextStyle(
-              color: AppColors.textPrimary,
+              style: TextStyle(
+              color: AppColors.textPrimary(context),
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
               letterSpacing: 1.5,
@@ -111,10 +111,10 @@ class HomeScreen extends StatelessWidget {
             
           const SizedBox(height: 8),
             
-          const Text(
+          Text(
               AppConstants.presidentTitle,
             style: TextStyle(
-              color: AppColors.textSecondary,
+              color: AppColors.textSecondary(context),
                 fontSize: 14,
                 fontWeight: FontWeight.w500,
               ),

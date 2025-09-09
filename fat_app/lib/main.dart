@@ -70,7 +70,7 @@ void main() async {
     const SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
       statusBarIconBrightness: Brightness.light,
-      systemNavigationBarColor: AppColors.cardBackground,
+      systemNavigationBarColor: AppColors.cardBackgroundLight,
       systemNavigationBarIconBrightness: Brightness.dark,
     ),
   );

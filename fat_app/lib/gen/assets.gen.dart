@@ -18,8 +18,12 @@ class $AssetsImagesGen {
   AssetGenImage get president =>
       const AssetGenImage('assets/images/president.jpeg');
 
+  /// File path: assets/images/president1.jpeg
+  AssetGenImage get president1 =>
+      const AssetGenImage('assets/images/president1.jpeg');
+
   /// List of all assets
-  List<AssetGenImage> get values => [president];
+  List<AssetGenImage> get values => [president, president1];
 }
 
 class Assets {

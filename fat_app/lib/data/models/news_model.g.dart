@@ -19,6 +19,7 @@ NewsModel _$NewsModelFromJson(Map<String, dynamic> json) => NewsModel(
       imageUrl: json['imageUrl'] as String?,
       author: json['author'] as String?,
       tags: (json['tags'] as List<dynamic>?)?.map((e) => e as String).toList(),
+      viewsCount: (json['viewsCount'] as num?)?.toInt(),
     );
 
 Map<String, dynamic> _$NewsModelToJson(NewsModel instance) => <String, dynamic>{
@@ -33,6 +34,7 @@ Map<String, dynamic> _$NewsModelToJson(NewsModel instance) => <String, dynamic>{
       'imageUrl': instance.imageUrl,
       'author': instance.author,
       'tags': instance.tags,
+      'viewsCount': instance.viewsCount,
     };
 
 MediaModel _$MediaModelFromJson(Map<String, dynamic> json) => MediaModel(

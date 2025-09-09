@@ -7,7 +7,7 @@ import '../../../data/models/video_model.dart';
 import '../../../core/constants/colors.dart';
 import '../../../core/utils/date_utils.dart';
 import '../../widgets/common/loading_widget.dart';
-import '../../blocs/videos/videos_bloc.dart';
+import '../../blocs/video_detail/video_detail_bloc.dart';
 import '../../widgets/cards/video_card.dart';
 
 class VideoDetailScreen extends StatefulWidget {
@@ -30,7 +30,7 @@ class _VideoDetailScreenState extends State<VideoDetailScreen> {
   void initState() {
     super.initState();
     // Charger les détails complets de la vidéo
-    context.read<VideosBloc>().add(LoadVideoDetailEvent(id: widget.video.id));
+    context.read<VideoDetailBloc>().add(LoadVideoDetailsEvent(id: widget.video.id));
   }
 
   @override
@@ -42,8 +42,8 @@ class _VideoDetailScreenState extends State<VideoDetailScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
-      body: BlocBuilder<VideosBloc, VideosState>(
+      backgroundColor: AppColors.background(context),
+      body: BlocBuilder<VideoDetailBloc, VideoDetailState>(
         builder: (context, state) {
           if (state is VideoDetailLoading) {
             return const LoadingWidget();
@@ -153,7 +153,7 @@ class _VideoDetailScreenState extends State<VideoDetailScreen> {
                     width: double.infinity,
                     height: double.infinity,
                     placeholder: (context, url) => Container(
-                      color: AppColors.border,
+                      color: AppColors.border(context),
                       child: const Center(
                         child: CircularProgressIndicator(
                           color: AppColors.primaryBlue,
@@ -275,7 +275,7 @@ class _VideoDetailScreenState extends State<VideoDetailScreen> {
       margin: const EdgeInsets.symmetric(horizontal: 16),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
+        color: AppColors.cardBackground(context),
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
@@ -308,9 +308,9 @@ class _VideoDetailScreenState extends State<VideoDetailScreen> {
               ),
               const Spacer(),
               Text(
-                AppDateUtils.formatDate(video.publishedAt ?? video.createdAt),
+                AppDateUtils.formatDate(AppDateUtils.parseDate(video.publishedAt ?? video.createdAt)!),
                 style: TextStyle(
-                  color: AppColors.textLight,
+                  color: AppColors.textLight(context),
                   fontSize: 12,
                 ),
               ),
@@ -323,7 +323,7 @@ class _VideoDetailScreenState extends State<VideoDetailScreen> {
           Text(
             video.title,
             style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-              color: AppColors.textPrimary,
+              color: AppColors.textPrimary(context),
               fontWeight: FontWeight.bold,
               height: 1.3,
             ),
@@ -334,45 +334,45 @@ class _VideoDetailScreenState extends State<VideoDetailScreen> {
           // Métadonnées
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.visibility,
                 size: 16,
-                color: AppColors.textLight,
+                color: AppColors.textLight(context),
               ),
               const SizedBox(width: 4),
               Text(
                 '${video.viewsCount ?? 0} vues',
                 style: TextStyle(
-                  color: AppColors.textLight,
+                  color: AppColors.textLight(context),
                   fontSize: 12,
                 ),
               ),
               const SizedBox(width: 16),
-              const Icon(
+              Icon(
                 Icons.access_time,
                 size: 16,
-                color: AppColors.textLight,
+                color: AppColors.textLight(context),
               ),
               const SizedBox(width: 4),
               Text(
-                AppDateUtils.timeAgo(video.publishedAt ?? video.createdAt),
+                AppDateUtils.timeAgo(AppDateUtils.parseDate(video.publishedAt ?? video.createdAt)!),
                 style: TextStyle(
-                  color: AppColors.textLight,
+                  color: AppColors.textLight(context),
                   fontSize: 12,
                 ),
               ),
               if (video.author != null) ...[
                 const SizedBox(width: 16),
-                const Icon(
+                Icon(
                   Icons.person,
                   size: 16,
-                  color: AppColors.textLight,
+                  color: AppColors.textLight(context),
                 ),
                 const SizedBox(width: 4),
                 Text(
                   video.author!,
                   style: TextStyle(
-                    color: AppColors.textLight,
+                    color: AppColors.textLight(context),
                     fontSize: 12,
                   ),
                 ),
@@ -404,7 +404,7 @@ class _VideoDetailScreenState extends State<VideoDetailScreen> {
               ElevatedButton(
                 onPressed: () => _shareVideo(video),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.background,
+                  backgroundColor: AppColors.background(context),
                   foregroundColor: AppColors.primaryBlue,
                   padding: const EdgeInsets.all(12),
                   shape: RoundedRectangleBorder(
@@ -428,7 +428,7 @@ class _VideoDetailScreenState extends State<VideoDetailScreen> {
       margin: const EdgeInsets.all(16),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
+        color: AppColors.cardBackground(context),
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
@@ -444,7 +444,7 @@ class _VideoDetailScreenState extends State<VideoDetailScreen> {
           Text(
             'Description',
             style: Theme.of(context).textTheme.titleLarge?.copyWith(
-              color: AppColors.textPrimary,
+              color: AppColors.textPrimary(context),
               fontWeight: FontWeight.bold,
             ),
           ),
@@ -452,7 +452,7 @@ class _VideoDetailScreenState extends State<VideoDetailScreen> {
           Text(
             video.description,
             style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-              color: AppColors.textSecondary,
+              color: AppColors.textSecondary(context),
               height: 1.6,
             ),
           ),
@@ -470,7 +470,7 @@ class _VideoDetailScreenState extends State<VideoDetailScreen> {
           Text(
             'Vidéos suggérées',
             style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-              color: AppColors.textPrimary,
+              color: AppColors.textPrimary(context),
               fontWeight: FontWeight.bold,
             ),
           ),
@@ -479,16 +479,16 @@ class _VideoDetailScreenState extends State<VideoDetailScreen> {
           Container(
             height: 200,
             decoration: BoxDecoration(
-              color: AppColors.cardBackground,
+              color: AppColors.cardBackground(context),
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppColors.border),
+              border: Border.all(color: AppColors.border(context)),
             ),
-            child: const Center(
+            child: Center(
               child: Text(
                 'Vidéos suggérées\n(À implémenter)',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: AppColors.textLight,
+                  color: AppColors.textLight(context),
                 ),
               ),
             ),

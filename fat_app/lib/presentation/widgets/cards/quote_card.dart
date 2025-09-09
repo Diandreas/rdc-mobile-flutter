@@ -75,7 +75,7 @@ class QuoteCard extends StatelessWidget {
                 style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                   fontStyle: FontStyle.italic,
                   height: 1.5,
-                  color: AppColors.textPrimary,
+                  color: AppColors.textPrimary(context),
                 ),
                 maxLines: isCompact ? 3 : null,
                 overflow: isCompact ? TextOverflow.ellipsis : null,
@@ -102,7 +102,7 @@ class QuoteCard extends StatelessWidget {
                           Text(
                             _buildAttributionText(),
                             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: AppColors.textSecondary,
+                              color: AppColors.textSecondary(context),
                             ),
                           ),
                         ],
@@ -117,13 +117,13 @@ class QuoteCard extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: AppColors.background,
+                    color: AppColors.background(context),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
                     quote.context!,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: AppColors.textSecondary,
+                      color: AppColors.textSecondary(context),
                       fontStyle: FontStyle.italic,
                     ),
                   ),

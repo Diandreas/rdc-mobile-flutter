@@ -21,6 +21,7 @@ class VideoModel {
   final String createdAt;
   final String? thumbnailUrl;
   final String? author;
+  final int? viewsCount;
 
   VideoModel({
     required this.id,
@@ -35,6 +36,7 @@ class VideoModel {
     required this.createdAt,
     this.thumbnailUrl,
     this.author,
+    this.viewsCount,
   });
 
   factory VideoModel.fromJson(Map<String, dynamic> json) =>

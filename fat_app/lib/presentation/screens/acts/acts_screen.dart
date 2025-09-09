@@ -65,7 +65,7 @@ class _ActsScreenState extends State<ActsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.background(context),
       appBar: AppBar(
         title: const Text(
           'Actes du Chef de l\'État',
@@ -83,7 +83,7 @@ class _ActsScreenState extends State<ActsScreen> {
             icon: const Icon(Icons.search),
             onPressed: _showSearchDialog,
             style: IconButton.styleFrom(
-              backgroundColor: Colors.white.withValues(alpha: 0.1),
+              backgroundColor: Colors.white.withOpacity(0.1),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(8),
               ),
@@ -106,7 +106,7 @@ class _ActsScreenState extends State<ActsScreen> {
             Text(
               'Catégories d\'actes',
               style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                color: AppColors.textPrimary,
+                color: AppColors.textPrimary(context),
                 fontWeight: FontWeight.bold,
               ),
             ),
@@ -157,7 +157,7 @@ class _ActsScreenState extends State<ActsScreen> {
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primaryBlue.withValues(alpha: 0.3),
+            color: AppColors.primaryBlue.withOpacity(0.3),
             blurRadius: 15,
             offset: const Offset(0, 8),
           ),
@@ -255,11 +255,11 @@ class _ActsScreenState extends State<ActsScreen> {
         borderRadius: BorderRadius.circular(16),
         child: Container(
           decoration: BoxDecoration(
-            color: AppColors.cardBackground,
+            color: AppColors.cardBackground(context),
             borderRadius: BorderRadius.circular(16),
             boxShadow: [
               BoxShadow(
-                color: act['color'].withValues(alpha: 0.2),
+                color: act['color'].withOpacity(0.2),
                 blurRadius: 12,
                 offset: const Offset(0, 6),
               ),
@@ -274,7 +274,7 @@ class _ActsScreenState extends State<ActsScreen> {
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: act['color'].withValues(alpha: 0.1),
+                      color: act['color'].withOpacity(0.1),
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
@@ -312,8 +312,8 @@ class _ActsScreenState extends State<ActsScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 child: Text(
                   act['title'],
-                  style: const TextStyle(
-                    color: AppColors.textPrimary,
+                  style: TextStyle(
+                    color: AppColors.textPrimary(context),
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
                     height: 1.2,
@@ -331,8 +331,8 @@ class _ActsScreenState extends State<ActsScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 child: Text(
                   act['description'],
-                  style: const TextStyle(
-                    color: AppColors.textLight,
+                  style: TextStyle(
+                    color: AppColors.textLight(context),
                     fontSize: 11,
                     height: 1.3,
                   ),
@@ -352,11 +352,11 @@ class _ActsScreenState extends State<ActsScreen> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
+        color: AppColors.cardBackground(context),
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primaryBlue.withValues(alpha: 0.1),
+            color: AppColors.primaryBlue.withOpacity(0.1),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -370,12 +370,12 @@ class _ActsScreenState extends State<ActsScreen> {
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: AppColors.info.withValues(alpha: 0.1),
+                  color: AppColors.infoColor(context).withOpacity(0.1),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.info,
-                  color: AppColors.info,
+                  color: AppColors.infoColor(context),
                   size: 20,
                 ),
               ),
@@ -383,7 +383,7 @@ class _ActsScreenState extends State<ActsScreen> {
               Text(
                 'À propos des actes présidentiels',
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  color: AppColors.textPrimary,
+                  color: AppColors.textPrimary(context),
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -393,11 +393,9 @@ class _ActsScreenState extends State<ActsScreen> {
           const SizedBox(height: 16),
           
           Text(
-            'Les actes du Chef de l\'État sont des documents officiels qui ont force de loi. '
-            'Ils comprennent les décrets, ordonnances, nominations et autres décisions '
-            'présidentielles qui régissent la vie administrative et politique du pays.',
-            style: const TextStyle(
-              color: AppColors.textSecondary,
+            'Les actes du Chef de l\'État sont des documents officiels qui ont force de loi. ',
+            style: TextStyle(
+              color: AppColors.textSecondary(context),
               fontSize: 14,
               height: 1.5,
             ),
@@ -427,7 +425,7 @@ class _ActsScreenState extends State<ActsScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text('${act['title']} - Fonctionnalité en cours de développement'),
-        backgroundColor: AppColors.warning,
+        backgroundColor: AppColors.warningColor(context),
         action: SnackBarAction(
           label: 'OK',
           textColor: Colors.white,
@@ -444,7 +442,7 @@ class _ActsScreenState extends State<ActsScreen> {
         title: const Text('Rechercher un acte'),
         content: const TextField(
           decoration: InputDecoration(
-            hintText: 'Entrez votre recherche...',
+            hintText: 'Entrez votre recherche...', 
             border: OutlineInputBorder(),
             prefixIcon: Icon(Icons.search),
           ),
@@ -458,9 +456,9 @@ class _ActsScreenState extends State<ActsScreen> {
             onPressed: () {
               Navigator.pop(context);
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Recherche en cours de développement'),
-                  backgroundColor: AppColors.info,
+                SnackBar(
+                  content: const Text('Recherche en cours de développement'),
+                  backgroundColor: AppColors.infoColor(context),
                 ),
               );
             },
@@ -478,10 +476,10 @@ class _ActsScreenState extends State<ActsScreen> {
         title: const Text('Cadre légal'),
         content: const SingleChildScrollView(
           child: Text(
-            'Les actes présidentiels sont régis par :\n\n'
-            '• La Constitution de la République Centrafricaine\n'
-            '• Les lois organiques relatives aux pouvoirs présidentiels\n'
-            '• Les règlements intérieurs de la Présidence\n\n'
+            'Les actes présidentiels sont régis par :\n\n' 
+            '• La Constitution de la République Centrafricaine\n' 
+            '• Les lois organiques relatives aux pouvoirs présidentiels\n' 
+            '• Les règlements intérieurs de la Présidence\n\n' 
             'Tous les actes sont publiés au Journal Officiel pour être opposables aux tiers.',
             style: TextStyle(fontSize: 14, height: 1.5),
           ),

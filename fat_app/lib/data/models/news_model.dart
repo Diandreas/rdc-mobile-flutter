@@ -19,6 +19,7 @@ class NewsModel {
   final String? imageUrl;
   final String? author;
   final List<String>? tags;
+  final int? viewsCount;
 
   NewsModel({
     required this.id,
@@ -32,6 +33,7 @@ class NewsModel {
     this.imageUrl,
     this.author,
     this.tags,
+    this.viewsCount,
   });
 
   factory NewsModel.fromJson(Map<String, dynamic> json) =>

@@ -43,7 +43,7 @@ class PhotoCard extends StatelessWidget {
                       width: double.infinity,
                       height: double.infinity,
                       placeholder: (context, url) => Container(
-                        color: AppColors.border,
+                        color: AppColors.border(context),
                         child: const Center(
                           child: CircularProgressIndicator(
                             color: AppColors.primaryBlue,
@@ -51,7 +51,7 @@ class PhotoCard extends StatelessWidget {
                         ),
                       ),
                       errorWidget: (context, url, error) => Container(
-                        color: AppColors.border,
+                        color: AppColors.border(context),
                         child: const Icon(
                           Icons.photo_library,
                           color: AppColors.primaryBlue,
@@ -91,7 +91,7 @@ class PhotoCard extends StatelessWidget {
                     photo.title,
                     style: Theme.of(context).textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
+                      color: AppColors.textPrimary(context),
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -104,7 +104,7 @@ class PhotoCard extends StatelessWidget {
                     Text(
                       photo.description,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: AppColors.textSecondary,
+                        color: AppColors.textSecondary(context),
                       ),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
@@ -115,30 +115,30 @@ class PhotoCard extends StatelessWidget {
                   // Footer
                   Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.access_time,
                         size: 12,
-                        color: AppColors.textLight,
+                        color: AppColors.textLight(context),
                       ),
                       const SizedBox(width: 4),
                       Text(
                         AppDateUtils.timeAgo(AppDateUtils.parseDate(photo.publishedAt) ?? DateTime.now()),
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: AppColors.textLight,
+                          color: AppColors.textLight(context),
                         ),
                       ),
                       const Spacer(),
                       if (photo.author != null) ...[
-                        const Icon(
+                        Icon(
                           Icons.person,
                           size: 12,
-                          color: AppColors.textLight,
+                          color: AppColors.textLight(context),
                         ),
                         const SizedBox(width: 4),
                         Text(
                           photo.author!,
                           style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: AppColors.textLight,
+                            color: AppColors.textLight(context),
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,

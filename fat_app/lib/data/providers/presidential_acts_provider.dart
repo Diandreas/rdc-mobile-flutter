@@ -1,8 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:provider/provider.dart';
 import '../models/presidential_act.dart';
 import '../services/presidential_acts_service.dart';
 
-final presidentialActsServiceProvider = Provider((ref) => PresidentialActsService());
+final presidentialActsServiceProvider = Provider(create: (ref) => PresidentialActsService());
 
 final presidentialActsProvider = StateNotifierProvider<PresidentialActsNotifier, PresidentialActsState>((ref) {
   final service = ref.watch(presidentialActsServiceProvider);

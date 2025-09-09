@@ -24,7 +24,7 @@ class ErrorWidget extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: AppColors.error.withValues(alpha: 0.1),
+                color: AppColors.error.withOpacity(0.1),
                 shape: BoxShape.circle,
               ),
               child: Icon(
@@ -38,8 +38,8 @@ class ErrorWidget extends StatelessWidget {
             
             Text(
               'Oups !',
-              style: const TextStyle(
-                color: AppColors.textPrimary,
+              style: TextStyle(
+                color: AppColors.textPrimary(context),
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
               ),
@@ -49,8 +49,8 @@ class ErrorWidget extends StatelessWidget {
             
             Text(
               message,
-              style: const TextStyle(
-                color: AppColors.textSecondary,
+              style: TextStyle(
+                color: AppColors.textSecondary(context),
                 fontSize: 16,
                 height: 1.4,
               ),
@@ -145,13 +145,13 @@ class EmptyStateWidget extends StatelessWidget {
             Icon(
               icon ?? Icons.inbox_outlined,
               size: 64,
-              color: AppColors.textLight,
+              color: AppColors.textLight(context),
             ),
             const SizedBox(height: 16),
             Text(
               message,
               style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                color: AppColors.textSecondary,
+                color: AppColors.textSecondary(context),
               ),
               textAlign: TextAlign.center,
             ),

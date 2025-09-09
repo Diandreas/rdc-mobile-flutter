@@ -8,7 +8,7 @@ import '../../../data/models/photo_model.dart';
 import '../../../core/constants/colors.dart';
 import '../../../core/utils/date_utils.dart';
 import '../../widgets/common/loading_widget.dart';
-import '../../blocs/photos/photos_bloc.dart';
+import '../../blocs/photo_detail/photo_detail_bloc.dart';
 
 class PhotoDetailScreen extends StatefulWidget {
   final PhotoModel photo;
@@ -39,7 +39,7 @@ class _PhotoDetailScreenState extends State<PhotoDetailScreen> {
     _pageController = PageController(initialPage: _currentIndex);
     
     // Charger les détails complets de la photo
-    context.read<PhotosBloc>().add(LoadPhotoDetailEvent(id: widget.photo.id));
+    context.read<PhotoDetailBloc>().add(LoadPhotoDetailEvent(id: widget.photo.id));
   }
 
   @override
@@ -52,7 +52,7 @@ class _PhotoDetailScreenState extends State<PhotoDetailScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.black,
-      body: BlocBuilder<PhotosBloc, PhotosState>(
+      body: BlocBuilder<PhotoDetailBloc, PhotoDetailState>(
         builder: (context, state) {
           if (state is PhotoDetailLoading) {
             return const LoadingWidget();
@@ -302,7 +302,7 @@ class _PhotoDetailScreenState extends State<PhotoDetailScreen> {
                         ),
                         const SizedBox(width: 4),
                         Text(
-                          AppDateUtils.formatDate(photo.publishedAt ?? photo.createdAt),
+                          AppDateUtils.formatDate(AppDateUtils.parseDate(photo.publishedAt ?? photo.createdAt)!),
                           style: const TextStyle(
                             color: Colors.white54,
                             fontSize: 12,
@@ -439,7 +439,7 @@ class _PhotoDetailScreenState extends State<PhotoDetailScreen> {
   void _showDetailDialog(BuildContext context, PhotoModel photo) {
     showModalBottomSheet(
       context: context,
-      backgroundColor: AppColors.cardBackground,
+      backgroundColor: AppColors.cardBackground(context),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -455,7 +455,7 @@ class _PhotoDetailScreenState extends State<PhotoDetailScreen> {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: AppColors.border,
+                  color: AppColors.border(context),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -467,7 +467,7 @@ class _PhotoDetailScreenState extends State<PhotoDetailScreen> {
               'Informations détaillées',
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                 fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
+                color: AppColors.textPrimary(context),
               ),
             ),
             
@@ -481,9 +481,9 @@ class _PhotoDetailScreenState extends State<PhotoDetailScreen> {
             if (photo.author != null)
               _buildDetailRow('Auteur', photo.author!),
             _buildDetailRow('Date de publication', 
-              AppDateUtils.formatDate(photo.publishedAt ?? photo.createdAt)),
+              AppDateUtils.formatDate(AppDateUtils.parseDate(photo.publishedAt ?? photo.createdAt)!)),
             _buildDetailRow('Ajouté le', 
-              AppDateUtils.formatDate(photo.createdAt)),
+              AppDateUtils.formatDate(AppDateUtils.parseDate(photo.createdAt)!)),
             
             const SizedBox(height: 20),
           ],
@@ -502,17 +502,17 @@ class _PhotoDetailScreenState extends State<PhotoDetailScreen> {
             width: 100,
             child: Text(
               label,
-              style: const TextStyle(
+              style: TextStyle(
                 fontWeight: FontWeight.w600,
-                color: AppColors.textSecondary,
+                color: AppColors.textSecondary(context),
               ),
             ),
           ),
           Expanded(
             child: Text(
               value,
-              style: const TextStyle(
-                color: AppColors.textPrimary,
+              style: TextStyle(
+                color: AppColors.textPrimary(context),
               ),
             ),
           ),

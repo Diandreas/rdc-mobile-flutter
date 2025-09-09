@@ -65,9 +65,9 @@ class _MainScreenState extends State<MainScreen> {
           currentIndex: _currentIndex,
           onTap: _changeTab,
           type: BottomNavigationBarType.fixed,
-          backgroundColor: AppColors.cardBackground,
+          backgroundColor: AppColors.cardBackground(context),
           selectedItemColor: AppColors.primaryBlue,
-          unselectedItemColor: AppColors.textSecondary,
+          unselectedItemColor: AppColors.textSecondary(context),
           selectedLabelStyle: const TextStyle(
             fontWeight: FontWeight.w600,
             fontSize: 12,
@@ -233,17 +233,17 @@ class _MainScreenState extends State<MainScreen> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                const Text(
+                Text(
                   'République Centrafricaine',
                   style: TextStyle(
-                    color: AppColors.textSecondary,
+                    color: AppColors.textSecondary(context),
                     fontSize: 12,
                   ),
                 ),
-                const Text(
+                Text(
                   'Version 1.0.0',
                   style: TextStyle(
-                    color: AppColors.textLight,
+                    color: AppColors.textLight(context),
                     fontSize: 10,
                   ),
                 ),

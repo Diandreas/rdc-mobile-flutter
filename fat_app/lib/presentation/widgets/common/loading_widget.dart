@@ -15,7 +15,7 @@ class LoadingWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (showShimmer) {
-      return _buildShimmerLoading();
+      return _buildShimmerLoading(context);
     }
 
     return Center(
@@ -30,8 +30,8 @@ class LoadingWidget extends StatelessWidget {
             const SizedBox(height: 16),
             Text(
               message!,
-              style: const TextStyle(
-                color: AppColors.textSecondary,
+              style: TextStyle(
+                color: AppColors.textSecondary(context),
                 fontSize: 16,
               ),
               textAlign: TextAlign.center,
@@ -42,10 +42,10 @@ class LoadingWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildShimmerLoading() {
+  Widget _buildShimmerLoading(BuildContext context) {
     return Shimmer.fromColors(
-      baseColor: AppColors.border,
-      highlightColor: AppColors.divider,
+      baseColor: AppColors.border(context),
+      highlightColor: AppColors.divider(context),
       child: ListView.builder(
         padding: const EdgeInsets.all(16),
         itemCount: 6,
@@ -54,7 +54,7 @@ class LoadingWidget extends StatelessWidget {
             margin: const EdgeInsets.only(bottom: 16),
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: AppColors.cardBackground,
+              color: AppColors.cardBackground(context),
               borderRadius: BorderRadius.circular(16),
             ),
             child: Column(
@@ -65,7 +65,7 @@ class LoadingWidget extends StatelessWidget {
                   width: 80,
                   height: 20,
                   decoration: BoxDecoration(
-                    color: AppColors.background,
+                    color: AppColors.background(context),
                     borderRadius: BorderRadius.circular(8),
                   ),
                 ),
@@ -76,7 +76,7 @@ class LoadingWidget extends StatelessWidget {
                   width: double.infinity,
                   height: 20,
                   decoration: BoxDecoration(
-                    color: AppColors.background,
+                    color: AppColors.background(context),
                     borderRadius: BorderRadius.circular(4),
                   ),
                 ),
@@ -87,7 +87,7 @@ class LoadingWidget extends StatelessWidget {
                   width: double.infinity,
                   height: 16,
                   decoration: BoxDecoration(
-                    color: AppColors.background,
+                    color: AppColors.background(context),
                     borderRadius: BorderRadius.circular(4),
                   ),
                 ),
@@ -98,7 +98,7 @@ class LoadingWidget extends StatelessWidget {
                   width: MediaQuery.of(context).size.width * 0.7,
                   height: 16,
                   decoration: BoxDecoration(
-                    color: AppColors.background,
+                    color: AppColors.background(context),
                     borderRadius: BorderRadius.circular(4),
                   ),
                 ),
@@ -111,7 +111,7 @@ class LoadingWidget extends StatelessWidget {
                       width: 100,
                       height: 14,
                       decoration: BoxDecoration(
-                        color: AppColors.background,
+                        color: AppColors.background(context),
                         borderRadius: BorderRadius.circular(4),
                       ),
                     ),
@@ -120,7 +120,7 @@ class LoadingWidget extends StatelessWidget {
                       width: 80,
                       height: 14,
                       decoration: BoxDecoration(
-                        color: AppColors.background,
+                        color: AppColors.background(context),
                         borderRadius: BorderRadius.circular(4),
                       ),
                     ),

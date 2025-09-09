@@ -26,7 +26,7 @@ class EmptyWidget extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: AppColors.primaryBlue.withValues(alpha: 0.1),
+                color: AppColors.primaryBlue.withOpacity(0.1),
                 shape: BoxShape.circle,
               ),
               child: Icon(
@@ -40,8 +40,8 @@ class EmptyWidget extends StatelessWidget {
             
             Text(
               'Aucun contenu',
-              style: const TextStyle(
-                color: AppColors.textPrimary,
+              style: TextStyle(
+                color: AppColors.textPrimary(context),
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
               ),
@@ -51,8 +51,8 @@ class EmptyWidget extends StatelessWidget {
             
             Text(
               message,
-              style: const TextStyle(
-                color: AppColors.textSecondary,
+              style: TextStyle(
+                color: AppColors.textSecondary(context),
                 fontSize: 16,
                 height: 1.4,
               ),

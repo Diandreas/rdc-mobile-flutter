@@ -7,7 +7,7 @@ import '../../../data/models/news_model.dart';
 import '../../../core/constants/colors.dart';
 import '../../../core/utils/date_utils.dart';
 import '../../widgets/common/loading_widget.dart';
-import '../../blocs/news/news_bloc.dart';
+import '../../blocs/news/news_detail_bloc.dart';
 
 class NewsDetailScreen extends StatefulWidget {
   final NewsModel news;
@@ -29,7 +29,7 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
   void initState() {
     super.initState();
     // Charger les détails complets de l'actualité
-    context.read<NewsBloc>().add(LoadNewsDetailEvent(id: widget.news.id));
+    context.read<NewsDetailBloc>().add(LoadNewsDetailsEvent(id: widget.news.id));
   }
 
   @override
@@ -41,14 +41,14 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: BlocBuilder<NewsBloc, NewsState>(
+      body: BlocBuilder<NewsDetailBloc, NewsDetailState>(
         builder: (context, state) {
-          if (state is NewsDetailLoading) {
+          if (state is NewsDetailsLoading) {
             return const LoadingWidget();
           }
           
           NewsModel newsDetail = widget.news;
-          if (state is NewsDetailLoaded) {
+          if (state is NewsDetailsLoaded) {
             newsDetail = state.news;
           }
 
@@ -82,7 +82,7 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
                 imageUrl: news.imageUrl!,
                 fit: BoxFit.cover,
                 placeholder: (context, url) => Container(
-                  color: AppColors.border,
+                  color: AppColors.border(context),
                   child: const Center(
                     child: CircularProgressIndicator(
                       color: AppColors.primaryBlue,
@@ -138,7 +138,7 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
                   end: Alignment.bottomCenter,
                   colors: [
                     Colors.transparent,
-                    Colors.black.withValues(alpha: 0.7),
+                    Colors.black.withOpacity(0.7),
                   ],
                 ),
               ),
@@ -151,7 +151,7 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
           icon: Icon(_isFavorite ? Icons.favorite : Icons.favorite_border),
           onPressed: _toggleFavorite,
           style: IconButton.styleFrom(
-            backgroundColor: Colors.black.withValues(alpha: 0.3),
+            backgroundColor: Colors.black.withOpacity(0.3),
             foregroundColor: AppColors.pureWhite,
           ),
         ),
@@ -159,7 +159,7 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
           icon: const Icon(Icons.share),
           onPressed: () => _shareNews(news),
           style: IconButton.styleFrom(
-            backgroundColor: Colors.black.withValues(alpha: 0.3),
+            backgroundColor: Colors.black.withOpacity(0.3),
             foregroundColor: AppColors.pureWhite,
           ),
         ),
@@ -170,7 +170,7 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
 
   Widget _buildContent(BuildContext context, NewsModel news) {
     return Container(
-      color: AppColors.background,
+      color: AppColors.background(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -193,14 +193,14 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
+        color: AppColors.cardBackground(context),
         borderRadius: const BorderRadius.only(
           topLeft: Radius.circular(20),
           topRight: Radius.circular(20),
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.1),
+            color: Colors.black.withOpacity(0.1),
             blurRadius: 10,
             offset: const Offset(0, -2),
           ),
@@ -219,7 +219,7 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
-                  news.category?.name ?? 'Actualité',
+                  news.category.name,
                   style: const TextStyle(
                     color: AppColors.pureWhite,
                     fontSize: 12,
@@ -229,9 +229,9 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
               ),
               const Spacer(),
               Text(
-                AppDateUtils.formatDate(news.publishedAt ?? news.createdAt),
+                AppDateUtils.formatDate(DateTime.parse(news.publishedAt ?? news.createdAt)),
                 style: TextStyle(
-                  color: AppColors.textLight,
+                  color: AppColors.textLight(context),
                   fontSize: 12,
                 ),
               ),
@@ -244,7 +244,7 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
           Text(
             news.title,
             style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-              color: AppColors.textPrimary,
+              color: AppColors.textPrimary(context),
               fontWeight: FontWeight.bold,
               height: 1.3,
             ),
@@ -257,7 +257,7 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
             Text(
               news.excerpt,
               style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                color: AppColors.textSecondary,
+                color: AppColors.textSecondary(context),
                 height: 1.5,
                 fontStyle: FontStyle.italic,
               ),
@@ -268,30 +268,30 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
           // Métadonnées
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.visibility,
                 size: 16,
-                color: AppColors.textLight,
+                color: AppColors.textLight(context),
               ),
               const SizedBox(width: 4),
               Text(
                 '${news.viewsCount ?? 0} vues',
                 style: TextStyle(
-                  color: AppColors.textLight,
+                  color: AppColors.textLight(context),
                   fontSize: 12,
                 ),
               ),
               const SizedBox(width: 16),
-              const Icon(
+              Icon(
                 Icons.access_time,
                 size: 16,
-                color: AppColors.textLight,
+                color: AppColors.textLight(context),
               ),
               const SizedBox(width: 4),
               Text(
-                AppDateUtils.timeAgo(news.publishedAt ?? news.createdAt),
+                AppDateUtils.timeAgo(DateTime.parse(news.publishedAt ?? news.createdAt)),
                 style: TextStyle(
-                  color: AppColors.textLight,
+                  color: AppColors.textLight(context),
                   fontSize: 12,
                 ),
               ),
@@ -307,11 +307,11 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
       margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
+        color: AppColors.cardBackground(context),
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primaryBlue.withValues(alpha: 0.1),
+            color: AppColors.primaryBlue.withOpacity(0.1),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -329,7 +329,7 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
                 padding: HtmlPaddings.zero,
                 fontSize: FontSize(16),
                 lineHeight: LineHeight(1.6),
-                color: AppColors.textPrimary,
+                color: AppColors.textPrimary(context),
               ),
               "p": Style(
                 margin: Margins.only(bottom: 16),
@@ -347,7 +347,7 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
                 border: Border(left: BorderSide(color: AppColors.primaryBlue, width: 4)),
                 padding: HtmlPaddings.only(left: 16),
                 margin: Margins.symmetric(vertical: 16),
-                backgroundColor: AppColors.background,
+                backgroundColor: AppColors.background(context),
               ),
             },
           ),
@@ -356,11 +356,11 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
           
           // Tags (si disponibles)
           if (news.tags != null && news.tags!.isNotEmpty) ...[
-            const Text(
+            Text(
               'Tags:',
               style: TextStyle(
                 fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
+                color: AppColors.textPrimary(context),
               ),
             ),
             const SizedBox(height: 8),
@@ -370,14 +370,14 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
               children: news.tags!.map((tag) => Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(
-                  color: AppColors.background,
+                  color: AppColors.background(context),
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: AppColors.border),
+                  border: Border.all(color: AppColors.border(context)),
                 ),
                 child: Text(
-                  tag.name,
-                  style: const TextStyle(
-                    color: AppColors.textSecondary,
+                  tag,
+                  style: TextStyle(
+                    color: AppColors.textSecondary(context),
                     fontSize: 12,
                   ),
                 ),
@@ -398,7 +398,7 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
           Text(
             'Actualités similaires',
             style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-              color: AppColors.textPrimary,
+              color: AppColors.textPrimary(context),
               fontWeight: FontWeight.bold,
             ),
           ),
@@ -407,16 +407,16 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
           Container(
             height: 200,
             decoration: BoxDecoration(
-              color: AppColors.cardBackground,
+              color: AppColors.cardBackground(context),
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppColors.border),
+              border: Border.all(color: AppColors.border(context)),
             ),
-            child: const Center(
+            child: Center(
               child: Text(
                 'Actualités similaires\n(À implémenter)',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: AppColors.textLight,
+                  color: AppColors.textLight(context),
                 ),
               ),
             ),
@@ -438,7 +438,7 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
           ? 'Ajouté aux favoris' 
           : 'Retiré des favoris'
         ),
-        backgroundColor: _isFavorite ? AppColors.success : AppColors.warning,
+        backgroundColor: _isFavorite ? AppColors.successColor(context) : AppColors.warningColor(context),
         duration: const Duration(seconds: 2),
       ),
     );

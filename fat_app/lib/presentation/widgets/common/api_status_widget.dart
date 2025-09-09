@@ -84,7 +84,7 @@ class _ApiStatusWidgetState extends State<ApiStatusWidget> {
                   'Statut API',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
-                    color: AppColors.textPrimary,
+                    color: AppColors.textPrimary(context),
                   ),
                 ),
                 const Spacer(),
@@ -103,7 +103,7 @@ class _ApiStatusWidgetState extends State<ApiStatusWidget> {
             Text(
               '$workingEndpoints/$totalEndpoints endpoints fonctionnels',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: AppColors.textSecondary,
+                color: AppColors.textSecondary(context),
               ),
             ),
             
@@ -112,7 +112,7 @@ class _ApiStatusWidgetState extends State<ApiStatusWidget> {
             // Barre de progression
             LinearProgressIndicator(
               value: totalEndpoints > 0 ? workingEndpoints / totalEndpoints : 0,
-              backgroundColor: AppColors.error.withValues(alpha: 0.2),
+              backgroundColor: AppColors.error.withOpacity(0.2),
               valueColor: AlwaysStoppedAnimation<Color>(
                 workingEndpoints == totalEndpoints 
                   ? AppColors.success 

@@ -43,14 +43,14 @@ class NewsCard extends StatelessWidget {
                       fit: BoxFit.cover,
                       placeholder: (context, url) => Container(
                         height: isCompact ? 120 : 180,
-                        color: AppColors.border,
+                        color: AppColors.border(context),
                         child: const Center(
                           child: CircularProgressIndicator(),
                         ),
                       ),
                       errorWidget: (context, url, error) => Container(
                         height: isCompact ? 120 : 180,
-                        color: AppColors.border,
+                        color: AppColors.border(context),
                         child: const Icon(Icons.image_not_supported),
                       ),
                     ),
@@ -67,10 +67,10 @@ class NewsCard extends StatelessWidget {
                             color: AppColors.secondaryYellow,
                             borderRadius: BorderRadius.circular(4),
                           ),
-                          child: const Text(
+                          child: Text(
                             'À LA UNE',
                             style: TextStyle(
-                              color: AppColors.textPrimary,
+                              color: AppColors.textPrimary(context),
                               fontSize: 10,
                               fontWeight: FontWeight.bold,
                             ),
@@ -113,7 +113,7 @@ class NewsCard extends StatelessWidget {
                     news.title,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
+                      color: AppColors.textPrimary(context),
                     ),
                     maxLines: isCompact ? 2 : 3,
                     overflow: TextOverflow.ellipsis,
@@ -123,7 +123,7 @@ class NewsCard extends StatelessWidget {
                     Text(
                       StringUtils.extractTextFromHtml(news.excerpt),
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: AppColors.textSecondary,
+                        color: AppColors.textSecondary(context),
                       ),
                       maxLines: isCompact ? 2 : 3,
                       overflow: TextOverflow.ellipsis,
@@ -132,16 +132,16 @@ class NewsCard extends StatelessWidget {
                   const SizedBox(height: 16),
                   Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.access_time,
                         size: 14,
-                        color: AppColors.textLight,
+                        color: AppColors.textLight(context),
                       ),
                       const SizedBox(width: 4),
                       Text(
                         AppDateUtils.timeAgo(AppDateUtils.parseDate(news.publishedAt) ?? DateTime.now()),
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: AppColors.textLight,
+                          color: AppColors.textLight(context),
                         ),
                       ),
                     ],
