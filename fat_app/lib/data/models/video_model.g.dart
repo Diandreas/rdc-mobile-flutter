@@ -7,21 +7,20 @@ part of 'video_model.dart';
 // **************************************************************************
 
 VideoModel _$VideoModelFromJson(Map<String, dynamic> json) => VideoModel(
-      id: (json['id'] as num).toInt(),
-      title: json['title'] as String,
-      description: json['description'] as String,
-      url: json['url'] as String,
-      youtubeId: json['youtube_id'] as String?,
-      duration: (json['duration'] as num?)?.toInt(),
-      category:
-          CategoryModel.fromJson(json['category'] as Map<String, dynamic>),
-      isFeatured: json['is_featured'] as bool,
-      publishedAt: json['published_at'] as String,
-      createdAt: json['created_at'] as String,
-      thumbnailUrl: json['thumbnailUrl'] as String?,
-      author: json['author'] as String?,
-      viewsCount: (json['viewsCount'] as num?)?.toInt(),
-    );
+  id: (json['id'] as num).toInt(),
+  title: json['title'] as String,
+  description: json['description'] as String,
+  url: json['url'] as String,
+  youtubeId: json['youtube_id'] as String?,
+  duration: (json['duration'] as num?)?.toInt(),
+  category: CategoryModel.fromJson(json['category'] as Map<String, dynamic>),
+  isFeatured: json['is_featured'] as bool,
+  publishedAt: json['published_at'] as String,
+  createdAt: json['created_at'] as String,
+  thumbnailUrl: json['thumbnailUrl'] as String?,
+  author: json['author'] as String?,
+  viewsCount: (json['viewsCount'] as num?)?.toInt(),
+);
 
 Map<String, dynamic> _$VideoModelToJson(VideoModel instance) =>
     <String, dynamic>{

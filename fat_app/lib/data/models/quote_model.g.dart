@@ -7,15 +7,15 @@ part of 'quote_model.dart';
 // **************************************************************************
 
 QuoteModel _$QuoteModelFromJson(Map<String, dynamic> json) => QuoteModel(
-      id: (json['id'] as num).toInt(),
-      quote: json['quote'] as String?,
-      author: json['author'] as String?,
-      context: json['context'] as String?,
-      isFeatured: json['is_featured'] as bool,
-      createdAt: json['created_at'] as String,
-      source: json['source'] as String?,
-      date: json['date'] as String?,
-    );
+  id: (json['id'] as num).toInt(),
+  quote: json['quote'] as String?,
+  author: json['author'] as String?,
+  context: json['context'] as String?,
+  isFeatured: json['is_featured'] as bool,
+  createdAt: json['created_at'] as String,
+  source: json['source'] as String?,
+  date: json['date'] as String?,
+);
 
 Map<String, dynamic> _$QuoteModelToJson(QuoteModel instance) =>
     <String, dynamic>{

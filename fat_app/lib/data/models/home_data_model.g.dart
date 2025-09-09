@@ -77,13 +77,13 @@ Map<String, dynamic> _$AppConfigModelToJson(AppConfigModel instance) =>
     };
 
 StatsModel _$StatsModelFromJson(Map<String, dynamic> json) => StatsModel(
-      totalSpeeches: (json['total_speeches'] as num).toInt(),
-      totalVideos: (json['total_videos'] as num).toInt(),
-      totalNews: (json['total_news'] as num).toInt(),
-      totalPhotos: (json['total_photos'] as num).toInt(),
-      totalQuotes: (json['total_quotes'] as num).toInt(),
-      totalViews: (json['total_views'] as num).toInt(),
-    );
+  totalSpeeches: (json['total_speeches'] as num).toInt(),
+  totalVideos: (json['total_videos'] as num).toInt(),
+  totalNews: (json['total_news'] as num).toInt(),
+  totalPhotos: (json['total_photos'] as num).toInt(),
+  totalQuotes: (json['total_quotes'] as num).toInt(),
+  totalViews: (json['total_views'] as num).toInt(),
+);
 
 Map<String, dynamic> _$StatsModelToJson(StatsModel instance) =>
     <String, dynamic>{
