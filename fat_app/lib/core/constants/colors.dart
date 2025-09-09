@@ -11,6 +11,7 @@ class AppColors {
   // Variantes
   static const Color lightBlue = Color(0xFF4A90E2);
   static const Color darkBlue = Color(0xFF002B5C);
+  static const Color orangeAccent = Color(0xFFFF9800);
   
   // UI Colors - Light Mode
   static const Color backgroundLight = Color(0xFFF8F9FA);

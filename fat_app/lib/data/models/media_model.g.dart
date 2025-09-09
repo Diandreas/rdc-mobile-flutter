@@ -7,12 +7,12 @@ part of 'media_model.dart';
 // **************************************************************************
 
 MediaModel _$MediaModelFromJson(Map<String, dynamic> json) => MediaModel(
-      id: (json['id'] as num).toInt(),
-      url: json['url'] as String,
-      type: json['type'] as String,
-      title: json['title'] as String?,
-      description: json['description'] as String?,
-    );
+  id: (json['id'] as num).toInt(),
+  url: json['url'] as String,
+  type: json['type'] as String,
+  title: json['title'] as String?,
+  description: json['description'] as String?,
+);
 
 Map<String, dynamic> _$MediaModelToJson(MediaModel instance) =>
     <String, dynamic>{

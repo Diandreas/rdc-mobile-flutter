@@ -7,26 +7,25 @@ part of 'speech_model.dart';
 // **************************************************************************
 
 SpeechModel _$SpeechModelFromJson(Map<String, dynamic> json) => SpeechModel(
-      id: (json['id'] as num).toInt(),
-      title: json['title'] as String,
-      excerpt: json['excerpt'] as String?,
-      content: json['content'] as String,
-      location: json['location'] as String?,
-      eventType: json['eventType'] as String?,
-      speechDate: json['speech_date'] as String,
-      category:
-          CategoryModel.fromJson(json['category'] as Map<String, dynamic>),
-      isFeatured: json['is_featured'] as bool,
-      audioUrl: json['audio_url'] as String?,
-      videoUrl: json['video_url'] as String?,
-      createdAt: json['created_at'] as String,
-      tags: (json['tags'] as List<dynamic>?)
-          ?.map((e) => TagModel.fromJson(e as Map<String, dynamic>))
-          .toList(),
-      media: (json['media'] as List<dynamic>?)
-          ?.map((e) => MediaModel.fromJson(e as Map<String, dynamic>))
-          .toList(),
-    );
+  id: (json['id'] as num).toInt(),
+  title: json['title'] as String,
+  excerpt: json['excerpt'] as String?,
+  content: json['content'] as String,
+  location: json['location'] as String?,
+  eventType: json['eventType'] as String?,
+  speechDate: json['speech_date'] as String,
+  category: CategoryModel.fromJson(json['category'] as Map<String, dynamic>),
+  isFeatured: json['is_featured'] as bool,
+  audioUrl: json['audio_url'] as String?,
+  videoUrl: json['video_url'] as String?,
+  createdAt: json['created_at'] as String,
+  tags: (json['tags'] as List<dynamic>?)
+      ?.map((e) => TagModel.fromJson(e as Map<String, dynamic>))
+      .toList(),
+  media: (json['media'] as List<dynamic>?)
+      ?.map((e) => MediaModel.fromJson(e as Map<String, dynamic>))
+      .toList(),
+);
 
 Map<String, dynamic> _$SpeechModelToJson(SpeechModel instance) =>
     <String, dynamic>{
@@ -66,23 +65,21 @@ Map<String, dynamic> _$CategoryModelToJson(CategoryModel instance) =>
       'content_count': instance.contentCount,
     };
 
-TagModel _$TagModelFromJson(Map<String, dynamic> json) => TagModel(
-      id: (json['id'] as num).toInt(),
-      name: json['name'] as String,
-    );
+TagModel _$TagModelFromJson(Map<String, dynamic> json) =>
+    TagModel(id: (json['id'] as num).toInt(), name: json['name'] as String);
 
 Map<String, dynamic> _$TagModelToJson(TagModel instance) => <String, dynamic>{
-      'id': instance.id,
-      'name': instance.name,
-    };
+  'id': instance.id,
+  'name': instance.name,
+};
 
 MediaModel _$MediaModelFromJson(Map<String, dynamic> json) => MediaModel(
-      id: (json['id'] as num).toInt(),
-      url: json['url'] as String,
-      type: json['type'] as String,
-      title: json['title'] as String?,
-      description: json['description'] as String?,
-    );
+  id: (json['id'] as num).toInt(),
+  url: json['url'] as String,
+  type: json['type'] as String,
+  title: json['title'] as String?,
+  description: json['description'] as String?,
+);
 
 Map<String, dynamic> _$MediaModelToJson(MediaModel instance) =>
     <String, dynamic>{

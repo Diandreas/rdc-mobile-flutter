@@ -37,19 +37,19 @@ Map<String, dynamic> _$CategoryModelToJson(CategoryModel instance) =>
     };
 
 TagModel _$TagModelFromJson(Map<String, dynamic> json) => TagModel(
-      id: (json['id'] as num).toInt(),
-      name: json['name'] as String,
-      slug: json['slug'] as String,
-      color: json['color'] as String?,
-      usageCount: (json['usage_count'] as num).toInt(),
-      createdAt: json['created_at'] as String,
-    );
+  id: (json['id'] as num).toInt(),
+  name: json['name'] as String,
+  slug: json['slug'] as String,
+  color: json['color'] as String?,
+  usageCount: (json['usage_count'] as num).toInt(),
+  createdAt: json['created_at'] as String,
+);
 
 Map<String, dynamic> _$TagModelToJson(TagModel instance) => <String, dynamic>{
-      'id': instance.id,
-      'name': instance.name,
-      'slug': instance.slug,
-      'color': instance.color,
-      'usage_count': instance.usageCount,
-      'created_at': instance.createdAt,
-    };
+  'id': instance.id,
+  'name': instance.name,
+  'slug': instance.slug,
+  'color': instance.color,
+  'usage_count': instance.usageCount,
+  'created_at': instance.createdAt,
+};

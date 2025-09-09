@@ -7,14 +7,14 @@ part of 'contact_model.dart';
 // **************************************************************************
 
 ContactModel _$ContactModelFromJson(Map<String, dynamic> json) => ContactModel(
-      name: json['name'] as String,
-      email: json['email'] as String,
-      phone: json['phone'] as String?,
-      subject: json['subject'] as String,
-      message: json['message'] as String,
-      city: json['city'] as String?,
-      country: json['country'] as String?,
-    );
+  name: json['name'] as String,
+  email: json['email'] as String,
+  phone: json['phone'] as String?,
+  subject: json['subject'] as String,
+  message: json['message'] as String,
+  city: json['city'] as String?,
+  country: json['country'] as String?,
+);
 
 Map<String, dynamic> _$ContactModelToJson(ContactModel instance) =>
     <String, dynamic>{
@@ -28,22 +28,22 @@ Map<String, dynamic> _$ContactModelToJson(ContactModel instance) =>
     };
 
 ContactResponseModel _$ContactResponseModelFromJson(
-        Map<String, dynamic> json) =>
-    ContactResponseModel(
-      success: json['success'] as bool,
-      message: json['message'] as String,
-      data: json['data'] == null
-          ? null
-          : ContactDataModel.fromJson(json['data'] as Map<String, dynamic>),
-    );
+  Map<String, dynamic> json,
+) => ContactResponseModel(
+  success: json['success'] as bool,
+  message: json['message'] as String,
+  data: json['data'] == null
+      ? null
+      : ContactDataModel.fromJson(json['data'] as Map<String, dynamic>),
+);
 
 Map<String, dynamic> _$ContactResponseModelToJson(
-        ContactResponseModel instance) =>
-    <String, dynamic>{
-      'success': instance.success,
-      'message': instance.message,
-      'data': instance.data,
-    };
+  ContactResponseModel instance,
+) => <String, dynamic>{
+  'success': instance.success,
+  'message': instance.message,
+  'data': instance.data,
+};
 
 ContactDataModel _$ContactDataModelFromJson(Map<String, dynamic> json) =>
     ContactDataModel(
@@ -52,7 +52,4 @@ ContactDataModel _$ContactDataModelFromJson(Map<String, dynamic> json) =>
     );
 
 Map<String, dynamic> _$ContactDataModelToJson(ContactDataModel instance) =>
-    <String, dynamic>{
-      'id': instance.id,
-      'reference': instance.reference,
-    };
+    <String, dynamic>{'id': instance.id, 'reference': instance.reference};

@@ -7,20 +7,19 @@ part of 'photo_model.dart';
 // **************************************************************************
 
 PhotoModel _$PhotoModelFromJson(Map<String, dynamic> json) => PhotoModel(
-      id: (json['id'] as num).toInt(),
-      title: json['title'] as String,
-      description: json['description'] as String,
-      imageUrl: json['image_url'] as String,
-      category:
-          CategoryModel.fromJson(json['category'] as Map<String, dynamic>),
-      isFeatured: json['is_featured'] as bool,
-      publishedAt: json['published_at'] as String,
-      createdAt: json['created_at'] as String,
-      thumbnailUrl: json['thumbnailUrl'] as String?,
-      author: json['author'] as String?,
-      location: json['location'] as String?,
-      date: json['date'] as String?,
-    );
+  id: (json['id'] as num).toInt(),
+  title: json['title'] as String,
+  description: json['description'] as String,
+  imageUrl: json['image_url'] as String,
+  category: CategoryModel.fromJson(json['category'] as Map<String, dynamic>),
+  isFeatured: json['is_featured'] as bool,
+  publishedAt: json['published_at'] as String,
+  createdAt: json['created_at'] as String,
+  thumbnailUrl: json['thumbnailUrl'] as String?,
+  author: json['author'] as String?,
+  location: json['location'] as String?,
+  date: json['date'] as String?,
+);
 
 Map<String, dynamic> _$PhotoModelToJson(PhotoModel instance) =>
     <String, dynamic>{

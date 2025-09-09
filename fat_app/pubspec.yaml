@@ -19,7 +19,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 version: 1.0.0+1
 
 environment:
-  sdk: '>=3.3.4 <4.0.0'
+  sdk: '>=3.8.1 <4.0.0'
   flutter: ">=3.10.0"
 
 # Dependencies specify other packages that your package needs in order to work.
@@ -69,6 +69,7 @@ dependencies:
   firebase_messaging: ^16.0.1
   equatable: ^2.0.5
   dartz: ^0.10.1
+  get: ^4.6.6
 
 dev_dependencies:
   flutter_test:
@@ -87,7 +88,6 @@ dependency_overrides:
 # The following section is specific to Flutter packages.
 flutter:
   uses-material-design: true
-  
   assets:
     - assets/images/
     - assets/icons/
@@ -118,7 +118,6 @@ flutter_native_splash:
   color_dark: "#1a1a1a"
   image_dark: assets/images/splash_logo_dark.png
   android_12:
-    image: assets/images/splash_logo_android12.png
+    image: assets/images/splash_.png
     icon_background_color: "#003f7f"
   web: false
-

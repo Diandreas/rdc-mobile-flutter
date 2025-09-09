@@ -7,6 +7,8 @@ import '../../widgets/common/loading_widget.dart';
 import '../../../data/services/social_links_service.dart';
 import '../../../data/models/social_link_model.dart';
 import '../../../core/constants/api_config.dart';
+import 'acts_by_type_screen.dart';
+import 'act_detail_screen.dart';
 
 class ActsScreen extends StatefulWidget {
   const ActsScreen({Key? key}) : super(key: key);
@@ -248,7 +250,7 @@ class _ActsScreenState extends State<ActsScreen> {
       {'type': 'ordonnance', 'title': 'Ordonnances', 'icon': Icons.gavel, 'color': AppColors.secondaryYellow},
       {'type': 'decision', 'title': 'Décisions', 'icon': Icons.check_circle, 'color': AppColors.accentRed},
       {'type': 'circulaire', 'title': 'Circulaires', 'icon': Icons.loop, 'color': AppColors.lightBlue},
-      {'type': 'autre', 'title': 'Autres', 'icon': Icons.more_horiz, 'color': AppColors.orangeAccent},
+      {'type': 'autre', 'title': 'Autres', 'icon': Icons.more_horiz, 'color': AppColors.warning},
     ];
 
     return GridView.builder(
@@ -435,28 +437,31 @@ class _ActsScreenState extends State<ActsScreen> {
       case 'circulaire':
         return AppColors.lightBlue;
       case 'autre':
-        return AppColors.orangeAccent;
+        return AppColors.warning;
       default:
         return AppColors.textSecondary(context);
     }
   }
 
   void _navigateToActsByType(String actType, String title) {
-    // TODO: Créer un écran pour lister les actes par type
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Navigation vers $title en cours de développement'),
-        backgroundColor: AppColors.infoColor(context),
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => ActsByTypeScreen(
+          actType: actType,
+          title: title,
+          color: _getActTypeColor(actType),
+        ),
       ),
     );
   }
 
   void _navigateToActDetail(SocialLinkModel act) {
-    // TODO: Créer un écran de détail pour un acte
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Détail de "${act.title}" en cours de développement'),
-        backgroundColor: AppColors.infoColor(context),
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => ActDetailScreen(),
+        settings: RouteSettings(arguments: act),
       ),
     );
   }

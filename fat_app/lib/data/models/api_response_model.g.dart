@@ -17,12 +17,12 @@ PaginationMetaModel _$PaginationMetaModelFromJson(Map<String, dynamic> json) =>
     );
 
 Map<String, dynamic> _$PaginationMetaModelToJson(
-        PaginationMetaModel instance) =>
-    <String, dynamic>{
-      'current_page': instance.currentPage,
-      'total': instance.total,
-      'per_page': instance.perPage,
-      'last_page': instance.lastPage,
-      'from': instance.from,
-      'to': instance.to,
-    };
+  PaginationMetaModel instance,
+) => <String, dynamic>{
+  'current_page': instance.currentPage,
+  'total': instance.total,
+  'per_page': instance.perPage,
+  'last_page': instance.lastPage,
+  'from': instance.from,
+  'to': instance.to,
+};
