@@ -298,12 +298,29 @@ class ApiService {
   Future<List<PublicationModel>> getPublications() async {
     try {
       final response = await _dio.get(ApiConfig.publicationsEndpoint);
-      final List<dynamic> data = response.data is List 
-          ? response.data 
-          : response.data['data'] ?? [];
-      return data.map((json) => PublicationModel.fromJson(json)).toList();
+
+      if (response.data == null) {
+        throw ServerException('La réponse de l\'API est vide (null).');
+      }
+
+      List<dynamic> dataList;
+      if (response.data is Map<String, dynamic> && response.data.containsKey('data')) {
+        if (response.data['data'] is List) {
+          dataList = response.data['data'];
+        } else {
+          throw ServerException('La clé "data" de l\'API ne contient pas une liste.');
+        }
+      } else if (response.data is List) {
+        dataList = response.data;
+      } else {
+        throw ServerException('Format de réponse de l\'API inattendu.');
+      }
+
+      return dataList.map((json) => PublicationModel.fromJson(json)).toList();
+    } on DioException catch (e) {
+      throw ServerException('Erreur réseau ou serveur: ${e.message}');
     } catch (e) {
-      throw ServerException('Erreur lors de la récupération des publications: $e');
+      throw ServerException('Erreur lors du traitement des publications: $e');
     }
   }
 

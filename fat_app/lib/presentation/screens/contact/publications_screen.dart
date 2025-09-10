@@ -7,6 +7,8 @@ import '../../../core/constants/api_config.dart';
 import '../../../core/utils/app_utils.dart';
 import '../../../data/services/api_service.dart';
 import '../../../data/models/publication_model.dart';
+import 'package:share_plus/share_plus.dart';
+import '../../../core/errors/exceptions.dart';
 import '../../widgets/common/custom_app_bar.dart';
 import '../../widgets/common/loading_widget.dart';
 
@@ -43,13 +45,21 @@ class _PublicationsScreenState extends State<PublicationsScreen> {
 
     try {
       final publications = await _apiService.getPublications();
+      if (!mounted) return;
       setState(() {
         _publications = publications;
         _isLoading = false;
       });
-    } catch (e) {
+    } on ServerException catch (e) {
+      if (!mounted) return;
       setState(() {
-        _error = e.toString();
+        _error = e.message;
+        _isLoading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = 'Une erreur inattendue est survenue.';
         _isLoading = false;
       });
     }
@@ -278,7 +288,7 @@ class _PublicationsScreenState extends State<PublicationsScreen> {
             ),
             const SizedBox(height: 8),
             Text(
-              'Impossible de charger les publications. Vérifiez votre connexion internet.',
+              _error ?? 'Impossible de charger les publications. Vérifiez votre connexion internet.',
               style: TextStyle(
                 fontSize: 14,
                 color: AppColors.textSecondary(context),
@@ -377,14 +387,9 @@ class _PublicationsScreenState extends State<PublicationsScreen> {
       final url = await _apiService.getPublicationDownloadUrl(publication.id);
       final text = 'Consultez la publication: ${publication.title}\n\n$url';
       
-      // Note: You would need to add the share_plus package to use Share.share()
-      // For now, we'll copy to clipboard or use url_launcher
-      AppUtils.showSnackBar(
-        context,
-        'Lien de partage copié dans le presse-papiers',
-        backgroundColor: AppColors.success,
-      );
+      await Share.share(text, subject: publication.title);
     } catch (e) {
+      if (!mounted) return;
       AppUtils.showSnackBar(
         context,
         'Erreur lors du partage: ${e.toString()}',

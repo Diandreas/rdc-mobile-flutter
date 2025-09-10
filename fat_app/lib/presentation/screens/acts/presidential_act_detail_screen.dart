@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:share_plus/share_plus.dart';
 import '../../../core/constants/colors.dart';
 import '../../../data/models/presidential_act_model.dart';
 import '../../../core/utils/date_utils.dart';
@@ -625,16 +626,7 @@ class _PresidentialActDetailScreenState extends State<PresidentialActDetailScree
 
   void _shareAct() {
     final text = '${widget.act.title}\n\n${widget.act.summary ?? ""}\n\nSource: Application officielle du Président FAT';
-    
-    // TODO: Implement actual sharing
-    Clipboard.setData(ClipboardData(text: text));
-    
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Lien copié dans le presse-papiers'),
-        duration: Duration(seconds: 2),
-      ),
-    );
+    Share.share(text, subject: widget.act.title);
   }
 
   void _downloadPdf() {

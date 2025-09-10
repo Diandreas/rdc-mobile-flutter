@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:share_plus/share_plus.dart';
 import '../../../core/constants/colors.dart';
 import '../../../data/models/speech_model.dart';
 
@@ -14,6 +15,16 @@ class SpeechCard extends StatelessWidget {
     this.onTap,
     this.showCategory = true,
   });
+
+  Future<void> _shareSpeech(SpeechModel speech) async {
+    final String text = '''${speech.title}
+    
+${speech.excerpt ?? ''}
+
+Lu le ${_formatDate(speech.speechDate)}${speech.location != null ? ' à ${speech.location}' : ''}''';
+    
+    await Share.share(text);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -227,9 +238,7 @@ class SpeechCard extends StatelessWidget {
                       
                       // Partager
                       IconButton(
-                        onPressed: () {
-                          // TODO: Implémenter le partage
-                        },
+                        onPressed: () => _shareSpeech(speech),
                         icon: const Icon(
                           Icons.share,
                           color: AppColors.primaryBlue,
