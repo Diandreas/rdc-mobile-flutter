@@ -99,13 +99,11 @@ class _SplashScreenState extends State<SplashScreen>
                             ],
                           ),
                           child: ClipOval(
-                            child: Container(
-                              color: AppColors.pureWhite,
-                              child: const Icon(
-                                Icons.person,
-                                size: 80,
-                                color: AppColors.primaryBlue,
-                              ),
+                            child: Image.asset(
+                              'assets/images/president.jpeg',
+                              fit: BoxFit.cover,
+                              width: 150,
+                              height: 150,
                             ),
                           ),
                         ),

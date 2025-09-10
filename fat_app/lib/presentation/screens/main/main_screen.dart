@@ -5,6 +5,7 @@ import '../../../core/constants/colors.dart';
 import '../../../core/constants/app_constants.dart';
 import '../quotes/quotes_screen.dart';
 import '../../widgets/common/theme_toggle_button.dart';
+import 'package:fat_app/l10n/app_localizations.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
@@ -22,18 +23,29 @@ class _MainScreenState extends State<MainScreen> {
     const QuotesScreen(),
   ];
 
-  final List<BottomNavigationBarItem> _navItems = [
-    const BottomNavigationBarItem(
-      icon: Icon(Icons.home_outlined),
-      activeIcon: Icon(Icons.home),
-      label: 'Accueil',
-    ),
-    const BottomNavigationBarItem(
-      icon: Icon(Icons.format_quote_outlined),
-      activeIcon: Icon(Icons.format_quote),
-      label: 'Citations',
-    ),
-  ];
+  late final List<BottomNavigationBarItem> _navItems;
+
+  @override
+  void initState() {
+    super.initState();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _navItems = [
+      BottomNavigationBarItem(
+        icon: const Icon(Icons.home_outlined),
+        activeIcon: const Icon(Icons.home),
+        label: AppLocalizations.of(context)!.home,
+      ),
+      BottomNavigationBarItem(
+        icon: const Icon(Icons.format_quote_outlined),
+        activeIcon: const Icon(Icons.format_quote),
+        label: AppLocalizations.of(context)!.quotes,
+      ),
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -151,7 +163,7 @@ class _MainScreenState extends State<MainScreen> {
               children: [
                 _buildDrawerItem(
                   icon: Icons.person_outline,
-                  title: 'Biographie',
+                  title: AppLocalizations.of(context)!.biography,
                   onTap: () {
                     Navigator.pop(context);
                     Navigator.pushNamed(context, '/biography');
@@ -159,7 +171,7 @@ class _MainScreenState extends State<MainScreen> {
                 ),
                 _buildDrawerItem(
                   icon: Icons.format_quote,
-                  title: 'Citations',
+                  title: AppLocalizations.of(context)!.quotes,
                   onTap: () {
                     Navigator.pop(context);
                     Navigator.pushNamed(context, '/quotes');
@@ -167,7 +179,7 @@ class _MainScreenState extends State<MainScreen> {
                 ),
                 _buildDrawerItem(
                   icon: Icons.library_books,
-                  title: 'Publications',
+                  title: AppLocalizations.of(context)!.publications,
                   onTap: () {
                     Navigator.pop(context);
                     Navigator.pushNamed(context, '/publications');
@@ -186,7 +198,7 @@ class _MainScreenState extends State<MainScreen> {
                 const Divider(),
                 _buildDrawerItem(
                   icon: Icons.search,
-                  title: 'Rechercher',
+                  title: AppLocalizations.of(context)!.search,
                   onTap: () {
                     Navigator.pop(context);
                     Navigator.pushNamed(context, '/search');
@@ -194,7 +206,7 @@ class _MainScreenState extends State<MainScreen> {
                 ),
                 _buildDrawerItem(
                   icon: Icons.settings,
-                  title: 'Paramètres',
+                  title: AppLocalizations.of(context)!.settings,
                   onTap: () {
                     Navigator.pop(context);
                     Navigator.pushNamed(context, '/settings');
@@ -202,7 +214,7 @@ class _MainScreenState extends State<MainScreen> {
                 ),
                 _buildDrawerItem(
                   icon: Icons.info_outline,
-                  title: 'À propos',
+                  title: AppLocalizations.of(context)!.about,
                   onTap: () {
                     Navigator.pop(context);
                     Navigator.pushNamed(context, '/about');
@@ -277,8 +289,8 @@ class _MainScreenState extends State<MainScreen> {
     return await showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Quitter l\'application'),
-        content: const Text('Êtes-vous sûr de vouloir quitter l\'application ?'),
+        title: Text(AppLocalizations.of(context)!.exitApp),
+        content: Text(AppLocalizations.of(context)!.exitAppConfirm),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),

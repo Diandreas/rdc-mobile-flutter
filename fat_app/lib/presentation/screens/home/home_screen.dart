@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/constants/colors.dart';
 import '../../widgets/common/theme_toggle_button.dart';
+import 'package:fat_app/l10n/app_localizations.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -45,7 +46,7 @@ class _HomeScreenState extends State<HomeScreen> {
         child: Row(
           children: [
             Text(
-              'ACCUEIL',
+              AppLocalizations.of(context)!.home.toUpperCase(),
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                 fontWeight: FontWeight.bold,
                 letterSpacing: 1.2,
@@ -158,8 +159,8 @@ class _HomeScreenState extends State<HomeScreen> {
           elevation: 4,
           shadowColor: AppColors.primaryBlue.withValues(alpha: 0.3),
       ),
-      child: const Text(
-        'Vous souhaite la bienvenue',
+      child: Text(
+        AppLocalizations.of(context)!.welcomeMessage,
         style: TextStyle(
             fontSize: 16,
           fontWeight: FontWeight.bold,
@@ -173,52 +174,52 @@ class _HomeScreenState extends State<HomeScreen> {
     final menuItems = [
       // Première rangée - Bleu
       {
-        'title': 'DISCOURS ET\nCITATIONS',
+        'title': AppLocalizations.of(context)!.speechesAndQuotes,
         'icon': Icons.format_quote,
         'color': AppColors.primaryBlue,
         'route': '/speeches',
       },
       {
-        'title': 'ACTUALITÉS\nRÉCENTES',
+        'title': AppLocalizations.of(context)!.recentNews,
         'icon': Icons.newspaper,
         'color': AppColors.lightBlue,
         'route': '/news',
       },
       // Deuxième rangée - Vert
       {
-        'title': 'BIOGRAPHIE',
+        'title': AppLocalizations.of(context)!.biography,
         'icon': Icons.person_outline,
         'color': AppColors.forestGreen,
         'route': '/biography',
       },
       {
-        'title': 'ACTES DU CHEF\nDE L\'ÉTAT',
+        'title': AppLocalizations.of(context)!.headOfStateActs,
         'icon': Icons.gavel,
         'color': AppColors.success,
         'route': '/acts',
       },
       // Troisième rangée - Jaune
       {
-        'title': 'VIDÉOS',
+        'title': AppLocalizations.of(context)!.videos,
         'icon': Icons.video_library,
         'color': AppColors.secondaryYellow,
         'route': '/videos',
       },
       {
-        'title': 'GALERIE',
+        'title': AppLocalizations.of(context)!.gallery,
         'icon': Icons.photo_library,
         'color': AppColors.warning,
         'route': '/gallery',
       },
       // Quatrième rangée - Rouge  
       {
-        'title': 'PRÉSENTATION\nDE LA RCA',
+        'title': AppLocalizations.of(context)!.rcaPresentation,
         'icon': Icons.info_outline,
         'color': AppColors.accentRed,
         'route': '/rca-info',
       },
       {
-        'title': 'PUBLICATIONS',
+        'title': AppLocalizations.of(context)!.publications,
         'icon': Icons.library_books,
         'color': AppColors.error,
         'route': '/publications',

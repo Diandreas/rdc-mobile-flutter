@@ -50,9 +50,15 @@ import 'presentation/screens/news/news_detail_screen.dart';
 import 'presentation/screens/videos/video_detail_screen.dart';
 import 'presentation/screens/photos/photo_detail_screen.dart';
 import 'presentation/screens/webview/webview_screen.dart';
+import 'presentation/screens/settings/settings_screen.dart';
 import 'data/models/news_model.dart';
 import 'data/models/video_model.dart';
 import 'data/models/photo_model.dart';
+import 'package:fat_app/l10n/app_localizations.dart';
+import 'data/services/language_service.dart';
+import 'presentation/blocs/language/language_bloc.dart';
+import 'presentation/blocs/language/language_event.dart';
+import 'presentation/blocs/language/language_state.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -109,6 +115,9 @@ class MyApp extends StatelessWidget {
         ),
         Provider<ThemeService>(
           create: (_) => ThemeService(sharedPreferences),
+        ),
+        Provider<LanguageService>(
+          create: (_) => LanguageService(sharedPreferences),
         ),
         Provider<NetworkInfo>(
           create: (_) => NetworkInfoImpl(Connectivity()),
@@ -177,75 +186,85 @@ class MyApp extends StatelessWidget {
             themeService: context.read<ThemeService>(),
           )..add(LoadThemeEvent()),
         ),
+        BlocProvider<LanguageBloc>(
+          create: (context) => LanguageBloc(
+            languageService: context.read<LanguageService>(),
+          )..add(LoadLanguageEvent()),
+        ),
       ],
       child: BlocBuilder<ThemeBloc, ThemeState>(
-        builder: (context, state) {
-          return MaterialApp(
-            title: 'Président FAT',
-            debugShowCheckedModeBanner: false,
-            theme: AppTheme.lightTheme,
-            darkTheme: AppTheme.darkTheme,
-            themeMode: state.themeMode,
-            initialRoute: '/splash',
-            routes: {
-          '/splash': (context) => const SplashScreen(),
-          '/main': (context) => const MainScreen(),
-          '/biography': (context) => const BiographyScreen(),
-          '/quotes': (context) => const QuotesScreen(),
-          '/speeches': (context) => const SpeechesHomeScreen(),
-          '/speeches-list': (context) => const SpeechesListScreen(),
-          '/speech-detail': (context) {
-            final speech = ModalRoute.of(context)!.settings.arguments as SpeechModel;
-            return SpeechDetailScreen(speech: speech);
-          },
-          '/videos': (context) => const VideosScreen(),
-          '/news': (context) => const NewsScreen(),
-          '/photos': (context) => const PhotosScreen(),
-          '/publications': (context) => const PublicationsScreen(),
-          '/gallery': (context) => const GalleryScreen(),
-          '/search': (context) => const Scaffold(
-            body: Center(child: Text('Recherche - À implémenter')),
-          ),
-          '/settings': (context) => const Scaffold(
-            body: Center(child: Text('Paramètres - À implémenter')),
-          ),
-          '/about': (context) => const Scaffold(
-            body: Center(child: Text('À propos - À implémenter')),
-          ),
-          '/social': (context) => const Scaffold(
-            body: Center(child: Text('Réseaux sociaux - À implémenter')),
-          ),
-          '/rca-info': (context) => const RcaInfoScreen(),
-          '/api-test': (context) => const ApiTestScreen(),
-          '/acts': (context) => const ActsScreen(),
-          '/news-detail': (context) {
-            final news = ModalRoute.of(context)!.settings.arguments as NewsModel;
-            return BlocProvider<NewsDetailBloc>(
-              create: (context) => NewsDetailBloc(context.read<ContentRepository>()),
-              child: NewsDetailScreen(news: news),
-            );
-          },
-          '/video-detail': (context) {
-            final video = ModalRoute.of(context)!.settings.arguments as VideoModel;
-            return BlocProvider(
-              create: (context) => VideoDetailBloc(context.read<ContentRepository>()),
-              child: VideoDetailScreen(video: video),
-            );
-          },
-          '/photo-detail': (context) {
-            final photo = ModalRoute.of(context)!.settings.arguments as PhotoModel;
-            return BlocProvider(
-              create: (context) => PhotoDetailBloc(context.read<ContentRepository>()),
-              child: PhotoDetailScreen(photo: photo),
-            );
-          },
-          '/webview': (context) {
-            final args = ModalRoute.of(context)!.settings.arguments as Map<String, String>;
-            return WebViewScreen(
-              url: args['url']!,
-              title: args['title']!,
-            );
-          },
+        builder: (context, themeState) {
+          return BlocBuilder<LanguageBloc, LanguageState>(
+            builder: (context, languageState) {
+              return MaterialApp(
+                title: 'Président FAT',
+                debugShowCheckedModeBanner: false,
+                theme: AppTheme.lightTheme,
+                darkTheme: AppTheme.darkTheme,
+                themeMode: themeState.themeMode,
+                locale: languageState.locale,
+                localizationsDelegates: AppLocalizations.localizationsDelegates,
+                supportedLocales: AppLocalizations.supportedLocales,
+                initialRoute: '/splash',
+                routes: {
+                  '/splash': (context) => const SplashScreen(),
+                  '/main': (context) => const MainScreen(),
+                  '/biography': (context) => const BiographyScreen(),
+                  '/quotes': (context) => const QuotesScreen(),
+                  '/speeches': (context) => const SpeechesHomeScreen(),
+                  '/speeches-list': (context) => const SpeechesListScreen(),
+                  '/speech-detail': (context) {
+                    final speech = ModalRoute.of(context)!.settings.arguments as SpeechModel;
+                    return SpeechDetailScreen(speech: speech);
+                  },
+                  '/videos': (context) => const VideosScreen(),
+                  '/news': (context) => const NewsScreen(),
+                  '/photos': (context) => const PhotosScreen(),
+                  '/publications': (context) => const PublicationsScreen(),
+                  '/gallery': (context) => const GalleryScreen(),
+                  '/search': (context) => const Scaffold(
+                    body: Center(child: Text('Recherche - À implémenter')),
+                  ),
+                  '/settings': (context) => const SettingsScreen(),
+                  '/about': (context) => const Scaffold(
+                    body: Center(child: Text('À propos - À implémenter')),
+                  ),
+                  '/social': (context) => const Scaffold(
+                    body: Center(child: Text('Réseaux sociaux - À implémenter')),
+                  ),
+                  '/rca-info': (context) => const RcaInfoScreen(),
+                  '/api-test': (context) => const ApiTestScreen(),
+                  '/acts': (context) => const ActsScreen(),
+                  '/news-detail': (context) {
+                    final news = ModalRoute.of(context)!.settings.arguments as NewsModel;
+                    return BlocProvider<NewsDetailBloc>(
+                      create: (context) => NewsDetailBloc(context.read<ContentRepository>()),
+                      child: NewsDetailScreen(news: news),
+                    );
+                  },
+                  '/video-detail': (context) {
+                    final video = ModalRoute.of(context)!.settings.arguments as VideoModel;
+                    return BlocProvider(
+                      create: (context) => VideoDetailBloc(context.read<ContentRepository>()),
+                      child: VideoDetailScreen(video: video),
+                    );
+                  },
+                  '/photo-detail': (context) {
+                    final photo = ModalRoute.of(context)!.settings.arguments as PhotoModel;
+                    return BlocProvider(
+                      create: (context) => PhotoDetailBloc(context.read<ContentRepository>()),
+                      child: PhotoDetailScreen(photo: photo),
+                    );
+                  },
+                  '/webview': (context) {
+                    final args = ModalRoute.of(context)!.settings.arguments as Map<String, String>;
+                    return WebViewScreen(
+                      url: args['url']!,
+                      title: args['title']!,
+                    );
+                  },
+                },
+              );
             },
           );
         },
