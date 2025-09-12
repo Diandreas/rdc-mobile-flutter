@@ -1,7 +1,10 @@
 // Configuration pour se connecter au backend Laravel
 class ApiConfig {
   // URL de base de votre API Laravel
-  static const String baseUrl = 'https://fatrca.srv696182.hstgr.cloud/api/v1';
+  static const bool useSecureProtocol = false;
+  static const String _host = 'fatrca.srv696182.hstgr.cloud';
+  static const String _path = '/api/v1';
+  static String get baseUrl => '${useSecureProtocol ? 'https' : 'http'}://$_host$_path';
   
   // Endpoints d'authentification
   static const String authLoginEndpoint = '/auth/login';
@@ -24,6 +27,7 @@ class ApiConfig {
   static const String categoriesEndpoint = '/categories';
   static const String biographiesEndpoint = '/biographies';
   static const String publicationsEndpoint = '/publications';
+  static const String presidentialActsEndpoint = '/presidential-acts';
   
   // Endpoints de communication
   static const String contactEndpoint = '/contact';
@@ -38,17 +42,19 @@ class ApiConfig {
   static const Map<String, String> defaultHeaders = {
     'Content-Type': 'application/json',
     'Accept': 'application/json',
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
+    'Access-Control-Allow-Headers': 'Origin, Content-Type, Accept',
   };
   
   // Configuration de test pour développement local
   static const String localBaseUrl = 'https://fatrca.srv696182.hstgr.cloud/api/v1';
-  static const String localTestUrl = 'http://10.0.2.2:8000/api/v1'; // Pour émulateur Android
+  static const String localTestUrl = 'https://fatrca.srv696182.hstgr.cloud/api/v1'; // Pour émulateur Android
   
   // Méthode pour obtenir l'URL selon l'environnement
   static String getCurrentBaseUrl() {
-    // En production, retourner baseUrl
-    // En développement, retourner localBaseUrl ou localTestUrl
-    return localBaseUrl;
+    // Toujours utiliser l'URL de production pour le moment
+    return 'https://fatrca.srv696182.hstgr.cloud/api/v1';
   }
   
   // Méthode pour construire une URL complète

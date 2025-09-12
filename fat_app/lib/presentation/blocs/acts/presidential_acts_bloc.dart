@@ -1,6 +1,7 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
-import '../../../data/models/presidential_act.dart';
+import '../../../data/models/presidential_act_model.dart';
+import '../../../data/repositories/presidential_acts_repository.dart';
 
 // Events
 abstract class PresidentialActsEvent extends Equatable {
@@ -60,7 +61,7 @@ class PresidentialActsInitial extends PresidentialActsState {}
 class PresidentialActsLoading extends PresidentialActsState {}
 
 class PresidentialActsLoaded extends PresidentialActsState {
-  final List<PresidentialAct> acts;
+  final List<PresidentialActModel> acts;
   final bool hasReachedEnd;
   final String? searchQuery;
   final String? selectedCategory;
@@ -78,7 +79,7 @@ class PresidentialActsLoaded extends PresidentialActsState {
   List<Object> get props => [acts, hasReachedEnd, currentPage];
 
   PresidentialActsLoaded copyWith({
-    List<PresidentialAct>? acts,
+    List<PresidentialActModel>? acts,
     bool? hasReachedEnd,
     String? searchQuery,
     String? selectedCategory,
@@ -106,8 +107,9 @@ class PresidentialActsError extends PresidentialActsState {
 // Bloc
 class PresidentialActsBloc extends Bloc<PresidentialActsEvent, PresidentialActsState> {
   final _pageSize = 10;
+  final PresidentialActsRepository repository;
 
-  PresidentialActsBloc() : super(PresidentialActsInitial()) {
+  PresidentialActsBloc({required this.repository}) : super(PresidentialActsInitial()) {
     on<LoadPresidentialActs>(_onLoadPresidentialActs);
     on<LoadMorePresidentialActs>(_onLoadMorePresidentialActs);
     on<RefreshPresidentialActs>(_onRefreshPresidentialActs);
@@ -122,19 +124,10 @@ class PresidentialActsBloc extends Bloc<PresidentialActsEvent, PresidentialActsS
     try {
       emit(PresidentialActsLoading());
 
-      // TODO: Implement API call
-      // For now, using sample data
-      await Future.delayed(const Duration(seconds: 1));
-      final acts = List.generate(
-        10,
-        (index) => PresidentialAct(
-          id: 'act_${event.page}_$index',
-          title: 'Acte présidentiel ${event.page * 10 + index}',
-          date: '2025-09-${index + 1}',
-          content: 'Contenu de l\'acte ${event.page * 10 + index}',
-          category: 'Décret',
-          status: 'En vigueur',
-        ),
+      final acts = await repository.getPresidentialActs(
+        page: event.page,
+        searchQuery: event.searchQuery,
+        category: event.category,
       );
 
       emit(PresidentialActsLoaded(
@@ -157,19 +150,10 @@ class PresidentialActsBloc extends Bloc<PresidentialActsEvent, PresidentialActsS
       final currentState = state as PresidentialActsLoaded;
       if (!currentState.hasReachedEnd) {
         try {
-          // TODO: Implement API call
-          // For now, using sample data
-          await Future.delayed(const Duration(seconds: 1));
-          final newActs = List.generate(
-            10,
-            (index) => PresidentialAct(
-              id: 'act_${currentState.currentPage + 1}_$index',
-              title: 'Acte présidentiel ${(currentState.currentPage + 1) * 10 + index}',
-              date: '2025-09-${index + 1}',
-              content: 'Contenu de l\'acte ${(currentState.currentPage + 1) * 10 + index}',
-              category: 'Décret',
-              status: 'En vigueur',
-            ),
+          final newActs = await repository.getPresidentialActs(
+            page: currentState.currentPage + 1,
+            searchQuery: currentState.searchQuery,
+            category: currentState.selectedCategory,
           );
 
           emit(currentState.copyWith(

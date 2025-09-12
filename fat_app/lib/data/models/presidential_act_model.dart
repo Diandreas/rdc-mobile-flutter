@@ -1,58 +1,71 @@
-import 'package:json_annotation/json_annotation.dart';
-
-import 'presidential_act.dart';
-
-part 'presidential_act_model.g.dart';
-
-@JsonSerializable()
 class PresidentialActModel {
   final int id;
   final String title;
+  final String? description;
+  final String? documentUrl;
   final String content;
-  final String type;
-  final String category;
-  final String number;
-  final DateTime datePublished;
-  final DateTime? dateEffective;
-  final String status;
-  final String? summary;
-  final String? officialJournalRef;
-  final List<String>? tags;
-  final List<String>? relatedActIds;
-  final Map<String, dynamic>? metadata;
+  final String actType;
+  final String actNumber;
+  final DateTime signatureDate;
+  final String signatureLocation;
+  final bool isFeatured;
+  final bool isActive;
+  final bool showInApp;
+  final DateTime createdAt;
+  final DateTime updatedAt;
 
   const PresidentialActModel({
     required this.id,
     required this.title,
+    this.description,
+    this.documentUrl,
     required this.content,
-    required this.type,
-    required this.category,
-    required this.number,
-    required this.datePublished,
-    this.dateEffective,
-    required this.status,
-    this.summary,
-    this.officialJournalRef,
-    this.tags,
-    this.relatedActIds,
-    this.metadata,
+    required this.actType,
+    required this.actNumber,
+    required this.signatureDate,
+    required this.signatureLocation,
+    required this.isFeatured,
+    required this.isActive,
+    required this.showInApp,
+    required this.createdAt,
+    required this.updatedAt,
   });
 
-  factory PresidentialActModel.fromJson(Map<String, dynamic> json) =>
-      _$PresidentialActModelFromJson(json);
-
-  Map<String, dynamic> toJson() => _$PresidentialActModelToJson(this);
-
-  PresidentialAct toEntity() {
-    return PresidentialAct(
-      id: id.toString(),
-      title: title,
-      date: datePublished.toIso8601String(),
-      content: content,
-      category: category,
-      status: status,
+  factory PresidentialActModel.fromJson(Map<String, dynamic> json) {
+    return PresidentialActModel(
+      id: json['id'] as int,
+      title: json['title'] as String,
+      description: json['description'] as String?,
+      documentUrl: json['document_url'] as String?,
+      content: json['content'] as String,
+      actType: json['act_type'] as String,
+      actNumber: json['act_number'] as String,
+      signatureDate: DateTime.parse(json['signature_date'] as String),
+      signatureLocation: json['signature_location'] as String,
+      isFeatured: json['is_featured'] as bool,
+      isActive: json['is_active'] as bool,
+      showInApp: json['show_in_app'] as bool,
+      createdAt: DateTime.parse(json['created_at'] as String),
+      updatedAt: DateTime.parse(json['updated_at'] as String),
     );
   }
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'title': title,
+    'description': description,
+    'document_url': documentUrl,
+    'content': content,
+    'act_type': actType,
+    'act_number': actNumber,
+    'signature_date': signatureDate.toIso8601String(),
+    'signature_location': signatureLocation,
+    'is_featured': isFeatured,
+    'is_active': isActive,
+    'show_in_app': showInApp,
+    'created_at': createdAt.toIso8601String(),
+    'updated_at': updatedAt.toIso8601String(),
+  };
 
   @override
   bool operator ==(Object other) =>
@@ -65,7 +78,7 @@ class PresidentialActModel {
   int get hashCode => id.hashCode;
 
   @override
-  String toString() => 'PresidentialActModel(id: $id, title: $title, type: $type)';
+  String toString() => 'PresidentialActModel(id: $id, title: $title, actType: $actType)';
 
   PresidentialActModel copyWith({
     int? id,
@@ -86,18 +99,18 @@ class PresidentialActModel {
     return PresidentialActModel(
       id: id ?? this.id,
       title: title ?? this.title,
+      description: description ?? this.description,
+      documentUrl: documentUrl ?? this.documentUrl,
       content: content ?? this.content,
-      type: type ?? this.type,
-      category: category ?? this.category,
-      number: number ?? this.number,
-      datePublished: datePublished ?? this.datePublished,
-      dateEffective: dateEffective ?? this.dateEffective,
-      status: status ?? this.status,
-      summary: summary ?? this.summary,
-      officialJournalRef: officialJournalRef ?? this.officialJournalRef,
-      tags: tags ?? this.tags,
-      relatedActIds: relatedActIds ?? this.relatedActIds,
-      metadata: metadata ?? this.metadata,
+      actType: actType ?? this.actType,
+      actNumber: actNumber ?? this.actNumber,
+      signatureDate: signatureDate ?? this.signatureDate,
+      signatureLocation: signatureLocation ?? this.signatureLocation,
+      isFeatured: isFeatured ?? this.isFeatured,
+      isActive: isActive ?? this.isActive,
+      showInApp: showInApp ?? this.showInApp,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
     );
   }
 }

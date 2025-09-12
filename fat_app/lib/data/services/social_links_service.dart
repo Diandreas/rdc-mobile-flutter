@@ -37,12 +37,12 @@ class SocialLinksService {
     }
   }
 
-  Future<Either<String, List<SocialLinkModel>>> getActsByType(String actType) async {
+  Future<Either<String, List<SocialLinkModel>>> getActsByType(ActType type) async {
     final result = await getSocialLinks();
     return result.fold(
       (error) => Left(error),
       (acts) {
-        final filteredActs = acts.where((act) => act.actType == actType).toList();
+        final filteredActs = acts.where((act) => act.type == type).toList();
         return Right(filteredActs);
       },
     );
@@ -55,7 +55,7 @@ class SocialLinksService {
       (acts) {
         final Map<String, int> counts = {};
         for (final act in acts) {
-          counts[act.actType] = (counts[act.actType] ?? 0) + 1;
+          counts[act.type.value] = (counts[act.type.value] ?? 0) + 1;
         }
         return Right(counts);
       },

@@ -245,12 +245,12 @@ class _ActsScreenState extends State<ActsScreen> {
 
   Widget _buildActTypesGrid() {
     final actTypes = [
-      {'type': 'decret', 'title': 'Décrets', 'icon': Icons.description, 'color': AppColors.primaryBlue},
-      {'type': 'arrete', 'title': 'Arrêtés', 'icon': Icons.assignment, 'color': AppColors.forestGreen},
-      {'type': 'ordonnance', 'title': 'Ordonnances', 'icon': Icons.gavel, 'color': AppColors.secondaryYellow},
-      {'type': 'decision', 'title': 'Décisions', 'icon': Icons.check_circle, 'color': AppColors.accentRed},
-      {'type': 'circulaire', 'title': 'Circulaires', 'icon': Icons.loop, 'color': AppColors.lightBlue},
-      {'type': 'autre', 'title': 'Autres', 'icon': Icons.more_horiz, 'color': AppColors.warning},
+      {'type': ActType.decree, 'title': ActType.decree.label, 'icon': Icons.description, 'color': AppColors.primaryBlue},
+      {'type': ActType.order, 'title': ActType.order.label, 'icon': Icons.gavel, 'color': AppColors.forestGreen},
+      {'type': ActType.nomination, 'title': ActType.nomination.label, 'icon': Icons.person, 'color': AppColors.secondaryYellow},
+      {'type': ActType.law, 'title': ActType.law.label, 'icon': Icons.balance, 'color': AppColors.accentRed},
+      {'type': ActType.communication, 'title': ActType.communication.label, 'icon': Icons.message, 'color': AppColors.lightBlue},
+      {'type': ActType.agreement, 'title': ActType.agreement.label, 'icon': Icons.handshake, 'color': AppColors.warning},
     ];
 
     return GridView.builder(
@@ -265,7 +265,7 @@ class _ActsScreenState extends State<ActsScreen> {
       itemCount: actTypes.length,
       itemBuilder: (context, index) {
         final actType = actTypes[index];
-        final count = _actsCounts[actType['type']] ?? 0;
+        final count = _actsCounts[(actType['type'] as ActType).value] ?? 0;
         
         return Card(
           elevation: 2,
@@ -273,7 +273,7 @@ class _ActsScreenState extends State<ActsScreen> {
             borderRadius: BorderRadius.circular(12),
           ),
           child: InkWell(
-            onTap: () => _navigateToActsByType(actType['type'] as String, actType['title'] as String),
+            onTap: () => _navigateToActsByType(actType['type'] as ActType, actType['title'] as String, actType['color'] as Color),
             borderRadius: BorderRadius.circular(12),
             child: Container(
               padding: const EdgeInsets.all(16),
@@ -443,11 +443,14 @@ class _ActsScreenState extends State<ActsScreen> {
     }
   }
 
-  void _navigateToActsByType(String actType, String title) {
+  void _navigateToActsByType(ActType type, String title, Color color) {
     Navigator.push(
       context,
       MaterialPageRoute(
         builder: (context) => ActsByTypeScreen(
+          type: type,
+          title: title,
+          color: color,
           actType: actType,
           title: title,
           color: _getActTypeColor(actType),

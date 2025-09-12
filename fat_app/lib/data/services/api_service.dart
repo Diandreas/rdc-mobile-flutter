@@ -13,15 +13,50 @@ import '../models/api_response_model.dart';
 import '../models/home_data_model.dart';
 import '../../core/constants/api_config.dart';
 import '../../core/errors/exceptions.dart';
+import '../models/presidential_act_model.dart';
 
 class ApiService {
   final Dio _dio;
 
   ApiService(this._dio) {
     _dio.options.baseUrl = ApiConfig.getCurrentBaseUrl();
-    _dio.options.connectTimeout = ApiConfig.connectionTimeout;
-    _dio.options.receiveTimeout = ApiConfig.receiveTimeout;
-    _dio.options.headers.addAll(ApiConfig.defaultHeaders);
+    _dio.options.connectTimeout = const Duration(seconds: 30);
+    _dio.options.receiveTimeout = const Duration(seconds: 30);
+    _dio.options.headers.addAll({
+      'Content-Type': 'application/json',
+      'Accept': 'application/json',
+    });
+    _dio.options.validateStatus = (status) => status! < 500;
+    
+    // Configuration spécifique pour le web
+    _dio.options.extra = {
+      'withCredentials': true,
+    };
+    
+    // Ajouter un intercepteur pour gérer les erreurs
+    _dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) async {
+          // Ne pas définir sendTimeout pour les requêtes GET sur le web
+          if (options.method == 'GET') {
+            options.sendTimeout = null;
+          }
+          return handler.next(options);
+        },
+        onError: (DioException e, handler) {
+          if (e.type == DioExceptionType.connectionError) {
+            return handler.reject(
+              DioException(
+                requestOptions: e.requestOptions,
+                error: 'Erreur de connexion. Vérifiez votre connexion internet.',
+                type: e.type,
+              ),
+            );
+          }
+          return handler.next(e);
+        },
+      ),
+    );
   }
 
   // Test de l'API
@@ -41,6 +76,32 @@ class ApiService {
       return AppConfigModel.fromJson(response.data['data']);
     } catch (e) {
       throw ServerException('Erreur lors de la récupération de la configuration: $e');
+    }
+  }
+
+  // Actes présidentiels
+  Future<List<PresidentialActModel>> getPresidentialActs({
+    int page = 1,
+    String? searchQuery,
+    String? category,
+  }) async {
+    try {
+      final response = await _dio.get(ApiConfig.socialLinksEndpoint, 
+        queryParameters: {
+          'page': page,
+          if (searchQuery != null) 'search': searchQuery,
+          if (category != null) 'category': category,
+        },
+      );
+
+      if (response.data['data'] != null) {
+        return (response.data['data'] as List)
+            .map((item) => PresidentialActModel.fromJson(item))
+            .toList();
+      }
+      return [];
+    } catch (e) {
+      throw ServerException('Failed to load presidential acts: $e');
     }
   }
 

@@ -5,7 +5,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
-import 'package:intl/date_symbol_data_local.dart';
 
 import 'core/constants/colors.dart';
 import 'core/network/dio_client.dart';
@@ -13,28 +12,26 @@ import 'core/network/network_info.dart';
 import 'data/services/api_service.dart';
 import 'data/services/cache_service.dart';
 import 'data/services/storage_service.dart';
-import 'data/services/theme_service.dart';
 import 'data/repositories/content_repository.dart';
 import 'data/models/speech_model.dart';
+import 'data/models/news_model.dart';
 import 'presentation/blocs/home/home_bloc.dart';
 import 'presentation/blocs/speeches/speeches_bloc.dart';
 import 'presentation/blocs/speeches/speech_detail_bloc.dart';
 import 'presentation/blocs/quotes/quotes_bloc.dart';
+import 'presentation/screens/news/news_detail_screen.dart';
 import 'presentation/blocs/acts/presidential_acts_bloc.dart';
+import 'presentation/blocs/theme/theme_bloc.dart';
+import 'core/widgets/async_theme_bloc_provider.dart';
 import 'presentation/blocs/news/news_bloc.dart';
 import 'presentation/blocs/news/news_detail_bloc.dart';
 import 'presentation/blocs/videos/videos_bloc.dart';
-import 'presentation/blocs/videos/video_detail_bloc.dart';
 import 'presentation/blocs/photos/photos_bloc.dart';
-import 'presentation/blocs/photo_detail/photo_detail_bloc.dart';
 import 'presentation/blocs/rca_info/rca_info_bloc.dart';
-import 'presentation/blocs/theme/theme_bloc.dart';
-import 'presentation/blocs/theme/theme_event.dart';
-import 'presentation/blocs/theme/theme_state.dart';
 import 'presentation/screens/splash/splash_screen.dart';
 import 'presentation/screens/main/main_screen.dart';
 import 'presentation/screens/biography/biography_screen.dart';
-import 'presentation/screens/contact/publications_screen.dart';
+import 'presentation/screens/contact/contact_screen.dart';
 import 'presentation/screens/speeches/speeches_home_screen.dart';
 import 'presentation/screens/speeches/speeches_list_screen.dart';
 import 'presentation/screens/speeches/speech_detail_screen.dart';
@@ -45,26 +42,19 @@ import 'presentation/screens/news/news_screen.dart';
 import 'presentation/screens/photos/photos_screen.dart';
 import 'presentation/screens/rca_info/rca_info_screen.dart';
 import 'presentation/screens/api_test/api_test_screen.dart';
-import 'presentation/screens/acts/acts_screen.dart';
-import 'presentation/screens/news/news_detail_screen.dart';
-import 'presentation/screens/videos/video_detail_screen.dart';
-import 'presentation/screens/photos/photo_detail_screen.dart';
-import 'presentation/screens/webview/webview_screen.dart';
-import 'presentation/screens/settings/settings_screen.dart';
-import 'data/models/news_model.dart';
-import 'data/models/video_model.dart';
-import 'data/models/photo_model.dart';
-import 'package:fat_app/l10n/app_localizations.dart';
-import 'data/services/language_service.dart';
-import 'presentation/blocs/language/language_bloc.dart';
-import 'presentation/blocs/language/language_event.dart';
-import 'presentation/blocs/language/language_state.dart';
+import 'presentation/screens/speeches/speech_detail_screen.dart';
+import 'presentation/screens/quotes/quotes_screen.dart';
+import 'presentation/screens/news/news_screen.dart';
+import 'presentation/screens/videos/videos_screen.dart';
+import 'presentation/screens/photos/photos_screen.dart';
+import 'presentation/screens/rca_info/rca_info_screen.dart';
+import 'presentation/screens/api_test/api_test_screen.dart';
+import 'presentation/screens/acts/presidential_acts_screen.dart';
+import 'data/repositories/presidential_acts_repository.dart';
+import 'l10n/app_localizations.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  
-  // Initialize locale data for date formatting
-  initializeDateFormatting('fr_FR', null);
   
   // Configuration pour éviter les erreurs de mouse tracker sur Flutter Web
   if (kIsWeb) {
@@ -113,12 +103,6 @@ class MyApp extends StatelessWidget {
         Provider<StorageService>(
           create: (_) => StorageService(sharedPreferences),
         ),
-        Provider<ThemeService>(
-          create: (_) => ThemeService(sharedPreferences),
-        ),
-        Provider<LanguageService>(
-          create: (_) => LanguageService(sharedPreferences),
-        ),
         Provider<NetworkInfo>(
           create: (_) => NetworkInfoImpl(Connectivity()),
         ),
@@ -126,7 +110,13 @@ class MyApp extends StatelessWidget {
           update: (_, storageService, __) => CacheService(storageService),
         ),
         ProxyProvider<DioClient, ApiService>(
-          update: (_, dioClient, __) => ApiService(dioClient.dio),
+          update: (context, dioClient, __) => ApiService(dioClient.dio),
+        ),
+        ProxyProvider2<ApiService, NetworkInfo, PresidentialActsRepository>(
+          update: (context, apiService, networkInfo, __) => PresidentialActsRepository(
+            apiService: apiService,
+            networkInfo: networkInfo,
+          ),
         ),
         ProxyProvider3<ApiService, CacheService, NetworkInfo, ContentRepository>(
           update: (_, apiService, cacheService, networkInfo, __) => 
@@ -138,11 +128,18 @@ class MyApp extends StatelessWidget {
         ),
 
         // Blocs
+
         BlocProvider<HomeBloc>(
           create: (context) => HomeBloc(
             contentRepository: context.read<ContentRepository>(),
           ),
         ),
+        BlocProvider<PresidentialActsBloc>(
+          create: (context) => PresidentialActsBloc(
+            repository: context.read<PresidentialActsRepository>(),
+          ),
+        ),
+
         BlocProvider<SpeechesBloc>(
           create: (context) => SpeechesBloc(
             contentRepository: context.read<ContentRepository>(),
@@ -163,6 +160,11 @@ class MyApp extends StatelessWidget {
             context.read<ContentRepository>(),
           ),
         ),
+        BlocProvider<NewsDetailBloc>(
+          create: (context) => NewsDetailBloc(
+            context.read<ContentRepository>(),
+          ),
+        ),
         BlocProvider<VideosBloc>(
           create: (context) => VideosBloc(
             context.read<ContentRepository>(),
@@ -178,97 +180,57 @@ class MyApp extends StatelessWidget {
             contentRepository: context.read<ContentRepository>(),
           ),
         ),
-        BlocProvider<PresidentialActsBloc>(
-          create: (context) => PresidentialActsBloc(),
-        ),
-        BlocProvider<ThemeBloc>(
-          create: (context) => ThemeBloc(
-            themeService: context.read<ThemeService>(),
-          )..add(LoadThemeEvent()),
-        ),
-        BlocProvider<LanguageBloc>(
-          create: (context) => LanguageBloc(
-            languageService: context.read<LanguageService>(),
-          )..add(LoadLanguageEvent()),
-        ),
       ],
-      child: BlocBuilder<ThemeBloc, ThemeState>(
-        builder: (context, themeState) {
-          return BlocBuilder<LanguageBloc, LanguageState>(
-            builder: (context, languageState) {
-              return MaterialApp(
-                title: 'Président FAT',
-                debugShowCheckedModeBanner: false,
-                theme: AppTheme.lightTheme,
-                darkTheme: AppTheme.darkTheme,
-                themeMode: themeState.themeMode,
-                locale: languageState.locale,
-                localizationsDelegates: AppLocalizations.localizationsDelegates,
-                supportedLocales: AppLocalizations.supportedLocales,
-                initialRoute: '/splash',
-                routes: {
-                  '/splash': (context) => const SplashScreen(),
-                  '/main': (context) => const MainScreen(),
-                  '/biography': (context) => const BiographyScreen(),
-                  '/quotes': (context) => const QuotesScreen(),
-                  '/speeches': (context) => const SpeechesHomeScreen(),
-                  '/speeches-list': (context) => const SpeechesListScreen(),
-                  '/speech-detail': (context) {
-                    final speech = ModalRoute.of(context)!.settings.arguments as SpeechModel;
-                    return SpeechDetailScreen(speech: speech);
-                  },
-                  '/videos': (context) => const VideosScreen(),
-                  '/news': (context) => const NewsScreen(),
-                  '/photos': (context) => const PhotosScreen(),
-                  '/publications': (context) => const PublicationsScreen(),
-                  '/gallery': (context) => const GalleryScreen(),
-                  '/search': (context) => const Scaffold(
-                    body: Center(child: Text('Recherche - À implémenter')),
-                  ),
-                  '/settings': (context) => const SettingsScreen(),
-                  '/about': (context) => const Scaffold(
-                    body: Center(child: Text('À propos - À implémenter')),
-                  ),
-                  '/social': (context) => const Scaffold(
-                    body: Center(child: Text('Réseaux sociaux - À implémenter')),
-                  ),
-                  '/rca-info': (context) => const RcaInfoScreen(),
-                  '/api-test': (context) => const ApiTestScreen(),
-                  '/acts': (context) => const ActsScreen(),
-                  '/news-detail': (context) {
-                    final news = ModalRoute.of(context)!.settings.arguments as NewsModel;
-                    return BlocProvider<NewsDetailBloc>(
-                      create: (context) => NewsDetailBloc(context.read<ContentRepository>()),
-                      child: NewsDetailScreen(news: news),
-                    );
-                  },
-                  '/video-detail': (context) {
-                    final video = ModalRoute.of(context)!.settings.arguments as VideoModel;
-                    return BlocProvider(
-                      create: (context) => VideoDetailBloc(context.read<ContentRepository>()),
-                      child: VideoDetailScreen(video: video),
-                    );
-                  },
-                  '/photo-detail': (context) {
-                    final photo = ModalRoute.of(context)!.settings.arguments as PhotoModel;
-                    return BlocProvider(
-                      create: (context) => PhotoDetailBloc(context.read<ContentRepository>()),
-                      child: PhotoDetailScreen(photo: photo),
-                    );
-                  },
-                  '/webview': (context) {
-                    final args = ModalRoute.of(context)!.settings.arguments as Map<String, String>;
-                    return WebViewScreen(
-                      url: args['url']!,
-                      title: args['title']!,
-                    );
-                  },
-                },
-              );
-            },
-          );
+      child: AsyncThemeBlocProvider(
+        child: MaterialApp(
+        title: 'Président FAT',
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.lightTheme,
+        darkTheme: AppTheme.darkTheme,
+        themeMode: ThemeMode.system,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        initialRoute: '/splash',
+        routes: {
+          '/splash': (context) => const SplashScreen(),
+          '/main': (context) => const MainScreen(),
+          '/biography': (context) => const BiographyScreen(),
+          '/quotes': (context) => const QuotesScreen(),
+          '/speeches': (context) => const SpeechesHomeScreen(),
+          '/speeches-list': (context) => const SpeechesListScreen(),
+          '/speech-detail': (context) {
+            final speech = ModalRoute.of(context)!.settings.arguments as SpeechModel;
+            return SpeechDetailScreen(speech: speech);
+          },
+          '/videos': (context) => const VideosScreen(),
+          '/news': (context) => const NewsScreen(),
+          '/photos': (context) => const PhotosScreen(),
+          '/contact': (context) => const ContactScreen(),
+          '/gallery': (context) => const GalleryScreen(),
+          '/search': (context) => const Scaffold(
+            body: Center(child: Text('Recherche - À implémenter')),
+          ),
+          '/settings': (context) => const Scaffold(
+            body: Center(child: Text('Paramètres - À implémenter')),
+          ),
+          '/about': (context) => const Scaffold(
+            body: Center(child: Text('À propos - À implémenter')),
+          ),
+          '/social': (context) => const Scaffold(
+            body: Center(child: Text('Réseaux sociaux - À implémenter')),
+          ),
+          '/rca-info': (context) => const RcaInfoScreen(),
+          '/api-test': (context) => const ApiTestScreen(),
+          '/acts': (context) => const PresidentialActsScreen(),
+          '/news-detail': (context) {
+            final news = ModalRoute.of(context)!.settings.arguments as NewsModel;
+            return NewsDetailScreen(news: news);
+          },
+          '/publications': (context) => const Scaffold(
+            body: Center(child: Text('Publications - À implémenter')),
+          ),
         },
-      ),
+      )),
     );
   }
 }

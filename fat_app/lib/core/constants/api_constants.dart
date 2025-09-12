@@ -18,7 +18,7 @@ class ApiConstants {
   static const String searchEndpoint = '/search';
   static const String contactEndpoint = '/contact';
   static const String appConfigEndpoint = '/app/config';
-  static const String presidentialActsEndpoint = '/presidential-acts';
+  static const String presidentialActsEndpoint = '/social-links';
   static const String nominationsEndpoint = '/nominations';
   
   // Headers
