@@ -28,7 +28,9 @@ import 'presentation/blocs/news/news_detail_bloc.dart';
 import 'presentation/blocs/videos/videos_bloc.dart';
 import 'presentation/blocs/photos/photos_bloc.dart';
 import 'presentation/blocs/rca_info/rca_info_bloc.dart';
+import 'presentation/blocs/publications/publications_bloc.dart';
 import 'presentation/screens/splash/splash_screen.dart';
+import 'presentation/screens/publications/publications_screen.dart';
 import 'presentation/screens/main/main_screen.dart';
 import 'presentation/screens/biography/biography_screen.dart';
 import 'presentation/screens/contact/contact_screen.dart';
@@ -180,6 +182,11 @@ class MyApp extends StatelessWidget {
             contentRepository: context.read<ContentRepository>(),
           ),
         ),
+        BlocProvider<PublicationsBloc>(
+          create: (context) => PublicationsBloc(
+            contentRepository: context.read<ContentRepository>(),
+          ),
+        ),
       ],
       child: AsyncThemeBlocProvider(
         child: MaterialApp(
@@ -226,9 +233,7 @@ class MyApp extends StatelessWidget {
             final news = ModalRoute.of(context)!.settings.arguments as NewsModel;
             return NewsDetailScreen(news: news);
           },
-          '/publications': (context) => const Scaffold(
-            body: Center(child: Text('Publications - À implémenter')),
-          ),
+          '/publications': (context) => const PublicationsScreen(),
         },
       )),
     );

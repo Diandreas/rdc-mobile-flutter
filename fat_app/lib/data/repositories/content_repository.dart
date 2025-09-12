@@ -7,6 +7,7 @@ import '../models/quote_model.dart';
 import '../models/biography_model.dart';
 import '../models/contact_model.dart';
 import '../models/social_link_model.dart';
+import '../models/publication_model.dart';
 import '../models/api_response_model.dart';
 import '../models/home_data_model.dart';
 import '../services/api_service.dart';
@@ -276,6 +277,20 @@ class ContentRepository {
       return Right(result);
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));
+    }
+  }
+
+  // Publications
+  Future<List<PublicationModel>> getPublications() async {
+    if (await _networkInfo.isConnected) {
+      try {
+        final result = await _apiService.getPublications();
+        return result;
+      } on ServerException {
+        rethrow;
+      }
+    } else {
+      throw const ServerException('Pas de connexion Internet');
     }
   }
 }
