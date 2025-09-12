@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../../data/models/video_model.dart';
 import '../../../core/constants/colors.dart';
 import '../../../core/utils/date_utils.dart';
@@ -14,16 +15,45 @@ class VideoCard extends StatelessWidget {
     this.onTap,
   });
 
+  Uri _resolveVideoUri() {
+    // Prefer explicit URL from API (video_url or url)
+    String link = video.primaryUrl.trim();
+
+    // If empty, try to build from YouTube ID
+    if (link.isEmpty && (video.youtubeId != null && video.youtubeId!.isNotEmpty)) {
+      link = 'https://www.youtube.com/watch?v=${video.youtubeId}';
+    }
+
+    // Ensure scheme
+    if (!link.startsWith('http://') && !link.startsWith('https://')) {
+      link = 'https://$link';
+    }
+
+    return Uri.parse(link);
+  }
+
+  Future<void> _launchVideoUrl() async {
+    final uri = _resolveVideoUri();
+    final launched = await launchUrl(
+      uri,
+      mode: LaunchMode.externalApplication,
+      webOnlyWindowName: '_blank',
+    );
+    if (!launched) {
+      throw Exception('Could not launch $uri');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Card(
       elevation: 4,
-      shadowColor: AppColors.primaryBlue.withOpacity(0.2),
+      shadowColor: AppColors.primaryBlue.withValues(alpha: 0.2),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
       ),
       child: InkWell(
-        onTap: onTap,
+        onTap: onTap ?? _launchVideoUrl,
         borderRadius: BorderRadius.circular(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -46,7 +76,7 @@ class VideoCard extends StatelessWidget {
                 Positioned.fill(
                   child: Container(
                     decoration: BoxDecoration(
-                      color: Colors.black.withOpacity(0.3),
+                      color: Colors.black.withValues(alpha: 0.3),
                       borderRadius: const BorderRadius.only(
                         topLeft: Radius.circular(16),
                         topRight: Radius.circular(16),
@@ -60,7 +90,7 @@ class VideoCard extends StatelessWidget {
                           shape: BoxShape.circle,
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black.withOpacity(0.3),
+                              color: Colors.black.withValues(alpha: 0.3),
                               blurRadius: 8,
                               offset: const Offset(0, 2),
                             ),
@@ -87,7 +117,7 @@ class VideoCard extends StatelessWidget {
                         vertical: 2,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.black.withOpacity(0.7),
+                        color: Colors.black.withValues(alpha: 0.7),
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text(
@@ -124,9 +154,9 @@ class VideoCard extends StatelessWidget {
                     const SizedBox(height: 4),
                     
                     // Description
-                    if (video.description.isNotEmpty) ...[
+                    if (video.description?.isNotEmpty == true) ...[
                       Text(
-                        video.description,
+                        video.description!,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: AppColors.textSecondary(context),
                         ),

@@ -219,10 +219,21 @@ class ApiService {
       if (featured != null) queryParameters['featured'] = featured;
       if (search != null) queryParameters['search'] = search;
 
+      final endpoint = ApiConfig.videosEndpoint;
       final response = await _dio.get(
-        ApiConfig.videosEndpoint,
+        endpoint,
         queryParameters: queryParameters,
       );
+
+      // Diagnostics
+      try {
+        final base = ApiConfig.getCurrentBaseUrl();
+        final fullUrl = '$base$endpoint';
+        final dataList = (response.data is Map && response.data['data'] is List)
+            ? (response.data['data'] as List)
+            : [];
+        print('[VideosAPI] GET $fullUrl?${queryParameters} -> status: ${response.statusCode}, items: ${dataList.length}');
+      } catch (_) {}
 
       return PaginatedResponse.fromJson(
         response.data,

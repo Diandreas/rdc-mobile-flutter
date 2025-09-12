@@ -35,7 +35,7 @@ class ActCard extends StatelessWidget {
               end: Alignment.bottomRight,
               colors: [
                 AppColors.cardBackground(context),
-                AppColors.cardBackground(context).withOpacity(0.95),
+                AppColors.cardBackground(context).withValues(alpha: 0.95),
               ],
             ),
           ),
@@ -79,7 +79,7 @@ class ActCard extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                     decoration: BoxDecoration(
-                      color: _getStatusColor().withOpacity(0.1),
+                      color: _getStatusColor().withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
@@ -97,7 +97,7 @@ class ActCard extends StatelessWidget {
               const SizedBox(height: 12),
               
               // Act number and reference
-              if (act.number.isNotEmpty)
+              if (act.actNumber.isNotEmpty)
                 Row(
                   children: [
                     Icon(
@@ -107,23 +107,13 @@ class ActCard extends StatelessWidget {
                     ),
                     const SizedBox(width: 4),
                     Text(
-                      act.number,
+                      act.actNumber,
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w500,
                         color: AppColors.textLight(context),
                       ),
                     ),
-                    if (act.officialJournalRef?.isNotEmpty == true) ...[
-                      const SizedBox(width: 8),
-                      Text(
-                        '• ${act.officialJournalRef}',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AppColors.textLight(context),
-                        ),
-                      ),
-                    ],
                   ],
                 ),
               
@@ -143,10 +133,10 @@ class ActCard extends StatelessWidget {
               
               const SizedBox(height: 8),
               
-              // Summary
-              if (act.summary?.isNotEmpty == true)
+              // Summary / Description
+              if (act.description?.isNotEmpty == true)
                 Text(
-                  act.summary!,
+                  act.description!,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: AppColors.textSecondary(context),
                     height: 1.4,
@@ -157,27 +147,7 @@ class ActCard extends StatelessWidget {
               
               const SizedBox(height: 12),
               
-              // Tags
-              if (act.tags?.isNotEmpty == true)
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 4,
-                  children: act.tags!.take(3).map((tag) => Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: AppColors.lightBlue.withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: Text(
-                      '#$tag',
-                      style: TextStyle(
-                        fontSize: 10,
-                        color: AppColors.lightBlue,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  )).toList(),
-                ),
+              // Tags (non disponibles dans le modèle actuel) – section masquée
               
               const SizedBox(height: 12),
               
@@ -191,7 +161,7 @@ class ActCard extends StatelessWidget {
                   ),
                   const SizedBox(width: 4),
                   Text(
-                    'Publié le ${AppDateUtils.formatDate(act.datePublished)}',
+                    'Signé le ${AppDateUtils.formatDate(act.signatureDate)}',
                     style: TextStyle(
                       fontSize: 12,
                       color: AppColors.textLight(context),
@@ -201,7 +171,7 @@ class ActCard extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                     decoration: BoxDecoration(
-                      color: _getCategoryColor().withOpacity(0.1),
+                      color: _getCategoryColor().withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(6),
                     ),
                     child: Text(
@@ -216,30 +186,7 @@ class ActCard extends StatelessWidget {
                 ],
               ),
               
-              // Effective date if different from published date
-              if (act.dateEffective != null && 
-                  act.dateEffective!.isAfter(act.datePublished))
-                Padding(
-                  padding: const EdgeInsets.only(top: 4),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.schedule,
-                        size: 14,
-                        color: AppColors.warningColor(context),
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        'Effectif le ${AppDateUtils.formatDate(act.dateEffective!)}',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AppColors.warningColor(context),
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+              // Dates supplémentaires – non disponibles dans le modèle actuel
             ],
           ),
         ),
@@ -248,11 +195,13 @@ class ActCard extends StatelessWidget {
   }
 
   IconData _getTypeIcon() {
-    switch (act.type) {
+    switch (act.actType) {
       case 'decree':
         return Icons.description;
       case 'order':
         return Icons.gavel;
+      case 'nomination':
+        return Icons.badge;
       case 'law':
         return Icons.balance;
       case 'communication':
@@ -265,11 +214,13 @@ class ActCard extends StatelessWidget {
   }
 
   String _getTypeLabel() {
-    switch (act.type) {
+    switch (act.actType) {
       case 'decree':
         return 'Décret';
       case 'order':
         return 'Ordonnance';
+      case 'nomination':
+        return 'Nomination';
       case 'law':
         return 'Loi';
       case 'communication':
@@ -282,37 +233,17 @@ class ActCard extends StatelessWidget {
   }
 
   Color _getStatusColor() {
-    switch (act.status) {
-      case 'active':
-        return AppColors.success;
-      case 'abrogated':
-        return AppColors.accentRed;
-      case 'suspended':
-        return AppColors.warningColor(null);
-      case 'draft':
-        return AppColors.infoColor(null);
-      default:
-        return AppColors.textLight(null);
-    }
+    // Le modèle ne fournit pas un champ de statut explicite; on déduit à partir de isActive
+    return act.isActive ? AppColors.success : AppColors.accentRed;
   }
 
   String _getStatusLabel() {
-    switch (act.status) {
-      case 'active':
-        return 'En vigueur';
-      case 'abrogated':
-        return 'Abrogé';
-      case 'suspended':
-        return 'Suspendu';
-      case 'draft':
-        return 'Projet';
-      default:
-        return 'Inconnu';
-    }
+    return act.isActive ? 'En vigueur' : 'Inactif';
   }
 
   Color _getCategoryColor() {
-    switch (act.category) {
+    // Utilise le type d'acte comme catégorie d'affichage
+    switch (act.actType) {
       case 'institutional':
         return AppColors.primaryBlue;
       case 'economic':
@@ -322,18 +253,31 @@ class ActCard extends StatelessWidget {
       case 'defense':
         return AppColors.accentRed;
       case 'justice':
-        return AppColors.purpleAccent;
+        return AppColors.darkBlue;
       case 'diplomatic':
         return AppColors.lightBlue;
       case 'administrative':
         return AppColors.orangeAccent;
+      case 'decree':
+        return AppColors.primaryBlue;
+      case 'order':
+        return AppColors.orangeAccent;
+      case 'nomination':
+        return AppColors.lightBlue;
+      case 'law':
+        return AppColors.forestGreen;
+      case 'communication':
+        return AppColors.secondaryYellow;
+      case 'agreement':
+        return AppColors.darkBlue;
       default:
-        return AppColors.textLight(null);
+        return AppColors.textLightLight;
     }
   }
 
   String _getCategoryLabel() {
-    switch (act.category) {
+    // Utilise le type ou une catégorie dérivée pour l'étiquette
+    switch (act.actType) {
       case 'institutional':
         return 'Institutionnel';
       case 'economic':
@@ -348,6 +292,18 @@ class ActCard extends StatelessWidget {
         return 'Diplomatique';
       case 'administrative':
         return 'Administratif';
+      case 'decree':
+        return 'Décret';
+      case 'order':
+        return 'Ordonnance';
+      case 'nomination':
+        return 'Nomination';
+      case 'law':
+        return 'Loi';
+      case 'communication':
+        return 'Communiqué';
+      case 'agreement':
+        return 'Accord';
       default:
         return 'Autre';
     }

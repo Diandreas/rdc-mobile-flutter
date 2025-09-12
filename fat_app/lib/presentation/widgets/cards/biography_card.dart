@@ -38,7 +38,7 @@ class BiographyCard extends StatelessWidget {
                   placeholder: (context, url) => Container(
                     width: 80,
                     height: 80,
-                    color: AppColors.border,
+                    color: AppColors.border(context),
                     child: const Center(
                       child: CircularProgressIndicator(),
                     ),
@@ -46,7 +46,7 @@ class BiographyCard extends StatelessWidget {
                   errorWidget: (context, url, error) => Container(
                     width: 80,
                     height: 80,
-                    color: AppColors.border,
+                    color: AppColors.border(context),
                     child: const Icon(Icons.person),
                   ),
                 ),
@@ -64,7 +64,7 @@ class BiographyCard extends StatelessWidget {
                       biography.name,
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.bold,
-                        color: AppColors.textPrimary,
+                        color: AppColors.textPrimary(context),
                       ),
                     ),
                     
@@ -74,16 +74,16 @@ class BiographyCard extends StatelessWidget {
                     if (biography.birthDate != null) ...[
                       Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.cake,
                             size: 16,
-                            color: AppColors.textSecondary,
+                            color: AppColors.textSecondary(context),
                           ),
                           const SizedBox(width: 4),
                           Text(
                             biography.birthDate!,
                             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: AppColors.textSecondary,
+                              color: AppColors.textSecondary(context),
                             ),
                           ),
                         ],
@@ -95,17 +95,17 @@ class BiographyCard extends StatelessWidget {
                     if (biography.birthPlace != null) ...[
                       Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.location_on,
                             size: 16,
-                            color: AppColors.textSecondary,
+                            color: AppColors.textSecondary(context),
                           ),
                           const SizedBox(width: 4),
                           Expanded(
                             child: Text(
                               biography.birthPlace!,
                               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                color: AppColors.textSecondary,
+                                color: AppColors.textSecondary(context),
                               ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -121,7 +121,7 @@ class BiographyCard extends StatelessWidget {
                       Text(
                         biography.education!,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: AppColors.textSecondary,
+                          color: AppColors.textSecondary(context),
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -130,7 +130,7 @@ class BiographyCard extends StatelessWidget {
                       Text(
                         biography.career!,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: AppColors.textSecondary,
+                          color: AppColors.textSecondary(context),
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -141,9 +141,9 @@ class BiographyCard extends StatelessWidget {
               ),
               
               // Icône de navigation
-              const Icon(
+              Icon(
                 Icons.chevron_right,
-                color: AppColors.textLight,
+                color: AppColors.textLight(context),
               ),
             ],
           ),

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pull_to_refresh/pull_to_refresh.dart';
-import '../../../data/models/video_model.dart';
 import '../../blocs/videos/videos_bloc.dart';
 import '../../widgets/cards/video_card.dart';
 import '../../widgets/common/loading_widget.dart';
@@ -169,7 +168,6 @@ class _VideosScreenState extends State<VideosScreen> {
                       duration: const Duration(milliseconds: 200),
                       child: VideoCard(
                         video: video,
-                        onTap: () => _navigateToVideoDetail(video),
                       ),
                     );
                   },
@@ -258,11 +256,5 @@ class _VideosScreenState extends State<VideosScreen> {
     );
   }
 
-  void _navigateToVideoDetail(VideoModel video) {
-    Navigator.pushNamed(
-      context,
-      '/video-detail',
-      arguments: video,
-    );
-  }
+  // Navigation vers un écran de détail n'est plus utilisée: l'ouverture se fait via le lien externe géré dans VideoCard
 }
