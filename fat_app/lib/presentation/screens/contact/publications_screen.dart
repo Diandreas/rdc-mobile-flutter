@@ -1,15 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:dio/dio.dart';
+import 'package:share_plus/share_plus.dart';
+
 import '../../../core/constants/colors.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/constants/api_config.dart';
-import '../../../core/utils/app_utils.dart';
+import '../../../core/errors/exceptions.dart';
 import '../../../data/services/api_service.dart';
 import '../../../data/models/publication_model.dart';
-import 'package:share_plus/share_plus.dart';
-import '../../../core/errors/exceptions.dart';
 import '../../widgets/common/custom_app_bar.dart';
+import '../../widgets/common/loading_widget.dart';
+import '../../widgets/pdf_thumbnail_preview.dart';
 import '../../widgets/common/loading_widget.dart';
 
 class PublicationsScreen extends StatefulWidget {
@@ -149,6 +151,19 @@ class _PublicationsScreenState extends State<PublicationsScreen> {
   }
 
   Widget _buildPublicationCard(PublicationModel publication) {
+    // Construire l'URL complète du PDF
+    String pdfUrl = publication.filePath;
+    debugPrint('URL du fichier PDF original: $pdfUrl');
+    
+    if (!pdfUrl.startsWith('http')) {
+      final baseUrl = ApiConfig.getCurrentBaseUrl();
+      debugPrint('URL de base de l\'API: $baseUrl');
+      pdfUrl = '$baseUrl$pdfUrl';
+    }
+    
+    pdfUrl = pdfUrl.replaceAll(RegExp(r'(?<!:)/+'), '/');
+    debugPrint('URL complète du PDF après formatage: $pdfUrl');
+
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
@@ -163,104 +178,153 @@ class _PublicationsScreenState extends State<PublicationsScreen> {
           ),
         ],
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: AppColors.primaryBlue.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Icon(
-                    Icons.picture_as_pdf,
-                    color: AppColors.primaryBlue,
-                    size: 24,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Aperçu PDF
+          ClipRRect(
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
+            child: SizedBox(
+              height: 200,
+              child: PdfThumbnailPreview(
+                pdfUrl: pdfUrl,
+                height: 200,
+                width: double.infinity,
+                fit: BoxFit.cover,
+                onTap: () => _downloadPublication(publication),
+                placeholder: Container(
+                  color: Colors.grey[200],
+                  child: const Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        CircularProgressIndicator(),
+                        SizedBox(height: 8),
+                        Text('Chargement de l\'aperçu...', 
+                          style: TextStyle(color: Colors.grey, fontSize: 12)),
+                      ],
+                    ),
                   ),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
+                errorWidget: Container(
+                  color: Colors.grey[100],
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text(
-                        publication.title,
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.textPrimary(context),
-                        ),
-                      ),
-                      if (publication.formattedDate.isNotEmpty) ...[
-                        const SizedBox(height: 4),
-                        Text(
-                          publication.formattedDate,
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: AppColors.textSecondary(context),
-                          ),
-                        ),
-                      ],
+                      Icon(Icons.picture_as_pdf, size: 36, color: Colors.grey[400]),
+                      const SizedBox(height: 8),
+                      const Text('Aperçu non disponible', 
+                        style: TextStyle(color: Colors.grey, fontSize: 12)),
                     ],
                   ),
                 ),
-              ],
-            ),
-            
-            if (publication.description != null && publication.description!.isNotEmpty) ...[
-              const SizedBox(height: 12),
-              Text(
-                publication.description!,
-                style: TextStyle(
-                  fontSize: 14,
-                  color: AppColors.textSecondary(context),
-                  height: 1.4,
-                ),
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
               ),
-            ],
-            
-            const SizedBox(height: 16),
-            
-            Row(
+            ),
+          ),
+          
+          // Détails de la publication
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: ElevatedButton.icon(
-                    onPressed: () => _downloadPublication(publication),
-                    icon: const Icon(Icons.download, size: 20),
-                    label: const Text('Télécharger PDF'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primaryBlue,
-                      foregroundColor: AppColors.pureWhite,
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: AppColors.primaryBlue.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Icon(
+                        Icons.picture_as_pdf,
+                        color: AppColors.primaryBlue,
+                        size: 20,
                       ),
                     ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                IconButton(
-                  onPressed: () => _sharePublication(publication),
-                  icon: const Icon(Icons.share),
-                  style: IconButton.styleFrom(
-                    backgroundColor: AppColors.cardBackground(context),
-                    foregroundColor: AppColors.primaryBlue,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      side: BorderSide(color: AppColors.border(context)),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            publication.title,
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.textPrimary(context),
+                            ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          if (publication.formattedDate.isNotEmpty) ...[
+                            const SizedBox(height: 4),
+                            Text(
+                              publication.formattedDate,
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: AppColors.textSecondary(context),
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
                     ),
+                  ],
+                ),
+                
+                if (publication.description != null && publication.description!.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  Text(
+                    publication.description!,
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: AppColors.textSecondary(context),
+                      height: 1.4,
+                    ),
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
                   ),
+                ],
+                
+                const SizedBox(height: 16),
+                
+                Row(
+                  children: [
+                    Expanded(
+                      child: ElevatedButton.icon(
+                        onPressed: () => _downloadPublication(publication),
+                        icon: const Icon(Icons.download, size: 20),
+                        label: const Text('Télécharger PDF'),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.primaryBlue,
+                          foregroundColor: AppColors.pureWhite,
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    IconButton(
+                      onPressed: () => _sharePublication(publication),
+                      icon: const Icon(Icons.share),
+                      style: IconButton.styleFrom(
+                        backgroundColor: AppColors.cardBackground(context),
+                        foregroundColor: AppColors.primaryBlue,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          side: BorderSide(color: AppColors.border(context)),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

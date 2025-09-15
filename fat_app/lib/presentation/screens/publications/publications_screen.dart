@@ -7,6 +7,8 @@ import '../../blocs/publications/publications_bloc.dart';
 import '../../blocs/publications/publications_event.dart';
 import '../../blocs/publications/publications_state.dart';
 import '../../widgets/common/loading_widget.dart';
+import '../../../core/constants/api_config.dart';
+import '../../widgets/pdf_thumbnail_preview.dart';
 
 class PublicationsScreen extends StatefulWidget {
   const PublicationsScreen({super.key});
@@ -63,35 +65,84 @@ class _PublicationsScreenState extends State<PublicationsScreen> {
         itemCount: publications.length,
         itemBuilder: (context, index) {
           final publication = publications[index];
+          // Construire l'URL complète du PDF
+          String pdfUrl = publication.filePath;
+          if (!pdfUrl.startsWith('http')) {
+            pdfUrl = '${ApiConfig.getCurrentBaseUrl()}$pdfUrl';
+          }
+          pdfUrl = pdfUrl.replaceAll(RegExp(r'(?<!:)/+'), '/');
+
+          final fileName = publication.filePath.split('/').isNotEmpty
+              ? publication.filePath.split('/').last
+              : publication.title;
+
           return Card(
-            margin: const EdgeInsets.all(8.0),
-            child: ListTile(
-              title: Text(publication.title),
-              subtitle: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (publication.description != null)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 4.0),
-                      child: Text(publication.description!),
+            margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ClipRRect(
+                  borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
+                  child: SizedBox(
+                    height: 260,
+                    child: PdfThumbnailPreview(
+                      pdfUrl: pdfUrl,
+                      width: double.infinity,
+                      height: 260,
+                      fit: BoxFit.contain,
+                      onTap: () {
+                        _downloadPublication(publication);
+                      },
+                      placeholder: Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: const [
+                            CircularProgressIndicator(),
+                            SizedBox(height: 8),
+                            Text('Chargement de l\'aperçu...'),
+                          ],
+                        ),
+                      ),
                     ),
-                  Text(
-                    'Date de publication: ${publication.formattedDate}',
-                    style: Theme.of(context).textTheme.bodySmall,
                   ),
-                ],
-              ),
-              trailing: ElevatedButton.icon(
-                icon: const Icon(Icons.picture_as_pdf),
-                label: const Text('PDF'),
-                onPressed: () {
-                  _downloadPublication(publication);
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Theme.of(context).colorScheme.primary,
-                  foregroundColor: Theme.of(context).colorScheme.onPrimary,
                 ),
-              ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 6),
+                  child: Text(
+                    publication.title,
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                  child: Text(
+                    fileName,
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodySmall,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 14),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      ElevatedButton.icon(
+                        icon: const Icon(Icons.picture_as_pdf),
+                        label: const Text('Ouvrir le PDF'),
+                        onPressed: () => _downloadPublication(publication),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
           );
         },
@@ -100,7 +151,13 @@ class _PublicationsScreenState extends State<PublicationsScreen> {
   }
 
   Future<void> _downloadPublication(PublicationModel publication) async {
-    final Uri url = Uri.parse(publication.filePath);
+    // Construire la même URL complète que pour l'aperçu
+    String pdfUrl = publication.filePath;
+    if (!pdfUrl.startsWith('http')) {
+      pdfUrl = '${ApiConfig.getCurrentBaseUrl()}$pdfUrl';
+    }
+    pdfUrl = pdfUrl.replaceAll(RegExp(r'(?<!:)/+'), '/');
+    final Uri url = Uri.parse(pdfUrl);
     try {
       // Pour le web, on ouvre le PDF dans un nouvel onglet
       await launchUrl(

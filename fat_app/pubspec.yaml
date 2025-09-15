@@ -74,6 +74,9 @@ dependencies:
   get: ^4.6.6
   flutter_riverpod: ^2.6.1
   flutter_gen: any
+  
+  # PDF
+  pdfx: ^2.9.2
 
 dev_dependencies:
   flutter_test:

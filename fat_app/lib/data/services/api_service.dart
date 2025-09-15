@@ -275,6 +275,34 @@ class ApiService {
         ApiConfig.photosEndpoint,
         queryParameters: queryParameters,
       );
+      // Diagnostics détaillés pour Photos
+      try {
+        final base = ApiConfig.getCurrentBaseUrl();
+        final endpoint = ApiConfig.photosEndpoint;
+        final fullUrl = '$base$endpoint';
+        final status = response.statusCode;
+        final bodyType = response.data.runtimeType;
+        final dataNode = (response.data is Map) ? (response.data['data']) : null;
+        final items = (dataNode is List) ? dataNode : <dynamic>[];
+        print('[PhotosAPI] GET $fullUrl?${queryParameters} -> status: $status, bodyType: $bodyType, items: ${items.length}');
+        if (items.isNotEmpty) {
+          final first = items.first as Map<String, dynamic>;
+          print('[PhotosAPI] sample keys: ${first.keys.toList()}');
+          print('[PhotosAPI] image_url: ${first['image_url']}');
+          print('[PhotosAPI] thumbnail_url: ${first['thumbnail_url']}');
+          print('[PhotosAPI] title: ${first['title']}, description: ${first['description']}');
+          print('[PhotosAPI] published_at: ${first['published_at']}, created_at: ${first['created_at']}');
+        } else {
+          print('[PhotosAPI] Aucun élément dans data');
+        }
+        if (response.data is Map && response.data['meta'] != null) {
+          print('[PhotosAPI] meta: ${response.data['meta']}');
+        } else {
+          print('[PhotosAPI] meta: absent');
+        }
+      } catch (e) {
+        print('[PhotosAPI][diag-error] $e');
+      }
 
       return PaginatedResponse.fromJson(
         response.data,

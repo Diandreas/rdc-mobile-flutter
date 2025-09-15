@@ -16,6 +16,23 @@ class PhotoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Choisir la meilleure URL disponible (miniature si fournie, sinon l'image principale)
+    final String imageUrlToUse =
+        (photo.thumbnailUrl != null && photo.thumbnailUrl!.isNotEmpty)
+            ? photo.thumbnailUrl!
+            : photo.imageUrl;
+
+    // Certains CDN (ex: Facebook scontent) filtrent selon l'User-Agent/Referer.
+    final Map<String, String> httpHeaders = {
+      'User-Agent':
+          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36',
+      'Accept': 'image/avif,image/webp,image/apng,image/*,*/*;q=0.8',
+      // Referer facultatif mais utile pour certains hôtes
+      'Referer': 'https://www.facebook.com/',
+      'Accept-Language': 'fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7',
+      'Connection': 'keep-alive',
+    };
+
     return Card(
       elevation: 4,
       shadowColor: AppColors.primaryBlue.withValues(alpha: 0.2),
@@ -37,28 +54,69 @@ class PhotoCard extends StatelessWidget {
                 ),
                 child: Stack(
                   children: [
-                    CachedNetworkImage(
-                      imageUrl: photo.imageUrl,
-                      fit: BoxFit.cover,
-                      width: double.infinity,
-                      height: double.infinity,
-                      placeholder: (context, url) => Container(
+                    if (imageUrlToUse.isEmpty)
+                      Container(
                         color: AppColors.border(context),
-                        child: const Center(
-                          child: CircularProgressIndicator(
-                            color: AppColors.primaryBlue,
-                          ),
-                        ),
-                      ),
-                      errorWidget: (context, url, error) => Container(
-                        color: AppColors.border(context),
+                        alignment: Alignment.center,
                         child: const Icon(
                           Icons.photo_library,
                           color: AppColors.primaryBlue,
-                          size: 48,
+                          size: 40,
+                        ),
+                      )
+                    else
+                      CachedNetworkImage(
+                        imageUrl: imageUrlToUse,
+                        fit: BoxFit.cover,
+                        width: double.infinity,
+                        height: double.infinity,
+                        httpHeaders: httpHeaders,
+                        placeholder: (context, url) => Container(
+                          color: AppColors.border(context),
+                          child: const Center(
+                            child: CircularProgressIndicator(
+                              color: AppColors.primaryBlue,
+                            ),
+                          ),
+                        ),
+                        errorWidget: (context, url, error) => Container(
+                          color: AppColors.border(context),
+                          alignment: Alignment.center,
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Icons.broken_image_outlined,
+                                color: AppColors.primaryBlue,
+                                size: 40,
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                'Image indisponible',
+                                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                      color: AppColors.primaryBlue,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              const SizedBox(height: 2),
+                              // Affiche un petit message technique en debug pour comprendre les erreurs CDN
+                              Text(
+                                '${error}'.split('\n').first,
+                                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                                      color: AppColors.textLight(context),
+                                      fontSize: 10,
+                                    ),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                textAlign: TextAlign.center,
+                              ),
+                            ],
+                          ),
                         ),
                       ),
-                    ),
                     
                     // Overlay avec effet hover
                     Positioned.fill(

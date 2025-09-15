@@ -1,10 +1,7 @@
 // Configuration pour se connecter au backend Laravel
 class ApiConfig {
   // URL de base de votre API Laravel
-  static const bool useSecureProtocol = false;
-  static const String _host = 'fatrca.srv696182.hstgr.cloud';
-  static const String _path = '/api/v1';
-  static String get baseUrl => '${useSecureProtocol ? 'https' : 'http'}://$_host$_path';
+  static const String baseUrl = 'https://fatrca.srv696182.hstgr.cloud/api/v1';
   
   // Endpoints d'authentification
   static const String authLoginEndpoint = '/auth/login';

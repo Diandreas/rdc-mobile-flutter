@@ -7,16 +7,18 @@ part 'photo_model.g.dart';
 class PhotoModel {
   final int id;
   final String title;
+  @JsonKey(defaultValue: '')
   final String description;
-  @JsonKey(name: 'image_url')
+  @JsonKey(name: 'image_url', defaultValue: '')
   final String imageUrl;
   final CategoryModel? category;
   @JsonKey(name: 'is_featured')
   final bool isFeatured;
   @JsonKey(name: 'published_at')
   final String? publishedAt;
-  @JsonKey(name: 'created_at')
+  @JsonKey(name: 'created_at', defaultValue: '')
   final String createdAt;
+  @JsonKey(name: 'thumbnail_url')
   final String? thumbnailUrl;
   final String? author;
   final String? location;
