@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:fat_app/l10n/app_localizations.dart';
 import '../home/home_screen.dart';
 import '../../../core/constants/colors.dart';
 import '../../../core/constants/app_constants.dart';
-import '../quotes/quotes_screen.dart';
-import '../../widgets/common/theme_toggle_button.dart';
-import 'package:fat_app/l10n/app_localizations.dart';
+import '../settings/settings_screen.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
@@ -20,7 +20,7 @@ class _MainScreenState extends State<MainScreen> {
 
   final List<Widget> _screens = [
     const HomeScreen(),
-    const QuotesScreen(),
+    const SettingsScreen(),
   ];
 
   late final List<BottomNavigationBarItem> _navItems;
@@ -37,12 +37,12 @@ class _MainScreenState extends State<MainScreen> {
       BottomNavigationBarItem(
         icon: const Icon(Icons.home_outlined),
         activeIcon: const Icon(Icons.home),
-        label: AppLocalizations.of(context)!.home,
+        label: AppLocalizations.of(context)?.home ?? 'Accueil',
       ),
       BottomNavigationBarItem(
-        icon: const Icon(Icons.format_quote_outlined),
-        activeIcon: const Icon(Icons.format_quote),
-        label: AppLocalizations.of(context)!.quotes,
+        icon: const Icon(Icons.settings_outlined),
+        activeIcon: const Icon(Icons.settings),
+        label: AppLocalizations.of(context)?.settings ?? 'Paramètres',
       ),
     ];
   }
@@ -194,8 +194,6 @@ class _MainScreenState extends State<MainScreen> {
                   },
                 ),
                 const Divider(),
-                const ThemeToggleButton(isInDrawer: true),
-                const Divider(),
                 _buildDrawerItem(
                   icon: Icons.search,
                   title: AppLocalizations.of(context)!.search,
@@ -290,7 +288,7 @@ class _MainScreenState extends State<MainScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: Text(AppLocalizations.of(context)!.exitApp),
-        content: Text(AppLocalizations.of(context)!.exitAppConfirm),
+        content: Text(AppLocalizations.of(context)?.exitAppConfirm ?? 'Êtes-vous sûr de vouloir quitter l\'application ?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),

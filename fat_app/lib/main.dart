@@ -5,6 +5,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:fat_app/l10n/app_localizations.dart';
+import 'package:intl/intl.dart';
 
 import 'core/constants/colors.dart';
 import 'core/network/dio_client.dart';
@@ -195,8 +198,27 @@ class MyApp extends StatelessWidget {
         theme: AppTheme.lightTheme,
         darkTheme: AppTheme.darkTheme,
         themeMode: ThemeMode.system,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: const [
+          Locale('fr', ''), // Français
+          Locale('en', ''), // Anglais
+        ],
+        locale: const Locale('fr'), // Langue par défaut
+        localeResolutionCallback: (locale, supportedLocales) {
+          // Si la langue de l'appareil est supportée, on l'utilise
+          for (var supportedLocale in supportedLocales) {
+            if (supportedLocale.languageCode == locale?.languageCode) {
+              return supportedLocale;
+            }
+          }
+          // Sinon, on utilise le français par défaut
+          return const Locale('fr');
+        },
         initialRoute: '/splash',
         routes: {
           '/splash': (context) => const SplashScreen(),
