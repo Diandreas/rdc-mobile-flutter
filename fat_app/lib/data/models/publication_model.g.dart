@@ -12,6 +12,7 @@ PublicationModel _$PublicationModelFromJson(Map<String, dynamic> json) =>
       title: json['title'] as String,
       description: json['description'] as String?,
       filePath: json['file_path'] as String,
+      previewImageUrl: json['preview_image_url'] as String?,
       createdAt: json['created_at'] as String?,
       updatedAt: json['updated_at'] as String?,
     );
@@ -22,6 +23,7 @@ Map<String, dynamic> _$PublicationModelToJson(PublicationModel instance) =>
       'title': instance.title,
       'description': instance.description,
       'file_path': instance.filePath,
+      'preview_image_url': instance.previewImageUrl,
       'created_at': instance.createdAt,
       'updated_at': instance.updatedAt,
     };

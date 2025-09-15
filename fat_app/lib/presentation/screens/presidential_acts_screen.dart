@@ -1,8 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dclass _PresidentialActTile extends StatelessWidget {
-  final PresidentialActModel act;t';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../data/models/presidential_act_model.dart';
 import '../blocs/acts/presidential_acts_bloc.dart';

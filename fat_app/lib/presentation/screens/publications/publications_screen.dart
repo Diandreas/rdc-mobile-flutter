@@ -50,6 +50,31 @@ class _PublicationsScreenState extends State<PublicationsScreen> {
     );
   }
 
+  Widget _buildPdfPreview(String pdfUrl, PublicationModel publication) {
+    return PdfThumbnailPreview(
+      pdfUrl: pdfUrl,
+      width: double.infinity,
+      height: 260,
+      fit: BoxFit.contain,
+      onTap: () {
+        _downloadPublication(publication);
+      },
+      placeholder: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: const [
+            Icon(Icons.picture_as_pdf, size: 50, color: Colors.grey),
+            SizedBox(height: 8),
+            Text('Chargement de l\'aperçu...'),
+          ],
+        ),
+      ),
+      errorWidget: const Center(
+        child: Icon(Icons.picture_as_pdf, size: 50, color: Colors.grey),
+      ),
+    );
+  }
+
   Widget _buildPublicationsList(List<PublicationModel> publications) {
     if (publications.isEmpty) {
       return const Center(
@@ -86,25 +111,22 @@ class _PublicationsScreenState extends State<PublicationsScreen> {
                   borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
                   child: SizedBox(
                     height: 260,
-                    child: PdfThumbnailPreview(
-                      pdfUrl: pdfUrl,
-                      width: double.infinity,
-                      height: 260,
-                      fit: BoxFit.contain,
-                      onTap: () {
-                        _downloadPublication(publication);
-                      },
-                      placeholder: Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: const [
-                            CircularProgressIndicator(),
-                            SizedBox(height: 8),
-                            Text('Chargement de l\'aperçu...'),
-                          ],
-                        ),
-                      ),
-                    ),
+                    child: publication.previewImageUrl != null && publication.previewImageUrl!.isNotEmpty
+                        ? Image.network(
+                            publication.previewImageUrl!,
+                            width: double.infinity,
+                            height: 260,
+                            fit: BoxFit.cover,
+                            headers: publication.httpHeaders,
+                            loadingBuilder: (context, child, loadingProgress) {
+                              if (loadingProgress == null) return child;
+                              return const Center(child: CircularProgressIndicator());
+                            },
+                            errorBuilder: (context, error, stackTrace) {
+                              return _buildPdfPreview(pdfUrl, publication);
+                            },
+                          )
+                        : _buildPdfPreview(pdfUrl, publication),
                   ),
                 ),
                 Padding(
