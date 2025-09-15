@@ -22,6 +22,7 @@ import 'presentation/blocs/quotes/quotes_bloc.dart';
 import 'presentation/screens/news/news_detail_screen.dart';
 import 'presentation/blocs/acts/presidential_acts_bloc.dart';
 import 'presentation/blocs/theme/theme_bloc.dart';
+import 'presentation/blocs/theme/theme_state.dart';
 import 'core/widgets/async_theme_bloc_provider.dart';
 import 'presentation/blocs/news/news_bloc.dart';
 import 'presentation/blocs/news/news_detail_bloc.dart';
@@ -189,12 +190,14 @@ class MyApp extends StatelessWidget {
         ),
       ],
       child: AsyncThemeBlocProvider(
-        child: MaterialApp(
-        title: 'Président FAT',
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.lightTheme,
-        darkTheme: AppTheme.darkTheme,
-        themeMode: ThemeMode.system,
+        child: BlocBuilder<ThemeBloc, ThemeState>(
+          builder: (context, state) {
+            return MaterialApp(
+              title: 'Président FAT',
+              debugShowCheckedModeBanner: false,
+              theme: AppTheme.lightTheme,
+              darkTheme: AppTheme.darkTheme,
+              themeMode: state is ThemeLoaded ? state.themeMode : ThemeMode.system,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         initialRoute: '/splash',
@@ -235,7 +238,10 @@ class MyApp extends StatelessWidget {
           },
           '/publications': (context) => const PublicationsScreen(),
         },
-      )),
+            );
+          },
+        ),
+      ),
     );
   }
 }

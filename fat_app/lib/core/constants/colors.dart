@@ -137,7 +137,7 @@ class AppTheme {
       cardTheme: CardThemeData(
         color: AppColors.cardBackgroundLight,
         elevation: 2,
-        shadowColor: AppColors.primaryBlue.withOpacity(0.1),
+        shadowColor: AppColors.primaryBlue.withValues(alpha: 0.1),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
         ),
