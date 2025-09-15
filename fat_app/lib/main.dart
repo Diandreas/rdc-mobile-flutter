@@ -7,6 +7,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:fat_app/l10n/app_localizations.dart';
+import 'package:fat_app/data/services/language_service.dart';
+import 'package:fat_app/presentation/blocs/language/language_bloc.dart';
+import 'package:fat_app/presentation/blocs/language/language_event.dart';
+import 'package:fat_app/presentation/blocs/language/language_state.dart';
 import 'package:intl/intl.dart';
 
 import 'core/constants/colors.dart';
@@ -18,6 +22,7 @@ import 'data/services/storage_service.dart';
 import 'data/repositories/content_repository.dart';
 import 'data/models/speech_model.dart';
 import 'data/models/news_model.dart';
+import 'presentation/screens/settings/settings_screen.dart';
 import 'presentation/blocs/home/home_bloc.dart';
 import 'presentation/blocs/speeches/speeches_bloc.dart';
 import 'presentation/blocs/speeches/speech_detail_bloc.dart';
@@ -111,6 +116,9 @@ class MyApp extends StatelessWidget {
         Provider<NetworkInfo>(
           create: (_) => NetworkInfoImpl(Connectivity()),
         ),
+        Provider<LanguageService>(
+          create: (_) => LanguageService(sharedPreferences),
+        ),
         ProxyProvider<StorageService, CacheService>(
           update: (_, storageService, __) => CacheService(storageService),
         ),
@@ -133,7 +141,11 @@ class MyApp extends StatelessWidget {
         ),
 
         // Blocs
-
+        BlocProvider<LanguageBloc>(
+          create: (context) => LanguageBloc(
+            languageService: context.read<LanguageService>(),
+          )..add(LoadLanguageEvent()),
+        ),
         BlocProvider<HomeBloc>(
           create: (context) => HomeBloc(
             contentRepository: context.read<ContentRepository>(),
@@ -191,73 +203,76 @@ class MyApp extends StatelessWidget {
           ),
         ),
       ],
-      child: AsyncThemeBlocProvider(
-        child: MaterialApp(
-        title: 'Président FAT',
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.lightTheme,
-        darkTheme: AppTheme.darkTheme,
-        themeMode: ThemeMode.system,
-        localizationsDelegates: const [
-          AppLocalizations.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-        supportedLocales: const [
-          Locale('fr', ''), // Français
-          Locale('en', ''), // Anglais
-        ],
-        locale: const Locale('fr'), // Langue par défaut
-        localeResolutionCallback: (locale, supportedLocales) {
-          // Si la langue de l'appareil est supportée, on l'utilise
-          for (var supportedLocale in supportedLocales) {
-            if (supportedLocale.languageCode == locale?.languageCode) {
-              return supportedLocale;
-            }
-          }
-          // Sinon, on utilise le français par défaut
-          return const Locale('fr');
+      child: BlocBuilder<LanguageBloc, LanguageState>(
+        builder: (context, languageState) {
+          return AsyncThemeBlocProvider(
+            child: MaterialApp(
+              title: 'Président FAT',
+              debugShowCheckedModeBanner: false,
+              theme: AppTheme.lightTheme,
+              darkTheme: AppTheme.darkTheme,
+              themeMode: ThemeMode.system,
+              locale: languageState is LanguageLoaded ? languageState.locale : const Locale('fr'),
+              localizationsDelegates: const [
+                AppLocalizations.delegate,
+                GlobalMaterialLocalizations.delegate,
+                GlobalWidgetsLocalizations.delegate,
+                GlobalCupertinoLocalizations.delegate,
+              ],
+              supportedLocales: const [
+                Locale('fr', ''), // Français
+                Locale('en', ''), // Anglais
+              ],
+              localeResolutionCallback: (locale, supportedLocales) {
+                // Si la langue de l'appareil est supportée, on l'utilise
+                for (var supportedLocale in supportedLocales) {
+                  if (supportedLocale.languageCode == locale?.languageCode) {
+                    return supportedLocale;
+                  }
+                }
+                // Sinon, on utilise le français par défaut
+                return const Locale('fr');
+              },
+              initialRoute: '/splash',
+              routes: {
+                '/splash': (context) => const SplashScreen(),
+                '/main': (context) => const MainScreen(),
+                '/biography': (context) => const BiographyScreen(),
+                '/quotes': (context) => const QuotesScreen(),
+                '/speeches': (context) => const SpeechesHomeScreen(),
+                '/speeches-list': (context) => const SpeechesListScreen(),
+                '/speech-detail': (context) {
+                  final speech = ModalRoute.of(context)!.settings.arguments as SpeechModel;
+                  return SpeechDetailScreen(speech: speech);
+                },
+                '/videos': (context) => const VideosScreen(),
+                '/news': (context) => const NewsScreen(),
+                '/photos': (context) => const PhotosScreen(),
+                '/contact': (context) => const ContactScreen(),
+                '/gallery': (context) => const GalleryScreen(),
+                '/search': (context) => const Scaffold(
+                  body: Center(child: Text('Recherche - À implémenter')),
+                ),
+                '/settings': (context) => const SettingsScreen(),
+                '/about': (context) => const Scaffold(
+                  body: Center(child: Text('À propos - À implémenter')),
+                ),
+                '/social': (context) => const Scaffold(
+                  body: Center(child: Text('Réseaux sociaux - À implémenter')),
+                ),
+                '/rca-info': (context) => const RcaInfoScreen(),
+                '/api-test': (context) => const ApiTestScreen(),
+                '/acts': (context) => const PresidentialActsScreen(),
+                '/news-detail': (context) {
+                  final news = ModalRoute.of(context)!.settings.arguments as NewsModel;
+                  return NewsDetailScreen(news: news);
+                },
+                '/publications': (context) => const PublicationsScreen(),
+              },
+            ),
+          );
         },
-        initialRoute: '/splash',
-        routes: {
-          '/splash': (context) => const SplashScreen(),
-          '/main': (context) => const MainScreen(),
-          '/biography': (context) => const BiographyScreen(),
-          '/quotes': (context) => const QuotesScreen(),
-          '/speeches': (context) => const SpeechesHomeScreen(),
-          '/speeches-list': (context) => const SpeechesListScreen(),
-          '/speech-detail': (context) {
-            final speech = ModalRoute.of(context)!.settings.arguments as SpeechModel;
-            return SpeechDetailScreen(speech: speech);
-          },
-          '/videos': (context) => const VideosScreen(),
-          '/news': (context) => const NewsScreen(),
-          '/photos': (context) => const PhotosScreen(),
-          '/contact': (context) => const ContactScreen(),
-          '/gallery': (context) => const GalleryScreen(),
-          '/search': (context) => const Scaffold(
-            body: Center(child: Text('Recherche - À implémenter')),
-          ),
-          '/settings': (context) => const Scaffold(
-            body: Center(child: Text('Paramètres - À implémenter')),
-          ),
-          '/about': (context) => const Scaffold(
-            body: Center(child: Text('À propos - À implémenter')),
-          ),
-          '/social': (context) => const Scaffold(
-            body: Center(child: Text('Réseaux sociaux - À implémenter')),
-          ),
-          '/rca-info': (context) => const RcaInfoScreen(),
-          '/api-test': (context) => const ApiTestScreen(),
-          '/acts': (context) => const PresidentialActsScreen(),
-          '/news-detail': (context) {
-            final news = ModalRoute.of(context)!.settings.arguments as NewsModel;
-            return NewsDetailScreen(news: news);
-          },
-          '/publications': (context) => const PublicationsScreen(),
-        },
-      )),
+      ),
     );
   }
 }

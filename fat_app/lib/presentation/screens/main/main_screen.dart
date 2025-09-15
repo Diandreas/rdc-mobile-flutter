@@ -6,6 +6,9 @@ import '../../../core/constants/colors.dart';
 import '../../../core/constants/app_constants.dart';
 import '../settings/settings_screen.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../presentation/blocs/language/language_bloc.dart';
+import '../../../presentation/blocs/language/language_state.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
@@ -23,17 +26,8 @@ class _MainScreenState extends State<MainScreen> {
     const SettingsScreen(),
   ];
 
-  late final List<BottomNavigationBarItem> _navItems;
-
-  @override
-  void initState() {
-    super.initState();
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _navItems = [
+  List<BottomNavigationBarItem> _buildNavItems(BuildContext context) {
+    return [
       BottomNavigationBarItem(
         icon: const Icon(Icons.home_outlined),
         activeIcon: const Icon(Icons.home),
@@ -49,50 +43,56 @@ class _MainScreenState extends State<MainScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return PopScope(
-      canPop: false,
-      onPopInvokedWithResult: (didPop, result) async {
-        if (didPop) return;
-        
-        if (_currentIndex != 0) {
-          _changeTab(0);
-          return;
-        }
-        
-        final shouldPop = await _showExitDialog(context);
-        if (shouldPop && context.mounted) {
-          SystemNavigator.pop();
-        }
-      },
-      child: Scaffold(
-        body: PageView(
-          controller: _pageController,
-          onPageChanged: (index) {
-            setState(() {
-              _currentIndex = index;
-            });
+    // Utiliser BlocBuilder pour reconstruire l'interface quand la langue change
+    return BlocBuilder<LanguageBloc, LanguageState>(
+      builder: (context, languageState) {
+        return PopScope(
+          canPop: false,
+          onPopInvokedWithResult: (didPop, result) async {
+            if (didPop) return;
+            
+            if (_currentIndex != 0) {
+              _changeTab(0);
+              return;
+            }
+            
+            final shouldPop = await _showExitDialog(context);
+            if (shouldPop && context.mounted) {
+              SystemNavigator.pop();
+            }
           },
-          children: _screens,
-        ),
-        bottomNavigationBar: BottomNavigationBar(
-          currentIndex: _currentIndex,
-          onTap: _changeTab,
-          type: BottomNavigationBarType.fixed,
-          backgroundColor: AppColors.cardBackground(context),
-          selectedItemColor: AppColors.primaryBlue,
-          unselectedItemColor: AppColors.textSecondary(context),
-          selectedLabelStyle: const TextStyle(
-            fontWeight: FontWeight.w600,
-            fontSize: 12,
+          child: Scaffold(
+            body: PageView(
+              controller: _pageController,
+              onPageChanged: (index) {
+                setState(() {
+                  _currentIndex = index;
+                });
+              },
+              children: _screens,
+            ),
+            bottomNavigationBar: BottomNavigationBar(
+              currentIndex: _currentIndex,
+              onTap: _changeTab,
+              type: BottomNavigationBarType.fixed,
+              backgroundColor: AppColors.cardBackground(context),
+              selectedItemColor: AppColors.primaryBlue,
+              unselectedItemColor: AppColors.textSecondary(context),
+              selectedLabelStyle: const TextStyle(
+                fontWeight: FontWeight.w600,
+                fontSize: 12,
+              ),
+              unselectedLabelStyle: const TextStyle(
+                fontWeight: FontWeight.w400,
+                fontSize: 12,
+              ),
+              // Appeler _buildNavItems avec le contexte actuel pour obtenir les traductions mises à jour
+              items: _buildNavItems(context),
+            ),
+            drawer: _buildDrawer(),
           ),
-          unselectedLabelStyle: const TextStyle(
-            fontWeight: FontWeight.w400,
-            fontSize: 12,
-          ),
-          items: _navItems,
-        ),
-        drawer: _buildDrawer(),
-      ),
+        );
+      },
     );
   }
 

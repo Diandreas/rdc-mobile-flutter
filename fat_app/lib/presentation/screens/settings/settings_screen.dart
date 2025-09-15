@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fat_app/l10n/app_localizations.dart';
 import 'package:fat_app/presentation/blocs/language/language_bloc.dart';
 import 'package:fat_app/presentation/blocs/language/language_event.dart';
+import 'package:fat_app/presentation/blocs/language/language_state.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -31,22 +32,29 @@ class LanguageSwitcher extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DropdownButton<Locale>(
-      value: Localizations.localeOf(context),
-      onChanged: (Locale? newLocale) {
-        if (newLocale != null) {
-          context.read<LanguageBloc>().add(ChangeLanguageEvent(locale: newLocale));
-        }
-      },
-      items: const [
-        Locale('fr', ''),
-        Locale('en', ''),
-      ].map<DropdownMenuItem<Locale>>((Locale locale) {
-        return DropdownMenuItem<Locale>(
-          value: locale,
-          child: Text(locale.languageCode == 'en' ? 'English' : 'Français'),
+    return BlocBuilder<LanguageBloc, LanguageState>(
+      builder: (context, state) {
+        final currentLocale = state is LanguageLoaded ? state.locale : const Locale('fr');
+        
+        return DropdownButton<Locale>(
+          value: currentLocale,
+          onChanged: (Locale? newLocale) {
+            if (newLocale != null) {
+              context.read<LanguageBloc>().add(ChangeLanguageEvent(locale: newLocale));
+            }
+          },
+          items: const [
+            DropdownMenuItem<Locale>(
+              value: Locale('fr'),
+              child: Text('Français'),
+            ),
+            DropdownMenuItem<Locale>(
+              value: Locale('en'),
+              child: Text('English'),
+            ),
+          ],
         );
-      }).toList(),
+      },
     );
   }
 }
