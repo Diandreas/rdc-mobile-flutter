@@ -16,6 +16,7 @@ class NewsModel {
   final String publishedAt;
   @JsonKey(name: 'created_at')
   final String createdAt;
+  @JsonKey(name: 'image_url')
   final String? imageUrl;
   final String? author;
   final List<String>? tags;

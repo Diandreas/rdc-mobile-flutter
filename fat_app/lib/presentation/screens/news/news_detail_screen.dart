@@ -67,6 +67,16 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
   }
 
   Widget _buildSliverAppBar(BuildContext context, NewsModel news) {
+    // Certains CDNs exigent des en-têtes navigateurs pour autoriser le hotlinking
+    final Map<String, String> httpHeaders = {
+      'User-Agent':
+          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36',
+      'Accept': 'image/avif,image/webp,image/apng,image/*,*/*;q=0.8',
+      'Referer': 'https://www.google.com/',
+      'Accept-Language': 'fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7',
+      'Connection': 'keep-alive',
+    };
+
     return SliverAppBar(
       expandedHeight: 300,
       pinned: true,
@@ -81,6 +91,7 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
               CachedNetworkImage(
                 imageUrl: news.imageUrl!,
                 fit: BoxFit.cover,
+                httpHeaders: httpHeaders,
                 placeholder: (context, url) => Container(
                   color: AppColors.border(context),
                   child: const Center(
