@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:fat_app/l10n/app_localizations.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/constants/colors.dart';
 import '../../widgets/common/theme_toggle_button.dart';
-import 'package:fat_app/l10n/app_localizations.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -46,7 +47,7 @@ class _HomeScreenState extends State<HomeScreen> {
         child: Row(
           children: [
             Text(
-              AppLocalizations.of(context)!.home.toUpperCase(),
+AppLocalizations.of(context)?.home?.toUpperCase() ?? 'ACCUEIL',
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                 fontWeight: FontWeight.bold,
                 letterSpacing: 1.2,
@@ -160,7 +161,7 @@ class _HomeScreenState extends State<HomeScreen> {
           shadowColor: AppColors.primaryBlue.withValues(alpha: 0.3),
       ),
       child: Text(
-        AppLocalizations.of(context)!.welcomeMessage,
+        AppLocalizations.of(context)?.welcomeMessage ?? 'Bienvenue',
         style: TextStyle(
             fontSize: 16,
           fontWeight: FontWeight.bold,
@@ -174,52 +175,52 @@ class _HomeScreenState extends State<HomeScreen> {
     final menuItems = [
       // Première rangée - Bleu
       {
-        'title': AppLocalizations.of(context)!.speechesAndQuotes,
+        'title': AppLocalizations.of(context)?.speechesAndQuotes ?? 'DISCOURS ET CITATIONS',
         'icon': Icons.format_quote,
         'color': AppColors.primaryBlue,
         'route': '/speeches',
       },
       {
-        'title': AppLocalizations.of(context)!.recentNews,
+        'title': AppLocalizations.of(context)?.recentNews ?? 'ACTUALITÉS RÉCENTES',
         'icon': Icons.newspaper,
         'color': AppColors.lightBlue,
         'route': '/news',
       },
       // Deuxième rangée - Vert
       {
-        'title': AppLocalizations.of(context)!.biography,
+        'title': AppLocalizations.of(context)?.biography ?? 'BIOGRAPHIE',
         'icon': Icons.person_outline,
         'color': AppColors.forestGreen,
         'route': '/biography',
       },
       {
-        'title': AppLocalizations.of(context)!.headOfStateActs,
+        'title': AppLocalizations.of(context)?.headOfStateActs ?? 'ACTES DU CHEF DE L\'ÉTAT',
         'icon': Icons.gavel,
         'color': AppColors.success,
         'route': '/acts',
       },
       // Troisième rangée - Jaune
       {
-        'title': AppLocalizations.of(context)!.videos,
+        'title': AppLocalizations.of(context)?.videos ?? 'VIDÉOS',
         'icon': Icons.video_library,
         'color': AppColors.secondaryYellow,
         'route': '/videos',
       },
       {
-        'title': AppLocalizations.of(context)!.gallery,
+        'title': AppLocalizations.of(context)?.gallery ?? 'GALERIE',
         'icon': Icons.photo_library,
         'color': AppColors.warning,
         'route': '/gallery',
       },
       // Quatrième rangée - Rouge  
       {
-        'title': AppLocalizations.of(context)!.rcaPresentation,
+        'title': AppLocalizations.of(context)?.rcaPresentation ?? 'PRÉSENTATION DE LA RCA',
         'icon': Icons.info_outline,
         'color': AppColors.accentRed,
         'route': '/rca-info',
       },
       {
-        'title': AppLocalizations.of(context)!.publications,
+        'title': AppLocalizations.of(context)?.publications ?? 'PUBLICATIONS',
         'icon': Icons.library_books,
         'color': AppColors.error,
         'route': '/publications',
