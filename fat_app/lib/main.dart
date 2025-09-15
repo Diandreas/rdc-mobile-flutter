@@ -29,7 +29,8 @@ import 'presentation/blocs/speeches/speech_detail_bloc.dart';
 import 'presentation/blocs/quotes/quotes_bloc.dart';
 import 'presentation/screens/news/news_detail_screen.dart';
 import 'presentation/blocs/acts/presidential_acts_bloc.dart';
-import 'presentation/blocs/theme/theme_bloc.dart';
+import 'package:fat_app/presentation/blocs/theme/theme_bloc.dart';
+import 'package:fat_app/presentation/blocs/theme/theme_state.dart';
 import 'core/widgets/async_theme_bloc_provider.dart';
 import 'presentation/blocs/news/news_bloc.dart';
 import 'presentation/blocs/news/news_detail_bloc.dart';
@@ -206,68 +207,73 @@ class MyApp extends StatelessWidget {
       child: BlocBuilder<LanguageBloc, LanguageState>(
         builder: (context, languageState) {
           return AsyncThemeBlocProvider(
-            child: MaterialApp(
-              title: 'Président FAT',
-              debugShowCheckedModeBanner: false,
-              theme: AppTheme.lightTheme,
-              darkTheme: AppTheme.darkTheme,
-              themeMode: ThemeMode.system,
-              locale: languageState is LanguageLoaded ? languageState.locale : const Locale('fr'),
-              localizationsDelegates: const [
-                AppLocalizations.delegate,
-                GlobalMaterialLocalizations.delegate,
-                GlobalWidgetsLocalizations.delegate,
-                GlobalCupertinoLocalizations.delegate,
-              ],
-              supportedLocales: const [
-                Locale('fr', ''), // Français
-                Locale('en', ''), // Anglais
-              ],
-              localeResolutionCallback: (locale, supportedLocales) {
-                // Si la langue de l'appareil est supportée, on l'utilise
-                for (var supportedLocale in supportedLocales) {
-                  if (supportedLocale.languageCode == locale?.languageCode) {
-                    return supportedLocale;
-                  }
-                }
-                // Sinon, on utilise le français par défaut
-                return const Locale('fr');
-              },
-              initialRoute: '/splash',
-              routes: {
-                '/splash': (context) => const SplashScreen(),
-                '/main': (context) => const MainScreen(),
-                '/biography': (context) => const BiographyScreen(),
-                '/quotes': (context) => const QuotesScreen(),
-                '/speeches': (context) => const SpeechesHomeScreen(),
-                '/speeches-list': (context) => const SpeechesListScreen(),
-                '/speech-detail': (context) {
-                  final speech = ModalRoute.of(context)!.settings.arguments as SpeechModel;
-                  return SpeechDetailScreen(speech: speech);
-                },
-                '/videos': (context) => const VideosScreen(),
-                '/news': (context) => const NewsScreen(),
-                '/photos': (context) => const PhotosScreen(),
-                '/contact': (context) => const ContactScreen(),
-                '/gallery': (context) => const GalleryScreen(),
-                '/search': (context) => const Scaffold(
-                  body: Center(child: Text('Recherche - À implémenter')),
-                ),
-                '/settings': (context) => const SettingsScreen(),
-                '/about': (context) => const Scaffold(
-                  body: Center(child: Text('À propos - À implémenter')),
-                ),
-                '/social': (context) => const Scaffold(
-                  body: Center(child: Text('Réseaux sociaux - À implémenter')),
-                ),
-                '/rca-info': (context) => const RcaInfoScreen(),
-                '/api-test': (context) => const ApiTestScreen(),
-                '/acts': (context) => const PresidentialActsScreen(),
-                '/news-detail': (context) {
-                  final news = ModalRoute.of(context)!.settings.arguments as NewsModel;
-                  return NewsDetailScreen(news: news);
-                },
-                '/publications': (context) => const PublicationsScreen(),
+            child: BlocBuilder<ThemeBloc, ThemeState>(
+              builder: (context, themeState) {
+                final themeMode = themeState is ThemeLoaded ? themeState.themeMode : ThemeMode.system;
+                return MaterialApp(
+                  title: 'Président FAT',
+                  debugShowCheckedModeBanner: false,
+                  theme: AppTheme.lightTheme,
+                  darkTheme: AppTheme.darkTheme,
+                  themeMode: themeMode,
+                  locale: languageState is LanguageLoaded ? languageState.locale : const Locale('fr'),
+                  localizationsDelegates: const [
+                    AppLocalizations.delegate,
+                    GlobalMaterialLocalizations.delegate,
+                    GlobalWidgetsLocalizations.delegate,
+                    GlobalCupertinoLocalizations.delegate,
+                  ],
+                  supportedLocales: const [
+                    Locale('fr', ''), // Français
+                    Locale('en', ''), // Anglais
+                  ],
+                  localeResolutionCallback: (locale, supportedLocales) {
+                    // Si la langue de l'appareil est supportée, on l'utilise
+                    for (var supportedLocale in supportedLocales) {
+                      if (supportedLocale.languageCode == locale?.languageCode) {
+                        return supportedLocale;
+                      }
+                    }
+                    // Sinon, on utilise le français par défaut
+                    return const Locale('fr');
+                  },
+                  initialRoute: '/splash',
+                  routes: {
+                    '/splash': (context) => const SplashScreen(),
+                    '/main': (context) => const MainScreen(),
+                    '/biography': (context) => const BiographyScreen(),
+                    '/quotes': (context) => const QuotesScreen(),
+                    '/speeches': (context) => const SpeechesHomeScreen(),
+                    '/speeches-list': (context) => const SpeechesListScreen(),
+                    '/speech-detail': (context) {
+                      final speech = ModalRoute.of(context)!.settings.arguments as SpeechModel;
+                      return SpeechDetailScreen(speech: speech);
+                    },
+                    '/videos': (context) => const VideosScreen(),
+                    '/news': (context) => const NewsScreen(),
+                    '/photos': (context) => const PhotosScreen(),
+                    '/contact': (context) => const ContactScreen(),
+                    '/gallery': (context) => const GalleryScreen(),
+                    '/search': (context) => const Scaffold(
+                      body: Center(child: Text('Recherche - À implémenter')),
+                    ),
+                    '/settings': (context) => const SettingsScreen(),
+                    '/about': (context) => const Scaffold(
+                      body: Center(child: Text('À propos - À implémenter')),
+                    ),
+                    '/social': (context) => const Scaffold(
+                      body: Center(child: Text('Réseaux sociaux - À implémenter')),
+                    ),
+                    '/rca-info': (context) => const RcaInfoScreen(),
+                    '/api-test': (context) => const ApiTestScreen(),
+                    '/acts': (context) => const PresidentialActsScreen(),
+                    '/news-detail': (context) {
+                      final news = ModalRoute.of(context)!.settings.arguments as NewsModel;
+                      return NewsDetailScreen(news: news);
+                    },
+                    '/publications': (context) => const PublicationsScreen(),
+                  },
+                );
               },
             ),
           );

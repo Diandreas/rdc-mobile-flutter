@@ -4,6 +4,9 @@ import 'package:fat_app/l10n/app_localizations.dart';
 import 'package:fat_app/presentation/blocs/language/language_bloc.dart';
 import 'package:fat_app/presentation/blocs/language/language_event.dart';
 import 'package:fat_app/presentation/blocs/language/language_state.dart';
+import 'package:fat_app/presentation/blocs/theme/theme_bloc.dart';
+import 'package:fat_app/presentation/blocs/theme/theme_state.dart';
+import 'package:fat_app/presentation/blocs/theme/theme_event.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -17,9 +20,41 @@ class SettingsScreen extends StatelessWidget {
       ),
       body: ListView(
         children: <Widget>[
-          ListTile(
-            title: Text(AppLocalizations.of(context)?.language ?? 'Langue'),
-            trailing: LanguageSwitcher(),
+          // Section Langue
+          Padding(
+            padding: const EdgeInsets.only(left: 16.0, top: 16.0, bottom: 8.0),
+            child: Text(
+              'Préférences',
+              style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                color: Theme.of(context).colorScheme.primary,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+          Card(
+            margin: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+            child: Column(
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.language),
+                  title: Text(AppLocalizations.of(context)?.language ?? 'Langue'),
+                  trailing: const LanguageSwitcher(),
+                ),
+                const Divider(height: 1, indent: 16, endIndent: 16),
+                BlocBuilder<ThemeBloc, ThemeState>(
+                  builder: (context, themeState) {
+                    return SwitchListTile(
+                      secondary: const Icon(Icons.dark_mode),
+                      title: const Text('Mode sombre'),
+                      value: themeState is ThemeLoaded && themeState.isDarkMode,
+                      onChanged: (bool value) {
+                        context.read<ThemeBloc>().add(ToggleThemeEvent());
+                      },
+                    );
+                  },
+                ),
+              ],
+            ),
           ),
         ],
       ),
