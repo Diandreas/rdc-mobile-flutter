@@ -3,15 +3,18 @@ import 'package:cached_network_image/cached_network_image.dart';
 import '../../../data/models/photo_model.dart';
 import '../../../core/constants/colors.dart';
 import '../../../core/utils/date_utils.dart';
+import '../common/highlighted_text.dart';
 
 class PhotoCard extends StatelessWidget {
   final PhotoModel photo;
   final VoidCallback? onTap;
+  final String? highlightQuery;
 
   const PhotoCard({
     super.key,
     required this.photo,
     this.onTap,
+    this.highlightQuery,
   });
 
   @override
@@ -145,8 +148,9 @@ class PhotoCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Titre
-                  Text(
-                    photo.title,
+                  HighlightedText(
+                    text: photo.title,
+                    query: highlightQuery,
                     style: Theme.of(context).textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.bold,
                       color: AppColors.textPrimary(context),

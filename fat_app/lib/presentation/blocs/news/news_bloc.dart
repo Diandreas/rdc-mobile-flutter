@@ -15,11 +15,18 @@ abstract class NewsEvent extends Equatable {
 class LoadNewsEvent extends NewsEvent {
   final bool? featured;
   final String? search;
+  final int? categoryId;
+  final String? sortOrder;
 
-  const LoadNewsEvent({this.featured, this.search});
+  const LoadNewsEvent({
+    this.featured,
+    this.search,
+    this.categoryId,
+    this.sortOrder,
+  });
 
   @override
-  List<Object?> get props => [featured, search];
+  List<Object?> get props => [featured, search, categoryId, sortOrder];
 }
 
 class LoadMoreNewsEvent extends NewsEvent {}
@@ -90,6 +97,8 @@ class NewsBloc extends Bloc<NewsEvent, NewsState> {
   bool _hasMore = true;
   String? _currentSearch;
   bool? _currentFeatured;
+  int? _currentCategoryId;
+  String? _currentSortOrder;
 
   NewsBloc(this._contentRepository) : super(NewsInitial()) {
     on<LoadNewsEvent>(_onLoadNews);
@@ -106,11 +115,14 @@ class NewsBloc extends Bloc<NewsEvent, NewsState> {
     _currentPage = 1;
     _currentSearch = event.search;
     _currentFeatured = event.featured;
+    _currentCategoryId = event.categoryId;
+    _currentSortOrder = event.sortOrder;
 
     final result = await _contentRepository.getNews(
       page: _currentPage,
       search: _currentSearch,
       featured: _currentFeatured,
+      categoryId: _currentCategoryId,
     );
 
     result.fold(
@@ -144,6 +156,7 @@ class NewsBloc extends Bloc<NewsEvent, NewsState> {
       page: _currentPage,
       search: _currentSearch,
       featured: _currentFeatured,
+      categoryId: _currentCategoryId,
     );
 
     result.fold(
@@ -175,6 +188,7 @@ class NewsBloc extends Bloc<NewsEvent, NewsState> {
       page: _currentPage,
       search: _currentSearch,
       featured: _currentFeatured,
+      categoryId: _currentCategoryId,
     );
 
     result.fold(
@@ -203,6 +217,7 @@ class NewsBloc extends Bloc<NewsEvent, NewsState> {
       page: _currentPage,
       search: _currentSearch,
       featured: _currentFeatured,
+      categoryId: _currentCategoryId,
     );
 
     result.fold(

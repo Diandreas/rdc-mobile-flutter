@@ -4,17 +4,20 @@ import '../../../data/models/news_model.dart';
 import '../../../core/constants/colors.dart';
 import '../../../core/utils/date_utils.dart';
 import '../../../core/utils/string_utils.dart';
+import '../common/highlighted_text.dart';
 
 class NewsCard extends StatelessWidget {
   final NewsModel news;
   final bool isCompact;
   final VoidCallback? onTap;
+  final String? highlightQuery;
 
   const NewsCard({
     super.key,
     required this.news,
     this.isCompact = false,
     this.onTap,
+    this.highlightQuery,
   });
 
   @override
@@ -109,8 +112,9 @@ class NewsCard extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    news.title,
+                  HighlightedText(
+                    text: news.title,
+                    query: highlightQuery,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.bold,
                       color: AppColors.textPrimary(context),
@@ -120,8 +124,9 @@ class NewsCard extends StatelessWidget {
                   ),
                   if (news.excerpt.isNotEmpty) ...[
                     const SizedBox(height: 8),
-                    Text(
-                      StringUtils.extractTextFromHtml(news.excerpt),
+                    HighlightedText(
+                      text: StringUtils.extractTextFromHtml(news.excerpt),
+                      query: highlightQuery,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: AppColors.textSecondary(context),
                       ),

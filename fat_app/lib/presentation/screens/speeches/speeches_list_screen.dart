@@ -7,6 +7,7 @@ import '../../widgets/cards/speech_card.dart';
 import '../../widgets/common/loading_widget.dart';
 import '../../widgets/common/error_widget.dart' as custom_error;
 import '../../widgets/common/empty_widget.dart';
+import '../../widgets/search/speeches_search_delegate.dart';
 
 class SpeechesListScreen extends StatefulWidget {
   const SpeechesListScreen({super.key});
@@ -73,15 +74,11 @@ class _SpeechesListScreenState extends State<SpeechesListScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.search, color: AppColors.pureWhite),
-            onPressed: () {
-              // TODO: Implémenter la recherche
-            },
+            onPressed: () => _showSearchDialog(),
           ),
           IconButton(
             icon: const Icon(Icons.filter_list, color: AppColors.pureWhite),
-            onPressed: () {
-              // TODO: Implémenter les filtres
-            },
+            onPressed: () => _showFilterDialog(),
           ),
         ],
       ),
@@ -184,6 +181,55 @@ class _SpeechesListScreenState extends State<SpeechesListScreen> {
 
           return const SizedBox.shrink();
         },
+      ),
+    );
+  }
+
+  void _showSearchDialog() {
+    showSearch(
+      context: context,
+      delegate: SpeechesSearchDelegate(),
+    );
+  }
+
+  void _showFilterDialog() {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Filtrer les discours'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              title: const Text('Tous les discours'),
+              leading: Radio<String>(
+                value: 'all',
+                groupValue: 'all',
+                onChanged: (value) {
+                  Navigator.pop(context);
+                  context.read<SpeechesBloc>().add(LoadSpeechesEvent(page: 1));
+                },
+              ),
+            ),
+            ListTile(
+              title: const Text('Discours récents'),
+              leading: Radio<String>(
+                value: 'recent',
+                groupValue: 'all',
+                onChanged: (value) {
+                  Navigator.pop(context);
+                  context.read<SpeechesBloc>().add(LoadSpeechesEvent(page: 1, featured: true));
+                },
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Fermer'),
+          ),
+        ],
       ),
     );
   }

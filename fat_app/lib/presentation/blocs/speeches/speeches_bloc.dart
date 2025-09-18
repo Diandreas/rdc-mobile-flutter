@@ -72,6 +72,15 @@ class RefreshSpeechesEvent extends SpeechesEvent {
   List<Object?> get props => [categoryId, year, location, search, featured];
 }
 
+class SearchSpeechesEvent extends SpeechesEvent {
+  final String query;
+
+  const SearchSpeechesEvent({required this.query});
+
+  @override
+  List<Object?> get props => [query];
+}
+
 // States
 abstract class SpeechesState extends Equatable {
   const SpeechesState();
@@ -134,6 +143,7 @@ class SpeechesBloc extends Bloc<SpeechesEvent, SpeechesState> {
     on<LoadSpeechesEvent>(_onLoadSpeeches);
     on<LoadMoreSpeechesEvent>(_onLoadMoreSpeeches);
     on<RefreshSpeechesEvent>(_onRefreshSpeeches);
+    on<SearchSpeechesEvent>(_onSearchSpeeches);
   }
 
   Future<void> _onLoadSpeeches(
@@ -227,6 +237,36 @@ class SpeechesBloc extends Bloc<SpeechesEvent, SpeechesState> {
         location: event.location,
         search: event.search,
         featured: event.featured,
+      );
+
+      result.fold(
+        (failure) => emit(SpeechesError(failure.message)),
+        (response) {
+          final hasMoreData = response.meta?.currentPage != null &&
+              response.meta!.currentPage < (response.meta?.lastPage ?? 1);
+
+          emit(SpeechesLoaded(
+            speeches: response.data,
+            hasMoreData: hasMoreData,
+            currentPage: 1,
+          ));
+        },
+      );
+    } catch (e) {
+      emit(SpeechesError(e.toString()));
+    }
+  }
+
+  Future<void> _onSearchSpeeches(
+    SearchSpeechesEvent event,
+    Emitter<SpeechesState> emit,
+  ) async {
+    try {
+      emit(SpeechesLoading());
+
+      final result = await _contentRepository.getSpeeches(
+        page: 1,
+        search: event.query,
       );
 
       result.fold(

@@ -7,6 +7,8 @@ import '../../widgets/cards/news_card.dart';
 import '../../widgets/common/loading_widget.dart';
 import '../../widgets/common/error_widget.dart' as custom_error;
 import '../../widgets/common/empty_widget.dart';
+import '../../widgets/search/news_search_delegate.dart';
+import '../../widgets/filters/advanced_filter_dialog.dart';
 import '../../../core/constants/colors.dart';
 
 class NewsScreen extends StatefulWidget {
@@ -19,6 +21,7 @@ class NewsScreen extends StatefulWidget {
 class _NewsScreenState extends State<NewsScreen> {
   final RefreshController _refreshController = RefreshController();
   final ScrollController _scrollController = ScrollController();
+  FilterCriteria _filterCriteria = FilterCriteria();
 
   @override
   void initState() {
@@ -145,77 +148,47 @@ class _NewsScreenState extends State<NewsScreen> {
   }
 
   void _showSearchDialog() {
-    showDialog(
+    showSearch(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Rechercher une actualité'),
-        content: TextField(
-          decoration: const InputDecoration(
-            hintText: 'Entrez votre recherche...',
-            border: OutlineInputBorder(),
-          ),
-          onSubmitted: (query) {
-            Navigator.pop(context);
-            context.read<NewsBloc>().add(SearchNewsEvent(query: query));
-          },
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Annuler'),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              // Handle search
-              Navigator.pop(context);
-            },
-            child: const Text('Rechercher'),
-          ),
-        ],
-      ),
+      delegate: NewsSearchDelegate(),
     );
   }
 
   void _showFilterDialog() {
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Filtrer les actualités'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              title: const Text('Toutes les actualités'),
-              leading: Radio<String>(
-                value: 'all',
-                groupValue: 'all',
-                onChanged: (value) {
-                  Navigator.pop(context);
-                  context.read<NewsBloc>().add(LoadNewsEvent());
-                },
-              ),
-            ),
-            ListTile(
-              title: const Text('Actualités en vedette'),
-              leading: Radio<String>(
-                value: 'featured',
-                groupValue: 'all',
-                onChanged: (value) {
-                  Navigator.pop(context);
-                  context.read<NewsBloc>().add(LoadNewsEvent(featured: true));
-                },
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Fermer'),
-          ),
-        ],
+      builder: (context) => AdvancedFilterDialog(
+        initialCriteria: _filterCriteria,
+        contentType: 'news',
+        onApplyFilters: (criteria) {
+          setState(() {
+            _filterCriteria = criteria;
+          });
+          _applyFilters(criteria);
+        },
       ),
     );
+  }
+
+  void _applyFilters(FilterCriteria criteria) {
+    // Convertir la catégorie en ID si nécessaire
+    int? categoryId;
+    if (criteria.category != null) {
+      final categoryMap = {
+        'Politique': 1,
+        'Économie': 2,
+        'Social': 3,
+        'International': 4,
+        'Culture': 5,
+      };
+      categoryId = categoryMap[criteria.category];
+    }
+
+    context.read<NewsBloc>().add(LoadNewsEvent(
+      featured: criteria.featured,
+      categoryId: categoryId,
+      sortOrder: criteria.sortOrder,
+    ));
   }
 
   void _navigateToNewsDetail(NewsModel news) {

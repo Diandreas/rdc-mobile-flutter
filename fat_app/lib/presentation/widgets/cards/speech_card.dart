@@ -3,17 +3,20 @@ import 'package:intl/intl.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../../core/constants/colors.dart';
 import '../../../data/models/speech_model.dart';
+import '../common/highlighted_text.dart';
 
 class SpeechCard extends StatelessWidget {
   final SpeechModel speech;
   final VoidCallback? onTap;
   final bool showCategory;
+  final String? highlightQuery;
 
   const SpeechCard({
     super.key,
     required this.speech,
     this.onTap,
     this.showCategory = true,
+    this.highlightQuery,
   });
 
   Future<void> _shareSpeech(SpeechModel speech) async {
@@ -78,8 +81,9 @@ Lu le ${_formatDate(speech.speechDate)}${speech.location != null ? ' à ${speech
               const SizedBox(height: 12),
               
               // Titre
-              Text(
-                speech.title,
+              HighlightedText(
+                text: speech.title,
+                query: highlightQuery,
                 style: TextStyle(
                   color: AppColors.textPrimary(context),
                   fontSize: 18,

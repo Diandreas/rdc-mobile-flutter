@@ -76,4 +76,23 @@ class SocialLinksService {
       return Left('Erreur de connexion: ${e.toString()}');
     }
   }
+
+  Future<Either<String, List<SocialLinkModel>>> searchActs(String query) async {
+    final result = await getSocialLinks();
+    return result.fold(
+      (error) => Left(error),
+      (acts) {
+        if (query.isEmpty) return Right([]);
+
+        final searchQuery = query.toLowerCase();
+        final filteredActs = acts.where((act) {
+          return act.title.toLowerCase().contains(searchQuery) ||
+                 (act.description?.toLowerCase().contains(searchQuery) ?? false) ||
+                 act.actType.toLowerCase().contains(searchQuery);
+        }).toList();
+
+        return Right(filteredActs);
+      },
+    );
+  }
 }

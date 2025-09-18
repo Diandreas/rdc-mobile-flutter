@@ -7,6 +7,7 @@ import '../../widgets/cards/photo_card.dart';
 import '../../widgets/common/loading_widget.dart';
 import '../../widgets/common/error_widget.dart' as custom_error;
 import '../../widgets/common/empty_widget.dart';
+import '../../widgets/search/photos_search_delegate.dart';
 import '../../../core/constants/colors.dart';
 
 class PhotosScreen extends StatefulWidget {
@@ -173,34 +174,9 @@ class _PhotosScreenState extends State<PhotosScreen> {
   }
 
   void _showSearchDialog() {
-    showDialog(
+    showSearch(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Rechercher une photo'),
-        content: TextField(
-          decoration: const InputDecoration(
-            hintText: 'Entrez votre recherche...',
-            border: OutlineInputBorder(),
-          ),
-          onSubmitted: (query) {
-            Navigator.pop(context);
-            context.read<PhotosBloc>().add(SearchPhotosEvent(query: query));
-          },
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Annuler'),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              // Handle search
-              Navigator.pop(context);
-            },
-            child: const Text('Rechercher'),
-          ),
-        ],
-      ),
+      delegate: PhotosSearchDelegate(),
     );
   }
 

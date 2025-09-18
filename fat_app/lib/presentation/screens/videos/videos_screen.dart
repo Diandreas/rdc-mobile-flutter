@@ -6,6 +6,7 @@ import '../../widgets/cards/video_card.dart';
 import '../../widgets/common/loading_widget.dart';
 import '../../widgets/common/error_widget.dart' as custom_error;
 import '../../widgets/common/empty_widget.dart';
+import '../../widgets/search/videos_search_delegate.dart';
 import '../../../core/constants/colors.dart';
 
 class VideosScreen extends StatefulWidget {
@@ -183,34 +184,9 @@ class _VideosScreenState extends State<VideosScreen> {
   }
 
   void _showSearchDialog() {
-    showDialog(
+    showSearch(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Rechercher une vidéo'),
-        content: TextField(
-          decoration: const InputDecoration(
-            hintText: 'Entrez votre recherche...',
-            border: OutlineInputBorder(),
-          ),
-          onSubmitted: (query) {
-            Navigator.pop(context);
-            context.read<VideosBloc>().add(SearchVideosEvent(query: query));
-          },
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Annuler'),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              // Handle search
-              Navigator.pop(context);
-            },
-            child: const Text('Rechercher'),
-          ),
-        ],
-      ),
+      delegate: VideosSearchDelegate(),
     );
   }
 

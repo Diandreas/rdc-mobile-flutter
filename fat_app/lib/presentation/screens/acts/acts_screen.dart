@@ -7,6 +7,7 @@ import '../../widgets/common/loading_widget.dart';
 import '../../../data/services/social_links_service.dart';
 import '../../../data/models/social_link_model.dart';
 import '../../../core/constants/api_config.dart';
+import '../../widgets/search/acts_search_delegate.dart';
 import 'acts_by_type_screen.dart';
 import 'act_detail_screen.dart';
 
@@ -314,33 +315,9 @@ class _ActsScreenState extends State<ActsScreen> {
   }
 
   void _showSearchDialog() {
-    showDialog(
+    showSearch(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Rechercher un acte'),
-        content: TextField(
-          decoration: const InputDecoration(
-            hintText: 'Tapez votre recherche...',
-            border: OutlineInputBorder(),
-          ),
-          onChanged: (value) {
-            // Implémentez la logique de recherche ici
-          },
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Annuler'),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              // Implémentez la logique de recherche ici
-              Navigator.of(context).pop();
-            },
-            child: const Text('Rechercher'),
-          ),
-        ],
-      ),
+      delegate: ActsSearchDelegate(),
     );
   }
 

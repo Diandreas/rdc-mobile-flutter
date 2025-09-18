@@ -4,15 +4,18 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../data/models/video_model.dart';
 import '../../../core/constants/colors.dart';
 import '../../../core/utils/date_utils.dart';
+import '../common/highlighted_text.dart';
 
 class VideoCard extends StatelessWidget {
   final VideoModel video;
   final VoidCallback? onTap;
+  final String? highlightQuery;
 
   const VideoCard({
     super.key,
     required this.video,
     this.onTap,
+    this.highlightQuery,
   });
 
   Uri _resolveVideoUri() {
@@ -141,8 +144,9 @@ class VideoCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // Titre
-                    Text(
-                      video.title,
+                    HighlightedText(
+                      text: video.title,
+                      query: highlightQuery,
                       style: Theme.of(context).textTheme.titleSmall?.copyWith(
                         fontWeight: FontWeight.bold,
                         color: AppColors.textPrimary(context),
