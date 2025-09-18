@@ -494,4 +494,14 @@ class ApiService {
       throw ServerException('Erreur lors de la récupération des statistiques: $e');
     }
   }
+
+  // Détails d'une photo
+  Future<PhotoModel> getPhotoById(String id) async {
+    try {
+      final response = await _dio.get('${ApiConfig.photosEndpoint}/$id');
+      return PhotoModel.fromJson(response.data['data']);
+    } catch (e) {
+      throw ServerException('Erreur lors de la récupération des détails de la photo: $e');
+    }
+  }
 }

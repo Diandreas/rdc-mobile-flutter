@@ -22,6 +22,7 @@ import 'data/services/storage_service.dart';
 import 'data/repositories/content_repository.dart';
 import 'data/models/speech_model.dart';
 import 'data/models/news_model.dart';
+import 'data/models/photo_model.dart';
 import 'presentation/screens/settings/settings_screen.dart';
 import 'presentation/blocs/home/home_bloc.dart';
 import 'presentation/blocs/speeches/speeches_bloc.dart';
@@ -35,6 +36,7 @@ import 'presentation/blocs/news/news_bloc.dart';
 import 'presentation/blocs/news/news_detail_bloc.dart';
 import 'presentation/blocs/videos/videos_bloc.dart';
 import 'presentation/blocs/photos/photos_bloc.dart';
+import 'presentation/blocs/photo_detail/photo_detail_bloc.dart';
 import 'presentation/blocs/rca_info/rca_info_bloc.dart';
 import 'presentation/blocs/publications/publications_bloc.dart';
 import 'presentation/screens/splash/splash_screen.dart';
@@ -46,16 +48,10 @@ import 'presentation/screens/speeches/speeches_home_screen.dart';
 import 'presentation/screens/speeches/speeches_list_screen.dart';
 import 'presentation/screens/speeches/speech_detail_screen.dart';
 import 'presentation/screens/gallery/gallery_screen.dart';
+import 'presentation/screens/photos/photo_detail_screen.dart';
 import 'presentation/screens/quotes/quotes_screen.dart';
 import 'presentation/screens/videos/videos_screen.dart';
 import 'presentation/screens/news/news_screen.dart';
-import 'presentation/screens/photos/photos_screen.dart';
-import 'presentation/screens/rca_info/rca_info_screen.dart';
-import 'presentation/screens/api_test/api_test_screen.dart';
-import 'presentation/screens/speeches/speech_detail_screen.dart';
-import 'presentation/screens/quotes/quotes_screen.dart';
-import 'presentation/screens/news/news_screen.dart';
-import 'presentation/screens/videos/videos_screen.dart';
 import 'presentation/screens/photos/photos_screen.dart';
 import 'presentation/screens/rca_info/rca_info_screen.dart';
 import 'presentation/screens/api_test/api_test_screen.dart';
@@ -192,6 +188,11 @@ class MyApp extends StatelessWidget {
             context.read<ContentRepository>(),
           ),
         ),
+        BlocProvider<PhotoDetailBloc>(
+          create: (context) => PhotoDetailBloc(
+            context.read<ContentRepository>(),
+          ),
+        ),
         BlocProvider<RcaInfoBloc>(
           create: (context) => RcaInfoBloc(
             contentRepository: context.read<ContentRepository>(),
@@ -206,69 +207,78 @@ class MyApp extends StatelessWidget {
       child: BlocBuilder<LanguageBloc, LanguageState>(
         builder: (context, languageState) {
           return AsyncThemeBlocProvider(
-            child: MaterialApp(
-              title: 'Président FAT',
-              debugShowCheckedModeBanner: false,
-              theme: AppTheme.lightTheme,
-              darkTheme: AppTheme.darkTheme,
-              themeMode: ThemeMode.system,
-              locale: languageState is LanguageLoaded ? languageState.locale : const Locale('fr'),
-              localizationsDelegates: const [
-                AppLocalizations.delegate,
-                GlobalMaterialLocalizations.delegate,
-                GlobalWidgetsLocalizations.delegate,
-                GlobalCupertinoLocalizations.delegate,
-              ],
-              supportedLocales: const [
-                Locale('fr', ''), // Français
-                Locale('en', ''), // Anglais
-              ],
-              localeResolutionCallback: (locale, supportedLocales) {
-                // Si la langue de l'appareil est supportée, on l'utilise
-                for (var supportedLocale in supportedLocales) {
-                  if (supportedLocale.languageCode == locale?.languageCode) {
-                    return supportedLocale;
+            child: Builder(
+              builder: (context) => MaterialApp(
+                title: 'Président FAT',
+                debugShowCheckedModeBanner: false,
+                theme: AppTheme.lightTheme,
+                darkTheme: AppTheme.darkTheme,
+                themeMode: ThemeMode.system,
+                locale: languageState is LanguageLoaded ? languageState.locale : const Locale('fr'),
+                localizationsDelegates: const [
+                  AppLocalizations.delegate,
+                  GlobalMaterialLocalizations.delegate,
+                  GlobalWidgetsLocalizations.delegate,
+                  GlobalCupertinoLocalizations.delegate,
+                ],
+                supportedLocales: const [
+                  Locale('fr', ''), // Français
+                  Locale('en', ''), // Anglais
+                ],
+                localeResolutionCallback: (locale, supportedLocales) {
+                  // Si la langue de l'appareil est supportée, on l'utilise
+                  for (var supportedLocale in supportedLocales) {
+                    if (supportedLocale.languageCode == locale?.languageCode) {
+                      return supportedLocale;
+                    }
                   }
-                }
-                // Sinon, on utilise le français par défaut
-                return const Locale('fr');
-              },
-              initialRoute: '/splash',
-              routes: {
-                '/splash': (context) => const SplashScreen(),
-                '/main': (context) => const MainScreen(),
-                '/biography': (context) => const BiographyScreen(),
-                '/quotes': (context) => const QuotesScreen(),
-                '/speeches': (context) => const SpeechesHomeScreen(),
-                '/speeches-list': (context) => const SpeechesListScreen(),
-                '/speech-detail': (context) {
-                  final speech = ModalRoute.of(context)!.settings.arguments as SpeechModel;
-                  return SpeechDetailScreen(speech: speech);
+                  // Sinon, on utilise le français par défaut
+                  return const Locale('fr');
                 },
-                '/videos': (context) => const VideosScreen(),
-                '/news': (context) => const NewsScreen(),
-                '/photos': (context) => const PhotosScreen(),
-                '/contact': (context) => const ContactScreen(),
-                '/gallery': (context) => const GalleryScreen(),
-                '/search': (context) => const Scaffold(
-                  body: Center(child: Text('Recherche - À implémenter')),
-                ),
-                '/settings': (context) => const SettingsScreen(),
-                '/about': (context) => const Scaffold(
-                  body: Center(child: Text('À propos - À implémenter')),
-                ),
-                '/social': (context) => const Scaffold(
-                  body: Center(child: Text('Réseaux sociaux - À implémenter')),
-                ),
-                '/rca-info': (context) => const RcaInfoScreen(),
-                '/api-test': (context) => const ApiTestScreen(),
-                '/acts': (context) => const PresidentialActsScreen(),
-                '/news-detail': (context) {
-                  final news = ModalRoute.of(context)!.settings.arguments as NewsModel;
-                  return NewsDetailScreen(news: news);
+                initialRoute: '/splash',
+                routes: {
+                  '/splash': (context) => const SplashScreen(),
+                  '/main': (context) => const MainScreen(),
+                  '/biography': (context) => const BiographyScreen(),
+                  '/quotes': (context) => const QuotesScreen(),
+                  '/speeches': (context) => const SpeechesHomeScreen(),
+                  '/speeches-list': (context) => const SpeechesListScreen(),
+                  '/speech-detail': (context) {
+                    final speech = ModalRoute.of(context)!.settings.arguments as SpeechModel;
+                    return SpeechDetailScreen(speech: speech);
+                  },
+                  '/videos': (context) => const VideosScreen(),
+                  '/news': (context) => const NewsScreen(),
+                  '/photos': (context) => const PhotosScreen(),
+                  '/photo-detail': (context) {
+                    final photo = ModalRoute.of(context)!.settings.arguments as PhotoModel;
+                    return BlocProvider.value(
+                      value: context.read<PhotoDetailBloc>(),
+                      child: PhotoDetailScreen(photo: photo),
+                    );
+                  },
+                  '/contact': (context) => const ContactScreen(),
+                  '/gallery': (context) => const GalleryScreen(),
+                  '/search': (context) => const Scaffold(
+                    body: Center(child: Text('Recherche - À implémenter')),
+                  ),
+                  '/settings': (context) => const SettingsScreen(),
+                  '/about': (context) => const Scaffold(
+                    body: Center(child: Text('À propos - À implémenter')),
+                  ),
+                  '/social': (context) => const Scaffold(
+                    body: Center(child: Text('Réseaux sociaux - À implémenter')),
+                  ),
+                  '/rca-info': (context) => const RcaInfoScreen(),
+                  '/api-test': (context) => const ApiTestScreen(),
+                  '/acts': (context) => const PresidentialActsScreen(),
+                  '/news-detail': (context) {
+                    final news = ModalRoute.of(context)!.settings.arguments as NewsModel;
+                    return NewsDetailScreen(news: news);
+                  },
+                  '/publications': (context) => const PublicationsScreen(),
                 },
-                '/publications': (context) => const PublicationsScreen(),
-              },
+              ),
             ),
           );
         },

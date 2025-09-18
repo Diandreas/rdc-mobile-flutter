@@ -33,13 +33,27 @@ class _PhotoDetailScreenState extends State<PhotoDetailScreen> {
   int _currentIndex = 0;
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // S'assurer que le bloc est initialisé avant d'envoyer l'événement
+    if (_currentIndex == 0) {
+      _currentIndex = widget.initialIndex ?? 0;
+      _pageController = PageController(initialPage: _currentIndex);
+      
+      // Utiliser un délai pour s'assurer que le contexte est prêt
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          context.read<PhotoDetailBloc>().add(LoadPhotoDetailEvent(id: widget.photo.id));
+        }
+      });
+    }
+  }
+  
+  @override
   void initState() {
     super.initState();
     _currentIndex = widget.initialIndex ?? 0;
     _pageController = PageController(initialPage: _currentIndex);
-    
-    // Charger les détails complets de la photo
-    context.read<PhotoDetailBloc>().add(LoadPhotoDetailEvent(id: widget.photo.id));
   }
 
   @override

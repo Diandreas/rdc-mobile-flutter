@@ -295,4 +295,18 @@ class ContentRepository {
       throw const ServerException('Pas de connexion Internet');
     }
   }
+
+  // Détails d'une photo
+  Future<PhotoModel> getPhotoById(String id) async {
+    if (await _networkInfo.isConnected) {
+      try {
+        final result = await _apiService.getPhotoById(id);
+        return result;
+      } on ServerException {
+        rethrow;
+      }
+    } else {
+      throw const ServerException('Pas de connexion Internet');
+    }
+  }
 }
