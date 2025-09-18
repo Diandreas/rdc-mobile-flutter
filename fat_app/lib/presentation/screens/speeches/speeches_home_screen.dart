@@ -45,7 +45,7 @@ class SpeechesHomeScreen extends StatelessWidget {
                     'FAUSTIN-ARCHANGE TOUADERA',
                     style: TextStyle(
                       color: Colors.white,
-                      fontSize: 24,
+                      fontSize: 23,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
