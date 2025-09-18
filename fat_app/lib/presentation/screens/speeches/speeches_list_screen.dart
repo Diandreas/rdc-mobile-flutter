@@ -72,13 +72,38 @@ class _SpeechesListScreenState extends State<SpeechesListScreen> {
         backgroundColor: AppColors.primaryBlue,
         elevation: 0,
         actions: [
+          // Bouton de recherche
           IconButton(
             icon: const Icon(Icons.search, color: AppColors.pureWhite),
             onPressed: () => _showSearchDialog(),
+            tooltip: 'Rechercher un discours',
           ),
-          IconButton(
-            icon: const Icon(Icons.filter_list, color: AppColors.pureWhite),
-            onPressed: () => _showFilterDialog(),
+          // Bouton de filtre avec indicateur
+          Stack(
+            children: [
+              IconButton(
+                icon: const Icon(Icons.filter_list, color: AppColors.pureWhite),
+                onPressed: () => _showFilterDialog(),
+                tooltip: 'Filtrer les discours',
+              ),
+              // Indicateur visuel du filtre actif
+              if (_selectedFilter == 'recent')
+                Positioned(
+                  right: 8,
+                  top: 8,
+                  child: Container(
+                    padding: const EdgeInsets.all(2),
+                    decoration: BoxDecoration(
+                      color: Colors.red,
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    constraints: const BoxConstraints(
+                      minWidth: 12,
+                      minHeight: 12,
+                    ),
+                  ),
+                ),
+            ],
           ),
         ],
       ),
@@ -125,9 +150,13 @@ class _SpeechesListScreenState extends State<SpeechesListScreen> {
           }
 
           if (state is SpeechesLoaded) {
-            if (state.speeches.isEmpty) {
+            final filteredSpeeches = state.filteredSpeeches;
+            
+            if (filteredSpeeches.isEmpty) {
               return EmptyWidget(
-                message: 'Aucun discours disponible',
+                message: state.currentFilter == 'recent' 
+                    ? 'Aucun discours récent disponible'
+                    : 'Aucun discours disponible',
                 icon: Icons.mic_off,
                 onRetry: () => _loadSpeeches(),
               );
@@ -136,20 +165,25 @@ class _SpeechesListScreenState extends State<SpeechesListScreen> {
             return SmartRefresher(
               controller: _refreshController,
               enablePullDown: true,
-              enablePullUp: _hasMoreData,
+              enablePullUp: _hasMoreData && state.currentFilter != 'recent',
               onRefresh: _onRefresh,
               onLoading: () {
-                if (_hasMoreData) {
+                if (_hasMoreData && state.currentFilter != 'recent') {
                   _currentPage++;
-                  context.read<SpeechesBloc>().add(LoadMoreSpeechesEvent(page: _currentPage));
+                  context.read<SpeechesBloc>().add(LoadMoreSpeechesEvent(
+                    page: _currentPage,
+                    filter: state.currentFilter,
+                  ));
+                } else {
+                  _refreshController.loadNoData();
                 }
               },
               child: ListView.builder(
                 controller: _scrollController,
                 padding: const EdgeInsets.all(16),
-                itemCount: state.speeches.length + (state.isLoadingMore ? 1 : 0),
+                itemCount: filteredSpeeches.length + (state.isLoadingMore ? 1 : 0),
                 itemBuilder: (context, index) {
-                  if (index == state.speeches.length) {
+                  if (index >= filteredSpeeches.length) {
                     return const Padding(
                       padding: EdgeInsets.all(16),
                       child: Center(
@@ -160,7 +194,7 @@ class _SpeechesListScreenState extends State<SpeechesListScreen> {
                     );
                   }
 
-                  final speech = state.speeches[index];
+                  final speech = filteredSpeeches[index];
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 16),
                     child: SpeechCard(
@@ -192,44 +226,135 @@ class _SpeechesListScreenState extends State<SpeechesListScreen> {
     );
   }
 
+  // Variable pour suivre le filtre sélectionné
+  String _selectedFilter = 'all';
+
   void _showFilterDialog() {
+    // Récupérer le filtre actuel depuis le bloc
+    String currentFilter = 'all';
+    if (context.read<SpeechesBloc>().state is SpeechesLoaded) {
+      currentFilter = (context.read<SpeechesBloc>().state as SpeechesLoaded).currentFilter;
+    }
+    
+    // Initialiser la variable de suivi du filtre sélectionné
+    String selectedFilter = currentFilter;
+
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Filtrer les discours'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              title: const Text('Tous les discours'),
-              leading: Radio<String>(
-                value: 'all',
-                groupValue: 'all',
-                onChanged: (value) {
-                  Navigator.pop(context);
-                  context.read<SpeechesBloc>().add(LoadSpeechesEvent(page: 1));
-                },
-              ),
+      builder: (context) => StatefulBuilder(
+        builder: (context, setState) {
+          
+          return AlertDialog(
+            title: const Text(
+              'Filtrer les discours',
+              style: TextStyle(fontWeight: FontWeight.bold),
             ),
-            ListTile(
-              title: const Text('Discours récents'),
-              leading: Radio<String>(
-                value: 'recent',
-                groupValue: 'all',
-                onChanged: (value) {
-                  Navigator.pop(context);
-                  context.read<SpeechesBloc>().add(LoadSpeechesEvent(page: 1, featured: true));
-                },
-              ),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Type de discours',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w500,
+                    fontSize: 16,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                // Option: Tous les discours
+                Container(
+                  decoration: BoxDecoration(
+                    color: selectedFilter == 'all' 
+                        ? AppColors.primaryBlue.withOpacity(0.1) 
+                        : null,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: ListTile(
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+                    title: const Text(
+                      'Tous les discours',
+                      style: TextStyle(fontSize: 15),
+                    ),
+                    leading: Radio<String>(
+                      value: 'all',
+                      groupValue: selectedFilter,
+                      activeColor: AppColors.primaryBlue,
+                      onChanged: (value) {
+                        setState(() {
+                          selectedFilter = value!;
+                        });
+                      },
+                    ),
+                    onTap: () {
+                      setState(() {
+                        selectedFilter = 'all';
+                      });
+                    },
+                  ),
+                ),
+                const SizedBox(height: 4),
+                // Option: Discours récents
+                Container(
+                  decoration: BoxDecoration(
+                    color: selectedFilter == 'recent' 
+                        ? AppColors.primaryBlue.withOpacity(0.1) 
+                        : null,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: ListTile(
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+                    title: const Text(
+                      'Discours récents',
+                      style: TextStyle(fontSize: 15),
+                    ),
+                    leading: Radio<String>(
+                      value: 'recent',
+                      groupValue: selectedFilter,
+                      activeColor: AppColors.primaryBlue,
+                      onChanged: (value) {
+                        setState(() {
+                          selectedFilter = value!;
+                        });
+                      },
+                    ),
+                    onTap: () {
+                      setState(() {
+                        selectedFilter = 'recent';
+                      });
+                    },
+                  ),
+                ),
+              ],
             ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Fermer'),
-          ),
-        ],
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Annuler'),
+              ),
+              ElevatedButton(
+                onPressed: () {
+                  Navigator.pop(context);
+                  // Mettre à jour le filtre sélectionné
+                  setState(() {
+                    _selectedFilter = selectedFilter;
+                  });
+                  // Appliquer le filtre
+                  context.read<SpeechesBloc>().add(
+                    LoadSpeechesEvent(
+                      page: 1,
+                      filter: selectedFilter,
+                    ),
+                  );
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primaryBlue,
+                  foregroundColor: Colors.white,
+                ),
+                child: const Text('Appliquer'),
+              ),
+            ],
+          );
+        },
       ),
     );
   }

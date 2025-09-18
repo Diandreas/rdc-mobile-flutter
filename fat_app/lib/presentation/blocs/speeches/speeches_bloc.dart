@@ -17,7 +17,7 @@ class LoadSpeechesEvent extends SpeechesEvent {
   final String? year;
   final String? location;
   final String? search;
-  final bool? featured;
+  final String? filter; // 'all' ou 'recent'
 
   const LoadSpeechesEvent({
     this.page = 1,
@@ -25,11 +25,11 @@ class LoadSpeechesEvent extends SpeechesEvent {
     this.year,
     this.location,
     this.search,
-    this.featured,
+    this.filter = 'all',
   });
 
   @override
-  List<Object?> get props => [page, categoryId, year, location, search, featured];
+  List<Object?> get props => [page, categoryId, year, location, search, filter];
 }
 
 class LoadMoreSpeechesEvent extends SpeechesEvent {
@@ -38,7 +38,7 @@ class LoadMoreSpeechesEvent extends SpeechesEvent {
   final String? year;
   final String? location;
   final String? search;
-  final bool? featured;
+  final String? filter;
 
   const LoadMoreSpeechesEvent({
     required this.page,
@@ -46,11 +46,11 @@ class LoadMoreSpeechesEvent extends SpeechesEvent {
     this.year,
     this.location,
     this.search,
-    this.featured,
+    this.filter = 'all',
   });
 
   @override
-  List<Object?> get props => [page, categoryId, year, location, search, featured];
+  List<Object?> get props => [page, categoryId, year, location, search, filter];
 }
 
 class RefreshSpeechesEvent extends SpeechesEvent {
@@ -58,18 +58,18 @@ class RefreshSpeechesEvent extends SpeechesEvent {
   final String? year;
   final String? location;
   final String? search;
-  final bool? featured;
+  final String? filter;
 
   const RefreshSpeechesEvent({
     this.categoryId,
     this.year,
     this.location,
     this.search,
-    this.featured,
+    this.filter = 'all',
   });
 
   @override
-  List<Object?> get props => [categoryId, year, location, search, featured];
+  List<Object?> get props => [categoryId, year, location, search, filter];
 }
 
 class SearchSpeechesEvent extends SpeechesEvent {
@@ -98,30 +98,41 @@ class SpeechesLoaded extends SpeechesState {
   final bool hasMoreData;
   final bool isLoadingMore;
   final int currentPage;
+  final String currentFilter;
 
   const SpeechesLoaded({
     required this.speeches,
     required this.hasMoreData,
     this.isLoadingMore = false,
     required this.currentPage,
+    this.currentFilter = 'all',
   });
+
+  List<SpeechModel> get filteredSpeeches {
+    if (currentFilter == 'recent') {
+      return speeches.where((speech) => speech.isFeatured).toList();
+    }
+    return speeches;
+  }
+
+  @override
+  List<Object?> get props => [speeches, hasMoreData, isLoadingMore, currentPage, currentFilter];
 
   SpeechesLoaded copyWith({
     List<SpeechModel>? speeches,
     bool? hasMoreData,
     bool? isLoadingMore,
     int? currentPage,
+    String? currentFilter,
   }) {
     return SpeechesLoaded(
       speeches: speeches ?? this.speeches,
       hasMoreData: hasMoreData ?? this.hasMoreData,
       isLoadingMore: isLoadingMore ?? this.isLoadingMore,
       currentPage: currentPage ?? this.currentPage,
+      currentFilter: currentFilter ?? this.currentFilter,
     );
   }
-
-  @override
-  List<Object?> get props => [speeches, hasMoreData, isLoadingMore, currentPage];
 }
 
 class SpeechesError extends SpeechesState {
@@ -151,28 +162,52 @@ class SpeechesBloc extends Bloc<SpeechesEvent, SpeechesState> {
     Emitter<SpeechesState> emit,
   ) async {
     try {
-      emit(SpeechesLoading());
+      if (event.page == 1) {
+        emit(SpeechesLoading());
+      }
 
-      final result = await _contentRepository.getSpeeches(
+      // Charger les discours depuis l'API
+      final response = await _contentRepository.getSpeeches(
         page: event.page,
         categoryId: event.categoryId,
         year: event.year,
         location: event.location,
         search: event.search,
-        featured: event.featured,
       );
 
-      result.fold(
+      return response.fold(
         (failure) => emit(SpeechesError(failure.message)),
-        (response) {
-          final hasMoreData = response.meta?.currentPage != null &&
-              response.meta!.currentPage < (response.meta?.lastPage ?? 1);
+        (paginatedResponse) {
+          final List<SpeechModel> speeches = paginatedResponse.data;
+          
+          // Calculer si on a plus de données à charger
+          final hasMoreData = paginatedResponse.meta?.currentPage != null &&
+                            paginatedResponse.meta!.currentPage < (paginatedResponse.meta?.lastPage ?? 1);
 
-          emit(SpeechesLoaded(
-            speeches: response.data,
-            hasMoreData: hasMoreData,
-            currentPage: event.page,
-          ));
+          // Créer un nouvel état avec les données chargées
+          SpeechesLoaded newState;
+          
+          if (state is SpeechesLoaded && event.page > 1) {
+            // Si c'est un chargement de page suivante, ajouter les nouveaux discours
+            final currentState = state as SpeechesLoaded;
+            newState = currentState.copyWith(
+              speeches: [...currentState.speeches, ...speeches],
+              hasMoreData: hasMoreData,
+              currentPage: event.page,
+              currentFilter: event.filter ?? currentState.currentFilter,
+              isLoadingMore: false,
+            );
+          } else {
+            // Si c'est un premier chargement ou un rafraîchissement
+            newState = SpeechesLoaded(
+              speeches: speeches,
+              hasMoreData: hasMoreData,
+              currentPage: event.page,
+              currentFilter: event.filter ?? 'all',
+            );
+          }
+
+          emit(newState);
         },
       );
     } catch (e) {
@@ -185,37 +220,37 @@ class SpeechesBloc extends Bloc<SpeechesEvent, SpeechesState> {
     Emitter<SpeechesState> emit,
   ) async {
     try {
-      if (state is SpeechesLoaded) {
-        final currentState = state as SpeechesLoaded;
-        
-        emit(currentState.copyWith(isLoadingMore: true));
+      if (state is! SpeechesLoaded) return;
+      
+      final currentState = state as SpeechesLoaded;
+      
+      emit(currentState.copyWith(isLoadingMore: true));
 
-        final result = await _contentRepository.getSpeeches(
-          page: event.page,
-          categoryId: event.categoryId,
-          year: event.year,
-          location: event.location,
-          search: event.search,
-          featured: event.featured,
-        );
+      final result = await _contentRepository.getSpeeches(
+        page: event.page,
+        categoryId: event.categoryId,
+        year: event.year,
+        location: event.location,
+        search: event.search,
+      );
 
-        result.fold(
-          (failure) => emit(SpeechesError(failure.message)),
-          (response) {
-            final hasMoreData = response.meta?.currentPage != null &&
-                response.meta!.currentPage < (response.meta?.lastPage ?? 1);
+      return result.fold(
+        (failure) => emit(SpeechesError(failure.message)),
+        (paginatedResponse) {
+          final hasMoreData = paginatedResponse.meta?.currentPage != null &&
+                            paginatedResponse.meta!.currentPage < (paginatedResponse.meta?.lastPage ?? 1);
 
-            final updatedSpeeches = [...currentState.speeches, ...response.data];
+          final updatedSpeeches = [...currentState.speeches, ...paginatedResponse.data];
 
-            emit(SpeechesLoaded(
-              speeches: updatedSpeeches,
-              hasMoreData: hasMoreData,
-              isLoadingMore: false,
-              currentPage: event.page,
-            ));
-          },
-        );
-      }
+          emit(SpeechesLoaded(
+            speeches: updatedSpeeches,
+            hasMoreData: hasMoreData,
+            isLoadingMore: false,
+            currentPage: event.page,
+            currentFilter: currentState.currentFilter,
+          ));
+        },
+      );
     } catch (e) {
       if (state is SpeechesLoaded) {
         final currentState = state as SpeechesLoaded;
@@ -230,25 +265,29 @@ class SpeechesBloc extends Bloc<SpeechesEvent, SpeechesState> {
     Emitter<SpeechesState> emit,
   ) async {
     try {
+      final currentFilter = state is SpeechesLoaded 
+          ? (state as SpeechesLoaded).currentFilter 
+          : 'all';
+          
       final result = await _contentRepository.getSpeeches(
         page: 1,
         categoryId: event.categoryId,
         year: event.year,
         location: event.location,
         search: event.search,
-        featured: event.featured,
       );
 
-      result.fold(
+      return result.fold(
         (failure) => emit(SpeechesError(failure.message)),
-        (response) {
-          final hasMoreData = response.meta?.currentPage != null &&
-              response.meta!.currentPage < (response.meta?.lastPage ?? 1);
+        (paginatedResponse) {
+          final hasMoreData = paginatedResponse.meta?.currentPage != null &&
+                            paginatedResponse.meta!.currentPage < (paginatedResponse.meta?.lastPage ?? 1);
 
           emit(SpeechesLoaded(
-            speeches: response.data,
+            speeches: paginatedResponse.data,
             hasMoreData: hasMoreData,
             currentPage: 1,
+            currentFilter: currentFilter,
           ));
         },
       );
@@ -262,28 +301,83 @@ class SpeechesBloc extends Bloc<SpeechesEvent, SpeechesState> {
     Emitter<SpeechesState> emit,
   ) async {
     try {
-      emit(SpeechesLoading());
-
-      final result = await _contentRepository.getSpeeches(
-        page: 1,
-        search: event.query,
-      );
-
-      result.fold(
-        (failure) => emit(SpeechesError(failure.message)),
-        (response) {
-          final hasMoreData = response.meta?.currentPage != null &&
-              response.meta!.currentPage < (response.meta?.lastPage ?? 1);
-
-          emit(SpeechesLoaded(
-            speeches: response.data,
-            hasMoreData: hasMoreData,
-            currentPage: 1,
+      // Si la recherche est vide, on recharge les discours avec le filtre actuel
+      if (event.query.isEmpty) {
+        if (state is SpeechesLoaded) {
+          final currentState = state as SpeechesLoaded;
+          add(LoadSpeechesEvent(
+            page: 1,
+            filter: currentState.currentFilter,
           ));
-        },
-      );
+        } else {
+          add(const LoadSpeechesEvent(page: 1));
+        }
+        return;
+      }
+
+      // Récupérer le filtre actuel
+      final currentFilter = state is SpeechesLoaded 
+          ? (state as SpeechesLoaded).currentFilter 
+          : 'all';
+
+      // Si on a déjà des discours en mémoire, on filtre côté client
+      if (state is SpeechesLoaded) {
+        final currentState = state as SpeechesLoaded;
+        final speechesToSearch = currentFilter == 'recent'
+            ? currentState.speeches.where((s) => s.isFeatured).toList()
+            : currentState.speeches;
+            
+        await _performClientSideSearch(
+          emit, 
+          speechesToSearch, 
+          event.query,
+          currentFilter: currentFilter,
+        );
+      } else {
+        // Sinon, on charge une première page
+        final response = await _contentRepository.getSpeeches(
+          page: 1,
+          perPage: 100, // Charger plus d'éléments pour la recherche
+        );
+        
+        return response.fold(
+          (failure) => emit(SpeechesError(failure.message)),
+          (paginatedResponse) async {
+            await _performClientSideSearch(
+              emit, 
+              paginatedResponse.data, 
+              event.query,
+              currentFilter: currentFilter,
+            );
+          },
+        );
+      }
     } catch (e) {
-      emit(SpeechesError(e.toString()));
+      emit(SpeechesError('Erreur lors de la recherche : ${e.toString()}'));
     }
+  }
+
+  Future<void> _performClientSideSearch(
+    Emitter<SpeechesState> emit,
+    List<SpeechModel> speeches,
+    String query, {
+    String currentFilter = 'all',
+  }) async {
+    // Filtrer les résultats côté client pour ne garder que ceux dont le titre correspond
+    final filteredSpeeches = speeches.where((speech) => 
+      speech.title.toLowerCase().contains(query.toLowerCase())
+    ).toList();
+
+    // Appliquer le filtre si nécessaire
+    final finalSpeeches = currentFilter == 'recent'
+        ? filteredSpeeches.where((speech) => speech.isFeatured).toList()
+        : filteredSpeeches;
+
+    emit(SpeechesLoaded(
+      speeches: finalSpeeches,
+      hasMoreData: false, // Pas de pagination pour la recherche
+      currentPage: 1,
+      currentFilter: currentFilter,
+    ));
   }
 }

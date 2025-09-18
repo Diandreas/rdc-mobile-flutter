@@ -62,6 +62,7 @@ class ContentRepository {
   // Discours
   Future<Either<Failure, PaginatedResponse<SpeechModel>>> getSpeeches({
     int page = 1,
+    int perPage = 10,
     int? categoryId,
     String? year,
     String? location,
@@ -73,9 +74,10 @@ class ContentRepository {
         categoryId: categoryId,
         year: year,
         location: location,
-        search: search,
+        search: null, // Désactiver la recherche côté serveur
         featured: featured,
         page: page,
+        perPage: perPage,
       );
       return Right(result);
     } on ServerException catch (e) {

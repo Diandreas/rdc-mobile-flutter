@@ -14,53 +14,59 @@ class SpeechesSearchDelegate extends BaseSearchDelegate<SpeechModel?> {
       return buildEmptyResults('Entrez un terme de recherche');
     }
 
-    return BlocProvider.value(
-      value: context.read<SpeechesBloc>()..add(SearchSpeechesEvent(query: query)),
-      child: BlocBuilder<SpeechesBloc, SpeechesState>(
-        builder: (context, state) {
-          if (state is SpeechesLoading) {
-            return buildLoading();
+    // Utiliser le bloc existant ou en créer un nouveau
+    final bloc = context.read<SpeechesBloc>();
+    
+    // Déclencher la recherche côté client
+    if (bloc.state is! SpeechesLoading) {
+      bloc.add(SearchSpeechesEvent(query: query));
+    }
+
+    return BlocBuilder<SpeechesBloc, SpeechesState>(
+      builder: (context, state) {
+        if (state is SpeechesLoading) {
+          return buildLoading();
+        }
+
+        if (state is SpeechesError) {
+          return buildErrorWidget(
+            state.message,
+            () => bloc.add(SearchSpeechesEvent(query: query)),
+          );
+        }
+
+        if (state is SpeechesLoaded) {
+          // Le filtrage est déjà fait dans le bloc
+          if (state.speeches.isEmpty) {
+            return buildEmptyResults('Aucun discours trouvé pour "$query"');
           }
 
-          if (state is SpeechesError) {
-            return buildErrorWidget(
-              state.message,
-              () => context.read<SpeechesBloc>().add(SearchSpeechesEvent(query: query)),
-            );
-          }
+          return ListView.builder(
+            padding: const EdgeInsets.all(16),
+            itemCount: state.speeches.length,
+            itemBuilder: (context, index) {
+              final speech = state.speeches[index];
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 16),
+                child: SpeechCard(
+                  speech: speech,
+                  onTap: () {
+                    close(context, speech);
+                    Navigator.pushNamed(
+                      context,
+                      '/speech-detail',
+                      arguments: speech,
+                    );
+                  },
+                  highlightQuery: query,
+                ),
+              );
+            },
+          );
+        }
 
-          if (state is SpeechesLoaded) {
-            if (state.speeches.isEmpty) {
-              return buildEmptyResults('Aucun discours trouvé pour "$query"');
-            }
-
-            return ListView.builder(
-              padding: const EdgeInsets.all(16),
-              itemCount: state.speeches.length,
-              itemBuilder: (context, index) {
-                final speech = state.speeches[index];
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 16),
-                  child: SpeechCard(
-                    speech: speech,
-                    onTap: () {
-                      close(context, speech);
-                      Navigator.pushNamed(
-                        context,
-                        '/speech-detail',
-                        arguments: speech,
-                      );
-                    },
-                    highlightQuery: query,
-                  ),
-                );
-              },
-            );
-          }
-
-          return buildEmptyResults('Entrez un terme de recherche');
-        },
-      ),
+        return buildEmptyResults('Entrez un terme de recherche');
+      },
     );
   }
 
