@@ -459,9 +459,13 @@ class _PhotoDetailScreenState extends State<PhotoDetailScreen> {
       ),
       builder: (context) => Container(
         padding: const EdgeInsets.all(20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.of(context).size.height * 0.8,
+        ),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Handle bar
             Center(
@@ -502,6 +506,7 @@ class _PhotoDetailScreenState extends State<PhotoDetailScreen> {
             const SizedBox(height: 20),
           ],
         ),
+      ),
       ),
     );
   }
