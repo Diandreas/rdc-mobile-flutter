@@ -33,7 +33,7 @@ class SpeechesHomeScreen extends StatelessWidget {
               child: Column(
                 children: [
                   const Text(
-                    'S.E. PROFESSEUR',
+                    'S.E. M le PROFESSEUR',
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 16,

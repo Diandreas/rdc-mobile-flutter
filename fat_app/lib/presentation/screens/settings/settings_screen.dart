@@ -35,12 +35,13 @@ class SettingsScreen extends StatelessWidget {
             margin: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
             child: Column(
               children: [
-                ListTile(
-                  leading: const Icon(Icons.language),
-                  title: Text(AppLocalizations.of(context)?.language ?? 'Langue'),
-                  trailing: const LanguageSwitcher(),
-                ),
-                const Divider(height: 1, indent: 16, endIndent: 16),
+                // Sélecteur de langue masqué
+                // ListTile(
+                //   leading: const Icon(Icons.language),
+                //   title: Text(AppLocalizations.of(context)?.language ?? 'Langue'),
+                //   trailing: const LanguageSwitcher(),
+                // ),
+                // const Divider(height: 1, indent: 16, endIndent: 16),
                 BlocBuilder<ThemeBloc, ThemeState>(
                   builder: (context, themeState) {
                     return SwitchListTile(

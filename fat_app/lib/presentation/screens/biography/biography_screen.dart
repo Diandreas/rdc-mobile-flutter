@@ -79,9 +79,9 @@ class BiographyScreen extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.all(20),
       child: const Text(
-        'Faustin-Archange TOUADERA, né à Bangui le 21 avril 1957, est un professeur et homme d\'État centrafricain, Premier ministre de 2008 à 2013 sous le régime de François BOZIZE, puis président de la République à partir de 2016.',
+        'Faustin-Archange TOUADERA, né à Bangui le 21 avril 1957, est un professeur et homme d\'État centrafricain, Premier ministre de 2008 à 2013, puis président de la République à partir de mars 2016.',
         style: TextStyle(
-                fontSize: 16,
+          fontSize: 16,
           height: 1.5,
           color: Colors.black87,
         ),
@@ -98,10 +98,8 @@ class BiographyScreen extends StatelessWidget {
             title: 'Président de la République Centrafricaine',
             subtitle: 'En fonction depuis le 30 mars 2016',
             items: [
-              {'Élection': '14 février 2016'},
+              {'Élection': '15 février 2016'},
               {'Réélection': '27 décembre 2020'},
-              {'Premier ministre': 'Mahamat KAMOUN, Simplice SARANDJI, Firmin NGREBADA, Henri-Marie DONDRA, Felix MOLOUA'},
-              {'Prédécesseur': 'Catherine SAMBA-PANZA (Chef de l\'État de la Transition)'},
             ],
           ),
           
@@ -109,12 +107,8 @@ class BiographyScreen extends StatelessWidget {
           
           _buildInfoTable(
             title: 'Premier ministre de Centrafrique',
-            subtitle: '22 janvier 2008 - 3 février 2013 (5 ans et 12 jours)',
-            items: [
-              {'Président': 'François BOZIZE'},
-              {'Prédécesseur': 'Élie DOTE'},
-              {'Successeur': 'Nicolas TIANGAYE'},
-            ],
+            subtitle: '22 janvier 2008 – 3 février 2013 (5 ans et 12 jours)',
+            items: [],
           ),
           
           const SizedBox(height: 20),
@@ -123,8 +117,15 @@ class BiographyScreen extends StatelessWidget {
             title: 'Biographie',
             subtitle: '',
             items: [
-              {'Nom de naissance': 'Faustin-Archange TOUADERA'},
-              {'Date de naissance': '21 avril 1957'},
+              {'Nom de naissance ': '   Faustin-Archange TOUADERA'},
+              {'Date de naissance ': '  21 avril 1957'},
+              {'Lieu de naissance ': '  Bangui (Oubangui-Chari)'},
+              {'Nationalité': '  Centrafricaine'},
+              {'Parti politique': 'KNK (jusqu\'en 2015), Indépendant (2015-2019), MCU (depuis 2019)'},
+              {'Diplômé de': 'Université de Bangui, Université Félix-Houphouët-Boigny, Université Lille-I, Université de Yaoundé'},
+              {'Profession': 'Enseignant'},
+              {'Religion': 'Baptisme'},
+              {'Résidence': 'Palais de la Renaissance (Bangui)'},
             ],
           ),
         ],

@@ -23,6 +23,20 @@ class PhotoModel {
   final String? author;
   final String? location;
   final String? date;
+  final String? biography;
+  @JsonKey(name: 'birth_date')
+  final String? birthDate;
+  @JsonKey(name: 'birth_place')
+  final String? birthPlace;
+  @JsonKey(name: 'party_affiliation')
+  final String? partyAffiliation;
+  final List<String>? education;
+  @JsonKey(name: 'presidential_terms')
+  final List<Map<String, String>>? presidentialTerms;
+  @JsonKey(name: 'prime_minister_terms')
+  final List<Map<String, String>>? primeMinisterTerms;
+  final String? religion;
+  final String? residence;
 
   PhotoModel({
     required this.id,
@@ -37,6 +51,15 @@ class PhotoModel {
     this.author,
     this.location,
     this.date,
+    this.biography,
+    this.birthDate,
+    this.birthPlace,
+    this.partyAffiliation,
+    this.education,
+    this.presidentialTerms,
+    this.primeMinisterTerms,
+    this.religion,
+    this.residence,
   });
 
   factory PhotoModel.fromJson(Map<String, dynamic> json) =>
