@@ -146,7 +146,7 @@ class QuoteCard extends StatelessWidget {
   }
 
   void _shareQuote() {
-    final text = '"${quote.content}" — Faustin Archange Touadéra';
+    final text = '"${quote.content}" — Faustin Archange TOUADERA';
     Share.share(text);
   }
 }

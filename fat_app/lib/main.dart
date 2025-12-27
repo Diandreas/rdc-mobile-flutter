@@ -79,15 +79,39 @@ void main() async {
     DeviceOrientation.portraitDown,
   ]);
 
-  // Configuration de la barre de statut
+  // Configuration de l'affichage de bord à bord
+  await SystemChrome.setEnabledSystemUIMode(
+    SystemUiMode.edgeToEdge,
+    overlays: [
+      SystemUiOverlay.top,    // Affiche la barre de statut
+      SystemUiOverlay.bottom, // Affiche la barre de navigation
+    ],
+  );
+
+  // Configuration du style de l'interface système
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
       statusBarIconBrightness: Brightness.light,
-      systemNavigationBarColor: AppColors.cardBackgroundLight,
+      systemNavigationBarColor: Colors.transparent,
+      systemNavigationBarDividerColor: Colors.transparent,
       systemNavigationBarIconBrightness: Brightness.dark,
     ),
   );
+
+  // Désactive la mise en évidence de la barre de navigation
+  SystemChrome.setSystemUIChangeCallback((systemOverlaysAreVisible) {
+    SystemChrome.setSystemUIOverlayStyle(
+      const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.light,
+        systemNavigationBarColor: Colors.transparent,
+        systemNavigationBarDividerColor: Colors.transparent,
+        systemNavigationBarIconBrightness: Brightness.dark,
+      ),
+    );
+    return Future.value(); // Retourne un Future<void> résolu
+  });
 
   // Initialisation du storage local
   final sharedPreferences = await SharedPreferences.getInstance();
@@ -247,6 +271,7 @@ class MyApp extends StatelessWidget {
                     final speech = ModalRoute.of(context)!.settings.arguments as SpeechModel;
                     return SpeechDetailScreen(speech: speech);
                   },
+                  '/contact': (context) => const ContactScreen(),
                   '/videos': (context) => const VideosScreen(),
                   '/news': (context) => const NewsScreen(),
                   '/photos': (context) => const PhotosScreen(),

@@ -56,5 +56,5 @@ class QuoteModel {
     }
   }
 
-  String get displayAuthor => 'Faustin Archange Touadéra';
+  String get displayAuthor => 'Faustin Archange TOUADERA';
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:fat_app/l10n/app_localizations.dart';
 import '../home/home_screen.dart';
+import '../contact/contact_screen.dart';
 import '../../../core/constants/colors.dart';
 import '../../../core/constants/app_constants.dart';
 import '../settings/settings_screen.dart';
@@ -23,6 +24,7 @@ class _MainScreenState extends State<MainScreen> {
 
   final List<Widget> _screens = [
     const HomeScreen(),
+    const ContactScreen(),
     const SettingsScreen(),
   ];
 
@@ -32,6 +34,11 @@ class _MainScreenState extends State<MainScreen> {
         icon: const Icon(Icons.home_outlined),
         activeIcon: const Icon(Icons.home),
         label: AppLocalizations.of(context)?.home ?? 'Accueil',
+      ),
+      BottomNavigationBarItem(
+        icon: const Icon(Icons.contact_mail_outlined),
+        activeIcon: const Icon(Icons.contact_mail),
+        label: 'Contact',
       ),
       BottomNavigationBarItem(
         icon: const Icon(Icons.settings_outlined),
@@ -89,7 +96,6 @@ class _MainScreenState extends State<MainScreen> {
               // Appeler _buildNavItems avec le contexte actuel pour obtenir les traductions mises à jour
               items: _buildNavItems(context),
             ),
-            drawer: _buildDrawer(),
           ),
         );
       },
@@ -136,7 +142,7 @@ class _MainScreenState extends State<MainScreen> {
                     ),
                     const SizedBox(height: 16),
                     const Text(
-                      'Faustin Archange Touadéra',
+                      'Faustin Archange TOUADERA',
                       style: TextStyle(
                         color: AppColors.pureWhite,
                         fontSize: 18,
@@ -194,6 +200,14 @@ class _MainScreenState extends State<MainScreen> {
                   },
                 ),
                 const Divider(),
+                _buildDrawerItem(
+                  icon: Icons.contact_mail,
+                  title: 'Contact',
+                  onTap: () {
+                    Navigator.pop(context);
+                    Navigator.pushNamed(context, '/contact');
+                  },
+                ),
                 _buildDrawerItem(
                   icon: Icons.search,
                   title: AppLocalizations.of(context)!.search,

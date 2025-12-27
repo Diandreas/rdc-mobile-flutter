@@ -14,7 +14,8 @@
     <application
         android:label="Président FAT"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@mipmap/ic_launcher"
+        android:usesCleartextTraffic="true">
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -42,6 +43,15 @@
             android:name="flutterEmbedding"
             android:value="2" />
             
+        <!-- Configuration pour le navigateur par défaut -->
+        <activity android:name="com.pichillilorenzo.flutter_inappwebview.InAppBrowserActivity"
+            android:exported="false" />
+        <activity android:name="com.pichillilorenzo.flutter_inappwebview.ChromeCustomTabsActivity"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:configChanges="orientation|screenSize"
+            android:windowSoftInputMode="adjustResize" />
+            
         <!-- Flutter Local Notifications -->
         <receiver android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver"
             android:enabled="true"
@@ -54,12 +64,28 @@
             </intent-filter>
         </receiver>
     </application>
+    
     <!-- Required to query activities that can process text, see:
          https://developer.android.com/training/package-visibility?hl=en and
          https://developer.android.com/reference/android/content/Intent#ACTION_PROCESS_TEXT.
 
          In particular, this is used by the Flutter engine in io.flutter.plugin.text.ProcessTextPlugin. -->
     <queries>
+        <!-- Intent pour les liens web, appels et emails -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="https" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.DIAL" />
+            <data android:scheme="tel" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.SENDTO" />
+            <data android:scheme="mailto" />
+        </intent>
+        
+        <!-- Pour la gestion du texte -->
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>

@@ -33,6 +33,13 @@ android {
     namespace "cf.presidency.fat.fat_app"
     compileSdk 35
     ndkVersion flutter.ndkVersion
+    
+    // Configuration pour la gestion des tailles de page mémoire
+    packagingOptions {
+        jniLibs {
+            useLegacyPackaging true  // Désactive la compression des bibliothèques natives
+        }
+    }
 
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_1_8

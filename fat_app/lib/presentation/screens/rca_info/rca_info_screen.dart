@@ -343,7 +343,7 @@ class _RcaInfoScreenState extends State<RcaInfoScreen> {
             ),
             const SizedBox(height: 8),
             const Text(
-              'Faustin Archange Touadéra est le Président de la République Centrafricaine depuis 2016. '
+              'Faustin Archange TOUADERA est le Président de la République Centrafricaine depuis 2016. '
               'Il a été réélu en 2020 pour un second mandat. '
               'Ancien Premier ministre, il est connu pour ses efforts de réconciliation nationale et de développement du pays.',
               style: TextStyle(height: 1.5),

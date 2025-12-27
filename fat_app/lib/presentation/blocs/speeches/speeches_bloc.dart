@@ -184,14 +184,30 @@ class SpeechesBloc extends Bloc<SpeechesEvent, SpeechesState> {
           final hasMoreData = paginatedResponse.meta?.currentPage != null &&
                             paginatedResponse.meta!.currentPage < (paginatedResponse.meta?.lastPage ?? 1);
 
+          // Trier les discours par date de création (du plus récent au plus ancien)
+          speeches.sort((a, b) {
+            DateTime dateA = DateTime.tryParse(a.createdAt) ?? DateTime(1970);
+            DateTime dateB = DateTime.tryParse(b.createdAt) ?? DateTime(1970);
+            return dateB.compareTo(dateA); // ordre décroissant
+          });
+          
           // Créer un nouvel état avec les données chargées
           SpeechesLoaded newState;
           
           if (state is SpeechesLoaded && event.page > 1) {
             // Si c'est un chargement de page suivante, ajouter les nouveaux discours
             final currentState = state as SpeechesLoaded;
+            final combinedSpeeches = [...currentState.speeches, ...speeches];
+            
+            // Trier à nouveau la liste combinée
+            combinedSpeeches.sort((a, b) {
+              DateTime dateA = DateTime.tryParse(a.createdAt) ?? DateTime(1970);
+              DateTime dateB = DateTime.tryParse(b.createdAt) ?? DateTime(1970);
+              return dateB.compareTo(dateA); // ordre décroissant
+            });
+            
             newState = currentState.copyWith(
-              speeches: [...currentState.speeches, ...speeches],
+              speeches: combinedSpeeches,
               hasMoreData: hasMoreData,
               currentPage: event.page,
               currentFilter: event.filter ?? currentState.currentFilter,

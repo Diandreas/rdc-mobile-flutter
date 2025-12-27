@@ -2,7 +2,7 @@ class AppConstants {
   // App Info
   static const String appName = 'Président FAT';
   static const String appVersion = '1.0.0';
-  static const String presidentName = 'Faustin Archange Touadéra';
+  static const String presidentName = 'Faustin Archange TOUADERA';
   static const String presidentTitle = 'Président de la République Centrafricaine';
   static const String countryName = 'République Centrafricaine';
   
