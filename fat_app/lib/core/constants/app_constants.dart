@@ -22,6 +22,17 @@ class AppConstants {
   
   // OneSignal
   static const String oneSignalAppId = 'YOUR_ONESIGNAL_APP_ID';
+
+  // Firebase Cloud Messaging
+  static const String fcmTopicPrefix = 'fat_';
+  static const List<String> fcmTopics = [
+    'speeches',
+    'quotes',
+    'news',
+    'acts',
+    'videos',
+    'gallery',
+  ];
   
   // Social Media
   static const String facebookUrl = 'https://facebook.com/PresidenceCentrafricaine';

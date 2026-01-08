@@ -19,6 +19,7 @@ import 'core/network/network_info.dart';
 import 'data/services/api_service.dart';
 import 'data/services/cache_service.dart';
 import 'data/services/storage_service.dart';
+import 'data/services/notification_service.dart';
 import 'data/repositories/content_repository.dart';
 import 'data/models/speech_model.dart';
 import 'data/models/news_model.dart';
@@ -115,14 +116,25 @@ void main() async {
 
   // Initialisation du storage local
   final sharedPreferences = await SharedPreferences.getInstance();
-  
-  runApp(MyApp(sharedPreferences: sharedPreferences));
+  final navigatorKey = GlobalKey<NavigatorState>();
+
+  NotificationService.setNavigatorKey(navigatorKey);
+  await NotificationService.initialize(
+    enableNotifications: StorageService(sharedPreferences).areNotificationsEnabled(),
+  );
+
+  runApp(MyApp(sharedPreferences: sharedPreferences, navigatorKey: navigatorKey));
 }
 
 class MyApp extends StatelessWidget {
   final SharedPreferences sharedPreferences;
+  final GlobalKey<NavigatorState> navigatorKey;
 
-  const MyApp({super.key, required this.sharedPreferences});
+  const MyApp({
+    super.key,
+    required this.sharedPreferences,
+    required this.navigatorKey,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -235,6 +247,7 @@ class MyApp extends StatelessWidget {
               builder: (context) => MaterialApp(
                 title: 'Président FAT',
                 debugShowCheckedModeBanner: false,
+                navigatorKey: navigatorKey,
                 theme: AppTheme.lightTheme,
                 darkTheme: AppTheme.darkTheme,
                 themeMode: ThemeMode.system,

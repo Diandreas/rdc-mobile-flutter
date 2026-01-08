@@ -8,9 +8,38 @@ import 'package:fat_app/presentation/blocs/theme/theme_bloc.dart';
 import 'package:fat_app/presentation/blocs/theme/theme_state.dart';
 import 'package:fat_app/presentation/blocs/theme/theme_event.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:fat_app/data/services/storage_service.dart';
+import 'package:fat_app/data/services/notification_service.dart';
 
-class SettingsScreen extends StatelessWidget {
+class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
+
+  @override
+  State<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends State<SettingsScreen> {
+  bool _notificationsEnabled = true;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final storage = context.read<StorageService>();
+      setState(() {
+        _notificationsEnabled = storage.areNotificationsEnabled();
+      });
+    });
+  }
+
+  Future<void> _toggleNotifications(bool value) async {
+    final storage = context.read<StorageService>();
+    await storage.setNotificationsEnabled(value);
+    await NotificationService.setNotificationsEnabled(value);
+    setState(() {
+      _notificationsEnabled = value;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -53,6 +82,12 @@ class SettingsScreen extends StatelessWidget {
                       },
                     );
                   },
+                ),
+                SwitchListTile(
+                  secondary: const Icon(Icons.notifications_active),
+                  title: const Text('Notifications'),
+                  value: _notificationsEnabled,
+                  onChanged: _toggleNotifications,
                 ),
               ],
             ),

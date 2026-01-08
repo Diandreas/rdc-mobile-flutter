@@ -45,6 +45,17 @@ L'application suit une architecture Clean avec:
 ### API Backend
 Modifier `lib/core/constants/api_constants.dart` avec votre URL d'API.
 
+### Notifications push (Firebase Cloud Messaging)
+
+1. Ajouter les fichiers Firebase :
+   - `android/app/google-services.json`
+   - `ios/Runner/GoogleService-Info.plist`
+2. Activer les capacités Push Notifications et Background Modes (Remote notifications) dans Xcode.
+3. Exécuter `flutterfire configure` si vous utilisez FlutterFire CLI.
+
+L'app s'abonne automatiquement aux topics :
+`fat_speeches`, `fat_quotes`, `fat_news`, `fat_acts`, `fat_videos`, `fat_gallery`.
+
 ### Couleurs
 Les couleurs du drapeau centrafricain sont définies dans `lib/core/constants/colors.dart`.
 
