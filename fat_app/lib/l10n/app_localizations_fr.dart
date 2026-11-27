@@ -86,4 +86,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get rcaPresentation => 'PRÉSENTATION\nDE LA RCA';
+
+  @override
+  String get internationalNews => 'ACTUALITÉS INT.\n/ RCA';
 }

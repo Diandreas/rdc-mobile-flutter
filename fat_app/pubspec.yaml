@@ -21,7 +21,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # Y = version mineure (nouvelles fonctionnalités rétro-compatibles)
 # Z = correctifs (corrections de bugs)
 # +<build_number> = numéro de build (incrémenter à chaque soumission)
-version: 1.0.0+5
+version: 2.0.1+7
 
 environment:
   sdk: '>=3.8.1 <4.0.0'

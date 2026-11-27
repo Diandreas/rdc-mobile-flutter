@@ -201,10 +201,10 @@ AppLocalizations.of(context)?.home?.toUpperCase() ?? 'ACCUEIL',
       },
       // Troisième rangée - Jaune
       {
-        'title': AppLocalizations.of(context)?.videos ?? 'VIDÉOS',
-        'icon': Icons.video_library,
+        'title': AppLocalizations.of(context)?.internationalNews ?? 'ACTUALITÉS INT.\n/ RCA',
+        'icon': Icons.public,
         'color': AppColors.secondaryYellow,
-        'route': '/videos',
+        'route': '/international-news',
       },
       {
         'title': AppLocalizations.of(context)?.gallery ?? 'GALERIE',

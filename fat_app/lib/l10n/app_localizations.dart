@@ -253,6 +253,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'PRESENTATION\nOF THE RCA'**
   String get rcaPresentation;
+
+  /// No description provided for @internationalNews.
+  ///
+  /// In en, this message translates to:
+  /// **'INTERNATIONAL\nNEWS / RCA'**
+  String get internationalNews;
 }
 
 class _AppLocalizationsDelegate

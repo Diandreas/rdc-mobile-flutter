@@ -56,6 +56,7 @@ import 'presentation/screens/news/news_screen.dart';
 import 'presentation/screens/photos/photos_screen.dart';
 import 'presentation/screens/rca_info/rca_info_screen.dart';
 import 'presentation/screens/api_test/api_test_screen.dart';
+import 'presentation/screens/international_news/international_news_screen.dart';
 import 'presentation/screens/acts/presidential_acts_screen.dart';
 import 'data/repositories/presidential_acts_repository.dart';
 import 'l10n/app_localizations.dart';
@@ -308,6 +309,7 @@ class MyApp extends StatelessWidget {
                     body: Center(child: Text('Réseaux sociaux - À implémenter')),
                   ),
                   '/rca-info': (context) => const RcaInfoScreen(),
+                  '/international-news': (context) => const InternationalNewsScreen(),
                   '/api-test': (context) => const ApiTestScreen(),
                   '/acts': (context) => const PresidentialActsScreen(),
                   '/news-detail': (context) {
