@@ -26,6 +26,7 @@ class AppConstants {
   // Firebase Cloud Messaging
   static const String fcmTopicPrefix = 'fat_';
   static const List<String> fcmTopics = [
+    'all',       // topic général — reçoit toutes les notifications broadcast
     'speeches',
     'quotes',
     'news',
