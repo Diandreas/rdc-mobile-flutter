@@ -60,6 +60,7 @@ AppConfigModel _$AppConfigModelFromJson(Map<String, dynamic> json) =>
       contactPhone: json['contact_phone'] as String?,
       privacyPolicyUrl: json['privacy_policy_url'] as String?,
       termsOfServiceUrl: json['terms_of_service_url'] as String?,
+      ticker: json['ticker'] as Map<String, dynamic>?,
     );
 
 Map<String, dynamic> _$AppConfigModelToJson(AppConfigModel instance) =>
@@ -74,6 +75,7 @@ Map<String, dynamic> _$AppConfigModelToJson(AppConfigModel instance) =>
       'contact_phone': instance.contactPhone,
       'privacy_policy_url': instance.privacyPolicyUrl,
       'terms_of_service_url': instance.termsOfServiceUrl,
+      'ticker': instance.ticker,
     };
 
 StatsModel _$StatsModelFromJson(Map<String, dynamic> json) => StatsModel(

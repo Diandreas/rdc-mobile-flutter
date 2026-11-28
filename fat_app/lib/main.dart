@@ -18,6 +18,7 @@ import 'core/network/dio_client.dart';
 import 'core/network/network_info.dart';
 import 'core/services/connectivity_service.dart';
 import 'presentation/widgets/common/offline_banner.dart';
+import 'data/services/ticker_service.dart';
 import 'data/services/api_service.dart';
 import 'data/services/cache_service.dart';
 import 'data/services/storage_service.dart';
@@ -153,6 +154,10 @@ class MyApp extends StatelessWidget {
         ),
         ChangeNotifierProvider<ConnectivityService>(
           create: (_) => ConnectivityService(Connectivity()),
+        ),
+        ChangeNotifierProxyProvider<ContentRepository, TickerService>(
+          create: (context) => TickerService(context.read<ContentRepository>()),
+          update: (_, repo, previous) => previous ?? TickerService(repo),
         ),
         Provider<LanguageService>(
           create: (_) => LanguageService(sharedPreferences),

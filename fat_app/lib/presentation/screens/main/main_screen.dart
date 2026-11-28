@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:fat_app/l10n/app_localizations.dart';
+import 'package:provider/provider.dart';
 import '../home/home_screen.dart';
 import '../contact/contact_screen.dart';
 import '../../../core/constants/colors.dart';
@@ -10,6 +11,8 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../presentation/blocs/language/language_bloc.dart';
 import '../../../presentation/blocs/language/language_state.dart';
+import '../../../data/services/ticker_service.dart';
+import '../../widgets/common/scrolling_ticker.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
@@ -78,23 +81,34 @@ class _MainScreenState extends State<MainScreen> {
               },
               children: _screens,
             ),
-            bottomNavigationBar: BottomNavigationBar(
-              currentIndex: _currentIndex,
-              onTap: _changeTab,
-              type: BottomNavigationBarType.fixed,
-              backgroundColor: AppColors.cardBackground(context),
-              selectedItemColor: AppColors.primaryBlue,
-              unselectedItemColor: AppColors.textSecondary(context),
-              selectedLabelStyle: const TextStyle(
-                fontWeight: FontWeight.w600,
-                fontSize: 12,
-              ),
-              unselectedLabelStyle: const TextStyle(
-                fontWeight: FontWeight.w400,
-                fontSize: 12,
-              ),
-              // Appeler _buildNavItems avec le contexte actuel pour obtenir les traductions mises à jour
-              items: _buildNavItems(context),
+            bottomNavigationBar: Consumer<TickerService>(
+              builder: (context, tickerService, _) {
+                final ticker = tickerService.config;
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (ticker.enabled && ticker.text.isNotEmpty)
+                      ScrollingTicker(config: ticker),
+                    BottomNavigationBar(
+                      currentIndex: _currentIndex,
+                      onTap: _changeTab,
+                      type: BottomNavigationBarType.fixed,
+                      backgroundColor: AppColors.cardBackground(context),
+                      selectedItemColor: AppColors.primaryBlue,
+                      unselectedItemColor: AppColors.textSecondary(context),
+                      selectedLabelStyle: const TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 12,
+                      ),
+                      unselectedLabelStyle: const TextStyle(
+                        fontWeight: FontWeight.w400,
+                        fontSize: 12,
+                      ),
+                      items: _buildNavItems(context),
+                    ),
+                  ],
+                );
+              },
             ),
           ),
         );

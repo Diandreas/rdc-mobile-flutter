@@ -69,6 +69,8 @@ class AppConfigModel {
   final String? privacyPolicyUrl;
   @JsonKey(name: 'terms_of_service_url')
   final String? termsOfServiceUrl;
+  @JsonKey(name: 'ticker')
+  final Map<String, dynamic>? ticker;
 
   AppConfigModel({
     required this.appName,
@@ -81,6 +83,7 @@ class AppConfigModel {
     this.contactPhone,
     this.privacyPolicyUrl,
     this.termsOfServiceUrl,
+    this.ticker,
   });
 
   factory AppConfigModel.fromJson(Map<String, dynamic> json) =>
