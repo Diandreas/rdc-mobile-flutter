@@ -155,10 +155,6 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider<ConnectivityService>(
           create: (_) => ConnectivityService(Connectivity()),
         ),
-        ChangeNotifierProxyProvider<ContentRepository, TickerService>(
-          create: (context) => TickerService(context.read<ContentRepository>()),
-          update: (_, repo, previous) => previous ?? TickerService(repo),
-        ),
         Provider<LanguageService>(
           create: (_) => LanguageService(sharedPreferences),
         ),
@@ -175,12 +171,17 @@ class MyApp extends StatelessWidget {
           ),
         ),
         ProxyProvider3<ApiService, CacheService, NetworkInfo, ContentRepository>(
-          update: (_, apiService, cacheService, networkInfo, __) => 
+          update: (_, apiService, cacheService, networkInfo, __) =>
               ContentRepository(
                 apiService: apiService,
                 cacheService: cacheService,
                 networkInfo: networkInfo,
               ),
+        ),
+        // TickerService doit être APRÈS ContentRepository dont il dépend
+        ChangeNotifierProxyProvider<ContentRepository, TickerService>(
+          create: (context) => TickerService(context.read<ContentRepository>()),
+          update: (_, repo, previous) => previous ?? TickerService(repo),
         ),
 
         // Blocs
