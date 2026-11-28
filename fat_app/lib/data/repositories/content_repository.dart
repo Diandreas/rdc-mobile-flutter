@@ -51,11 +51,21 @@ class ContentRepository {
 
   // Page d'accueil
   Future<Either<Failure, HomeDataModel>> getHomeData() async {
-    try {
-      final result = await _apiService.getHomeData();
-      return Right(result);
-    } on ServerException catch (e) {
-      return Left(ServerFailure(e.message));
+    final online = await _networkInfo.isConnected;
+    if (online) {
+      try {
+        final result = await _apiService.getHomeData();
+        await _cacheService.cacheHomeData(result.toJson());
+        return Right(result);
+      } on ServerException catch (e) {
+        final cached = _cacheService.getCachedHomeData(offline: true);
+        if (cached != null) return Right(HomeDataModel.fromJson(cached));
+        return Left(ServerFailure(e.message));
+      }
+    } else {
+      final cached = _cacheService.getCachedHomeData(offline: true);
+      if (cached != null) return Right(HomeDataModel.fromJson(cached));
+      return const Left(NetworkFailure('Pas de connexion. Données indisponibles hors-ligne.'));
     }
   }
 
@@ -69,19 +79,41 @@ class ContentRepository {
     String? search,
     bool? featured,
   }) async {
-    try {
-      final result = await _apiService.getSpeeches(
-        categoryId: categoryId,
-        year: year,
-        location: location,
-        search: null, // Désactiver la recherche côté serveur
-        featured: featured,
-        page: page,
-        perPage: perPage,
-      );
-      return Right(result);
-    } on ServerException catch (e) {
-      return Left(ServerFailure(e.message));
+    final online = await _networkInfo.isConnected;
+    if (online) {
+      try {
+        final result = await _apiService.getSpeeches(
+          categoryId: categoryId,
+          year: year,
+          location: location,
+          search: null,
+          featured: featured,
+          page: page,
+          perPage: perPage,
+        );
+        if (page == 1) {
+          await _cacheService.cacheSpeeches(result.data.map((s) => s.toJson()).toList());
+        }
+        return Right(result);
+      } on ServerException catch (e) {
+        if (page == 1) {
+          final cached = _cacheService.getCachedSpeeches(offline: true);
+          if (cached != null) {
+            final speeches = cached.map((m) => SpeechModel.fromJson(m)).toList();
+            return Right(PaginatedResponse(data: speeches, count: speeches.length));
+          }
+        }
+        return Left(ServerFailure(e.message));
+      }
+    } else {
+      if (page == 1) {
+        final cached = _cacheService.getCachedSpeeches(offline: true);
+        if (cached != null) {
+          final speeches = cached.map((m) => SpeechModel.fromJson(m)).toList();
+          return Right(PaginatedResponse(data: speeches, count: speeches.length));
+        }
+      }
+      return const Left(NetworkFailure('Pas de connexion. Données indisponibles hors-ligne.'));
     }
   }
 
@@ -101,16 +133,38 @@ class ContentRepository {
     bool? featured,
     String? search,
   }) async {
-    try {
-      final result = await _apiService.getNews(
-        categoryId: categoryId,
-        featured: featured,
-        search: search,
-        page: page,
-      );
-      return Right(result);
-    } on ServerException catch (e) {
-      return Left(ServerFailure(e.message));
+    final online = await _networkInfo.isConnected;
+    if (online) {
+      try {
+        final result = await _apiService.getNews(
+          categoryId: categoryId,
+          featured: featured,
+          search: search,
+          page: page,
+        );
+        if (page == 1) {
+          await _cacheService.cacheNews(result.data.map((n) => n.toJson()).toList());
+        }
+        return Right(result);
+      } on ServerException catch (e) {
+        if (page == 1) {
+          final cached = _cacheService.getCachedNews(offline: true);
+          if (cached != null) {
+            final news = cached.map((m) => NewsModel.fromJson(m)).toList();
+            return Right(PaginatedResponse(data: news, count: news.length));
+          }
+        }
+        return Left(ServerFailure(e.message));
+      }
+    } else {
+      if (page == 1) {
+        final cached = _cacheService.getCachedNews(offline: true);
+        if (cached != null) {
+          final news = cached.map((m) => NewsModel.fromJson(m)).toList();
+          return Right(PaginatedResponse(data: news, count: news.length));
+        }
+      }
+      return const Left(NetworkFailure('Pas de connexion. Données indisponibles hors-ligne.'));
     }
   }
 
@@ -130,16 +184,38 @@ class ContentRepository {
     bool? featured,
     String? search,
   }) async {
-    try {
-      final result = await _apiService.getVideos(
-        categoryId: categoryId,
-        featured: featured,
-        search: search,
-        page: page,
-      );
-      return Right(result);
-    } on ServerException catch (e) {
-      return Left(ServerFailure(e.message));
+    final online = await _networkInfo.isConnected;
+    if (online) {
+      try {
+        final result = await _apiService.getVideos(
+          categoryId: categoryId,
+          featured: featured,
+          search: search,
+          page: page,
+        );
+        if (page == 1) {
+          await _cacheService.cacheVideos(result.data.map((v) => v.toJson()).toList());
+        }
+        return Right(result);
+      } on ServerException catch (e) {
+        if (page == 1) {
+          final cached = _cacheService.getCachedVideos(offline: true);
+          if (cached != null) {
+            final videos = cached.map((m) => VideoModel.fromJson(m)).toList();
+            return Right(PaginatedResponse(data: videos, count: videos.length));
+          }
+        }
+        return Left(ServerFailure(e.message));
+      }
+    } else {
+      if (page == 1) {
+        final cached = _cacheService.getCachedVideos(offline: true);
+        if (cached != null) {
+          final videos = cached.map((m) => VideoModel.fromJson(m)).toList();
+          return Right(PaginatedResponse(data: videos, count: videos.length));
+        }
+      }
+      return const Left(NetworkFailure('Pas de connexion. Données indisponibles hors-ligne.'));
     }
   }
 
@@ -159,16 +235,38 @@ class ContentRepository {
     bool? featured,
     String? search,
   }) async {
-    try {
-      final result = await _apiService.getPhotos(
-        categoryId: categoryId,
-        featured: featured,
-        search: search,
-        page: page,
-      );
-      return Right(result);
-    } on ServerException catch (e) {
-      return Left(ServerFailure(e.message));
+    final online = await _networkInfo.isConnected;
+    if (online) {
+      try {
+        final result = await _apiService.getPhotos(
+          categoryId: categoryId,
+          featured: featured,
+          search: search,
+          page: page,
+        );
+        if (page == 1) {
+          await _cacheService.cachePhotos(result.data.map((p) => p.toJson()).toList());
+        }
+        return Right(result);
+      } on ServerException catch (e) {
+        if (page == 1) {
+          final cached = _cacheService.getCachedPhotos(offline: true);
+          if (cached != null) {
+            final photos = cached.map((m) => PhotoModel.fromJson(m)).toList();
+            return Right(PaginatedResponse(data: photos, count: photos.length));
+          }
+        }
+        return Left(ServerFailure(e.message));
+      }
+    } else {
+      if (page == 1) {
+        final cached = _cacheService.getCachedPhotos(offline: true);
+        if (cached != null) {
+          final photos = cached.map((m) => PhotoModel.fromJson(m)).toList();
+          return Right(PaginatedResponse(data: photos, count: photos.length));
+        }
+      }
+      return const Left(NetworkFailure('Pas de connexion. Données indisponibles hors-ligne.'));
     }
   }
 
@@ -188,16 +286,38 @@ class ContentRepository {
     String? author,
     String? search,
   }) async {
-    try {
-      final result = await _apiService.getQuotes(
-        featured: featured,
-        author: author,
-        search: search,
-        page: page,
-      );
-      return Right(result);
-    } on ServerException catch (e) {
-      return Left(ServerFailure(e.message));
+    final online = await _networkInfo.isConnected;
+    if (online) {
+      try {
+        final result = await _apiService.getQuotes(
+          featured: featured,
+          author: author,
+          search: search,
+          page: page,
+        );
+        if (page == 1) {
+          await _cacheService.cacheQuotes(result.data.map((q) => q.toJson()).toList());
+        }
+        return Right(result);
+      } on ServerException catch (e) {
+        if (page == 1) {
+          final cached = _cacheService.getCachedQuotes(offline: true);
+          if (cached != null) {
+            final quotes = cached.map((m) => QuoteModel.fromJson(m)).toList();
+            return Right(PaginatedResponse(data: quotes, count: quotes.length));
+          }
+        }
+        return Left(ServerFailure(e.message));
+      }
+    } else {
+      if (page == 1) {
+        final cached = _cacheService.getCachedQuotes(offline: true);
+        if (cached != null) {
+          final quotes = cached.map((m) => QuoteModel.fromJson(m)).toList();
+          return Right(PaginatedResponse(data: quotes, count: quotes.length));
+        }
+      }
+      return const Left(NetworkFailure('Pas de connexion. Données indisponibles hors-ligne.'));
     }
   }
 
@@ -222,11 +342,25 @@ class ContentRepository {
 
   // Biographies
   Future<Either<Failure, List<BiographyModel>>> getBiographies() async {
-    try {
-      final result = await _apiService.getBiographies();
-      return Right(result);
-    } on ServerException catch (e) {
-      return Left(ServerFailure(e.message));
+    final online = await _networkInfo.isConnected;
+    if (online) {
+      try {
+        final result = await _apiService.getBiographies();
+        await _cacheService.cacheBiography(result.map((b) => b.toJson()).toList());
+        return Right(result);
+      } on ServerException catch (e) {
+        final cached = _cacheService.getCachedBiography(offline: true);
+        if (cached != null) {
+          return Right(cached.map((m) => BiographyModel.fromJson(m)).toList());
+        }
+        return Left(ServerFailure(e.message));
+      }
+    } else {
+      final cached = _cacheService.getCachedBiography(offline: true);
+      if (cached != null) {
+        return Right(cached.map((m) => BiographyModel.fromJson(m)).toList());
+      }
+      return const Left(NetworkFailure('Pas de connexion. Données indisponibles hors-ligne.'));
     }
   }
 
@@ -284,14 +418,24 @@ class ContentRepository {
 
   // Publications
   Future<List<PublicationModel>> getPublications() async {
-    if (await _networkInfo.isConnected) {
+    final online = await _networkInfo.isConnected;
+    if (online) {
       try {
         final result = await _apiService.getPublications();
+        await _cacheService.cachePublications(result.map((p) => p.toJson()).toList());
         return result;
       } on ServerException {
+        final cached = _cacheService.getCachedPublications(offline: true);
+        if (cached != null) {
+          return cached.map((m) => PublicationModel.fromJson(m)).toList();
+        }
         rethrow;
       }
     } else {
+      final cached = _cacheService.getCachedPublications(offline: true);
+      if (cached != null) {
+        return cached.map((m) => PublicationModel.fromJson(m)).toList();
+      }
       throw const ServerException('Pas de connexion Internet');
     }
   }

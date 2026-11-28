@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:provider/provider.dart';
 import '../../../core/constants/colors.dart';
+import '../../../core/services/connectivity_service.dart';
 import '../../../data/models/international_news_item.dart';
 import '../../../data/services/rss_service.dart';
 
@@ -16,17 +18,39 @@ class _InternationalNewsScreenState extends State<InternationalNewsScreen> {
   final RssService _rssService = RssService();
   late Future<List<InternationalNewsItem>> _newsFuture;
   String _searchQuery = '';
+  bool _wasOffline = false;
 
   @override
   void initState() {
     super.initState();
-    _newsFuture = _rssService.fetchAll();
+    _newsFuture = _load();
+  }
+
+  Future<List<InternationalNewsItem>> _load() async {
+    final online = context.read<ConnectivityService>().isOnline;
+    if (!online) {
+      final cached = await RssService.loadFromCacheStatic();
+      if (cached.isNotEmpty) return cached;
+    }
+    return _rssService.fetchAll();
   }
 
   void _refresh() {
     setState(() {
       _newsFuture = _rssService.fetchAll();
     });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final online = context.watch<ConnectivityService>().isOnline;
+    if (!_wasOffline && !online) {
+      _wasOffline = true;
+    } else if (_wasOffline && online) {
+      _wasOffline = false;
+      _refresh();
+    }
   }
 
   Future<void> _openArticle(String url) async {

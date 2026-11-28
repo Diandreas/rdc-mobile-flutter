@@ -16,6 +16,8 @@ import 'package:intl/intl.dart';
 import 'core/constants/colors.dart';
 import 'core/network/dio_client.dart';
 import 'core/network/network_info.dart';
+import 'core/services/connectivity_service.dart';
+import 'presentation/widgets/common/offline_banner.dart';
 import 'data/services/api_service.dart';
 import 'data/services/cache_service.dart';
 import 'data/services/storage_service.dart';
@@ -149,6 +151,9 @@ class MyApp extends StatelessWidget {
         Provider<NetworkInfo>(
           create: (_) => NetworkInfoImpl(Connectivity()),
         ),
+        ChangeNotifierProvider<ConnectivityService>(
+          create: (_) => ConnectivityService(Connectivity()),
+        ),
         Provider<LanguageService>(
           create: (_) => LanguageService(sharedPreferences),
         ),
@@ -249,6 +254,7 @@ class MyApp extends StatelessWidget {
                 title: 'Président FAT',
                 debugShowCheckedModeBanner: false,
                 navigatorKey: navigatorKey,
+                builder: (context, child) => OfflineBanner(child: child ?? const SizedBox.shrink()),
                 theme: AppTheme.lightTheme,
                 darkTheme: AppTheme.darkTheme,
                 themeMode: ThemeMode.system,

@@ -70,24 +70,24 @@ class StorageService {
     return await setString(key, jsonString);
   }
 
-  Map<String, dynamic>? getCachedData(String key, {int? maxAgeHours}) {
+  Map<String, dynamic>? getCachedData(String key, {int? maxAgeHours, bool ignoreExpiry = false}) {
     final jsonString = getString(key);
     if (jsonString == null) return null;
 
     try {
       final cached = json.decode(jsonString);
-      final timestamp = cached['timestamp'] as int;
-      final cacheAge = DateTime.now().millisecondsSinceEpoch - timestamp;
-      final maxAge = (maxAgeHours ?? AppConstants.defaultPageSize) * 60 * 60 * 1000;
-
-      if (cacheAge > maxAge) {
-        remove(key); // Remove expired cache
-        return null;
+      if (!ignoreExpiry) {
+        final timestamp = cached['timestamp'] as int;
+        final cacheAge = DateTime.now().millisecondsSinceEpoch - timestamp;
+        final maxAge = (maxAgeHours ?? AppConstants.defaultPageSize) * 60 * 60 * 1000;
+        if (cacheAge > maxAge) {
+          remove(key);
+          return null;
+        }
       }
-
       return cached['data'] as Map<String, dynamic>;
     } catch (e) {
-      remove(key); // Remove corrupted cache
+      remove(key);
       return null;
     }
   }

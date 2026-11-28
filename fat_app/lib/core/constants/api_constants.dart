@@ -41,7 +41,10 @@ class CacheConstants {
   static const String photosCache = 'photos_cache';
   static const String biographyCache = 'biography_cache';
   static const String quotesCache = 'quotes_cache';
-  
+  static const String publicationsCache = 'publications_cache';
+  static const String rcaInfoCache = 'rca_info_cache';
+  static const String internationalNewsCache = 'international_news_cache';
+
   // Cache duration (in hours)
   static const int defaultCacheDuration = 24;
   static const int homeCacheDuration = 1;

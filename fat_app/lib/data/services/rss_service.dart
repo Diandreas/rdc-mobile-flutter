@@ -1,7 +1,11 @@
+import 'dart:convert';
 import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
 import '../models/international_news_item.dart';
 
 class RssService {
+  static const String _cacheKey = 'international_news_cache';
+
   static const List<Map<String, String>> _feeds = [
     {
       'url': 'https://www.rfi.fr/fr/rss/centrafrique',
@@ -14,18 +18,76 @@ class RssService {
   ];
 
   Future<List<InternationalNewsItem>> fetchAll() async {
-    final results = <InternationalNewsItem>[];
-    for (final feed in _feeds) {
-      try {
-        final items = await _fetchFeed(feed['url']!, feed['source']!);
-        results.addAll(items);
-      } catch (_) {
-        // Skip failing feeds silently
+    try {
+      final results = <InternationalNewsItem>[];
+      for (final feed in _feeds) {
+        try {
+          final items = await _fetchFeed(feed['url']!, feed['source']!);
+          results.addAll(items);
+        } catch (_) {
+          // Skip failing feeds silently
+        }
       }
+      results.sort((a, b) => _parseDate(b.pubDate).compareTo(_parseDate(a.pubDate)));
+      if (results.isNotEmpty) {
+        await _saveToCache(results);
+      }
+      return results;
+    } catch (_) {
+      return _loadFromCache();
     }
-    results.sort((a, b) => _parseDate(b.pubDate).compareTo(_parseDate(a.pubDate)));
-    return results;
   }
+
+  Future<void> _saveToCache(List<InternationalNewsItem> items) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final payload = json.encode({
+        'timestamp': DateTime.now().millisecondsSinceEpoch,
+        'items': items.map((i) => _itemToJson(i)).toList(),
+      });
+      await prefs.setString(_cacheKey, payload);
+    } catch (_) {}
+  }
+
+  List<InternationalNewsItem> _loadFromCache() {
+    return [];
+  }
+
+  static Future<List<InternationalNewsItem>> loadFromCacheStatic() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_cacheKey);
+      if (raw == null) return [];
+      final payload = json.decode(raw) as Map<String, dynamic>;
+      final items = payload['items'] as List<dynamic>;
+      return items
+          .map((i) => _itemFromJson(i as Map<String, dynamic>))
+          .toList();
+    } catch (_) {
+      return [];
+    }
+  }
+
+  Map<String, dynamic> _itemToJson(InternationalNewsItem item) => {
+        'title': item.title,
+        'description': item.description,
+        'link': item.link,
+        'pubDate': item.pubDate,
+        'imageUrl': item.imageUrl,
+        'source': item.source,
+        'category': item.category,
+      };
+
+  static InternationalNewsItem _itemFromJson(Map<String, dynamic> m) =>
+      InternationalNewsItem(
+        title: m['title'] as String,
+        description: m['description'] as String,
+        link: m['link'] as String,
+        pubDate: m['pubDate'] as String,
+        imageUrl: m['imageUrl'] as String?,
+        source: m['source'] as String?,
+        category: m['category'] as String?,
+      );
 
   Future<List<InternationalNewsItem>> _fetchFeed(String url, String source) async {
     final response = await http.get(

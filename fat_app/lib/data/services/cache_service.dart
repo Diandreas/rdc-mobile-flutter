@@ -9,32 +9,28 @@ class CacheService {
 
   CacheService(this._storageService) : _cacheManager = DefaultCacheManager();
 
-  // Data caching
+  // Data caching — each pair has a normal (TTL-checked) getter and an offline getter (ignores expiry)
   Future<void> cacheHomeData(Map<String, dynamic> data) async {
-    await _storageService.cacheData(
-      CacheConstants.homeCache,
-      data,
-    );
+    await _storageService.cacheData(CacheConstants.homeCache, data);
   }
 
-  Map<String, dynamic>? getCachedHomeData() {
+  Map<String, dynamic>? getCachedHomeData({bool offline = false}) {
     return _storageService.getCachedData(
       CacheConstants.homeCache,
       maxAgeHours: CacheConstants.homeCacheDuration,
+      ignoreExpiry: offline,
     );
   }
 
   Future<void> cacheSpeeches(List<Map<String, dynamic>> speeches) async {
-    await _storageService.cacheData(
-      CacheConstants.speechesCache,
-      {'speeches': speeches},
-    );
+    await _storageService.cacheData(CacheConstants.speechesCache, {'speeches': speeches});
   }
 
-  List<Map<String, dynamic>>? getCachedSpeeches() {
+  List<Map<String, dynamic>>? getCachedSpeeches({bool offline = false}) {
     final cached = _storageService.getCachedData(
       CacheConstants.speechesCache,
       maxAgeHours: CacheConstants.defaultCacheDuration,
+      ignoreExpiry: offline,
     );
     if (cached != null && cached['speeches'] is List) {
       return List<Map<String, dynamic>>.from(cached['speeches']);
@@ -43,16 +39,14 @@ class CacheService {
   }
 
   Future<void> cacheVideos(List<Map<String, dynamic>> videos) async {
-    await _storageService.cacheData(
-      CacheConstants.videosCache,
-      {'videos': videos},
-    );
+    await _storageService.cacheData(CacheConstants.videosCache, {'videos': videos});
   }
 
-  List<Map<String, dynamic>>? getCachedVideos() {
+  List<Map<String, dynamic>>? getCachedVideos({bool offline = false}) {
     final cached = _storageService.getCachedData(
       CacheConstants.videosCache,
       maxAgeHours: CacheConstants.defaultCacheDuration,
+      ignoreExpiry: offline,
     );
     if (cached != null && cached['videos'] is List) {
       return List<Map<String, dynamic>>.from(cached['videos']);
@@ -61,16 +55,14 @@ class CacheService {
   }
 
   Future<void> cacheNews(List<Map<String, dynamic>> news) async {
-    await _storageService.cacheData(
-      CacheConstants.newsCache,
-      {'news': news},
-    );
+    await _storageService.cacheData(CacheConstants.newsCache, {'news': news});
   }
 
-  List<Map<String, dynamic>>? getCachedNews() {
+  List<Map<String, dynamic>>? getCachedNews({bool offline = false}) {
     final cached = _storageService.getCachedData(
       CacheConstants.newsCache,
       maxAgeHours: CacheConstants.newsCacheDuration,
+      ignoreExpiry: offline,
     );
     if (cached != null && cached['news'] is List) {
       return List<Map<String, dynamic>>.from(cached['news']);
@@ -79,16 +71,14 @@ class CacheService {
   }
 
   Future<void> cachePhotos(List<Map<String, dynamic>> photos) async {
-    await _storageService.cacheData(
-      CacheConstants.photosCache,
-      {'photos': photos},
-    );
+    await _storageService.cacheData(CacheConstants.photosCache, {'photos': photos});
   }
 
-  List<Map<String, dynamic>>? getCachedPhotos() {
+  List<Map<String, dynamic>>? getCachedPhotos({bool offline = false}) {
     final cached = _storageService.getCachedData(
       CacheConstants.photosCache,
       maxAgeHours: CacheConstants.defaultCacheDuration,
+      ignoreExpiry: offline,
     );
     if (cached != null && cached['photos'] is List) {
       return List<Map<String, dynamic>>.from(cached['photos']);
@@ -97,16 +87,14 @@ class CacheService {
   }
 
   Future<void> cacheBiography(List<Map<String, dynamic>> biography) async {
-    await _storageService.cacheData(
-      CacheConstants.biographyCache,
-      {'biography': biography},
-    );
+    await _storageService.cacheData(CacheConstants.biographyCache, {'biography': biography});
   }
 
-  List<Map<String, dynamic>>? getCachedBiography() {
+  List<Map<String, dynamic>>? getCachedBiography({bool offline = false}) {
     final cached = _storageService.getCachedData(
       CacheConstants.biographyCache,
       maxAgeHours: CacheConstants.defaultCacheDuration,
+      ignoreExpiry: offline,
     );
     if (cached != null && cached['biography'] is List) {
       return List<Map<String, dynamic>>.from(cached['biography']);
@@ -115,19 +103,52 @@ class CacheService {
   }
 
   Future<void> cacheQuotes(List<Map<String, dynamic>> quotes) async {
-    await _storageService.cacheData(
-      CacheConstants.quotesCache,
-      {'quotes': quotes},
-    );
+    await _storageService.cacheData(CacheConstants.quotesCache, {'quotes': quotes});
   }
 
-  List<Map<String, dynamic>>? getCachedQuotes() {
+  List<Map<String, dynamic>>? getCachedQuotes({bool offline = false}) {
     final cached = _storageService.getCachedData(
       CacheConstants.quotesCache,
       maxAgeHours: CacheConstants.defaultCacheDuration,
+      ignoreExpiry: offline,
     );
     if (cached != null && cached['quotes'] is List) {
       return List<Map<String, dynamic>>.from(cached['quotes']);
+    }
+    return null;
+  }
+
+  Future<void> cachePublications(List<Map<String, dynamic>> publications) async {
+    await _storageService.cacheData(CacheConstants.publicationsCache, {'publications': publications});
+  }
+
+  List<Map<String, dynamic>>? getCachedPublications({bool offline = false}) {
+    final cached = _storageService.getCachedData(
+      CacheConstants.publicationsCache,
+      maxAgeHours: CacheConstants.defaultCacheDuration,
+      ignoreExpiry: offline,
+    );
+    if (cached != null && cached['publications'] is List) {
+      return List<Map<String, dynamic>>.from(cached['publications']);
+    }
+    return null;
+  }
+
+  Future<void> cacheInternationalNews(List<Map<String, dynamic>> items) async {
+    await _storageService.cacheData(
+      CacheConstants.internationalNewsCache,
+      {'items': items},
+    );
+  }
+
+  List<Map<String, dynamic>>? getCachedInternationalNews({bool offline = false}) {
+    final cached = _storageService.getCachedData(
+      CacheConstants.internationalNewsCache,
+      maxAgeHours: CacheConstants.newsCacheDuration,
+      ignoreExpiry: offline,
+    );
+    if (cached != null && cached['items'] is List) {
+      return List<Map<String, dynamic>>.from(cached['items']);
     }
     return null;
   }
@@ -161,6 +182,8 @@ class CacheService {
       await _storageService.remove(CacheConstants.photosCache);
       await _storageService.remove(CacheConstants.biographyCache);
       await _storageService.remove(CacheConstants.quotesCache);
+      await _storageService.remove(CacheConstants.publicationsCache);
+      await _storageService.remove(CacheConstants.internationalNewsCache);
     } catch (e) {
       debugPrint('Error clearing cache: $e');
     }
